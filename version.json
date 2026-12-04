@@ -1,6 +1,6 @@
 {
-  "versionCode": 19,
-  "versionName": "2.3.5",
+  "versionCode": 20,
+  "versionName": "2.3.6",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Animazioni delle fasi sulla stampante, app a tutto schermo, barra sotto che non si muove più e nuovo logo Kobra X"
+  "notes": "Nuovo widget per la schermata Home: stato, fase, avanzamento, ora di fine e temperature"
 }
