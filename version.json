@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "2.0",
+  "versionCode": 12,
+  "versionName": "2.1",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Nuovo look scuro con la stampante e le bobine dell'ACE nei loro colori"
+  "notes": "Estrusione corretta (filo 1,75 mm), anteprima impostazioni con consigli, caricamento MakerWorld"
 }
