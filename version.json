@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "2.1",
+  "versionCode": 13,
+  "versionName": "2.2",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Estrusione corretta (filo 1,75 mm), anteprima impostazioni con consigli, caricamento MakerWorld"
+  "notes": "Bobine e costi, controlli manuali, file nel cloud con ristampa, timelapse e foto a fine stampa"
 }
