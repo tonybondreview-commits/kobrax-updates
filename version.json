@@ -1,6 +1,6 @@
 {
-  "versionCode": 18,
-  "versionName": "2.3.4",
+  "versionCode": 19,
+  "versionName": "2.3.5",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Fasi della stampa in tempo reale (riscaldamento, livellamento, spurgo…) e scelta di livellamento piatto e calibrazione flusso prima di stampare"
+  "notes": "Animazioni delle fasi sulla stampante, app a tutto schermo, barra sotto che non si muove più e nuovo logo Kobra X"
 }
