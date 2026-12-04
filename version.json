@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "2.3.1",
+  "versionCode": 16,
+  "versionName": "2.3.2",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Sicurezza temperature: tolto ABS, piatto max 100°, avviso se l'ugello è troppo caldo per il materiale"
+  "notes": "Modalità guidata: nuovo passo 'Le impostazioni' con tutti i parametri spiegati"
 }
