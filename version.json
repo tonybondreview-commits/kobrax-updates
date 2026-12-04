@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "2.3.2",
+  "versionCode": 17,
+  "versionName": "2.3.3",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Modalità guidata: nuovo passo 'Le impostazioni' con tutti i parametri spiegati"
+  "notes": "Modalità guidata: i pulsanti Avanti/Indietro restano sempre visibili"
 }
