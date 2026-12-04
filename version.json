@@ -1,6 +1,6 @@
 {
-  "versionCode": 17,
-  "versionName": "2.3.3",
+  "versionCode": 18,
+  "versionName": "2.3.4",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Modalità guidata: i pulsanti Avanti/Indietro restano sempre visibili"
+  "notes": "Fasi della stampa in tempo reale (riscaldamento, livellamento, spurgo…) e scelta di livellamento piatto e calibrazione flusso prima di stampare"
 }
