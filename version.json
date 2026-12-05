@@ -1,6 +1,6 @@
 {
-  "versionCode": 21,
-  "versionName": "2.4.0",
+  "versionCode": 22,
+  "versionName": "2.4.1",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Stampa multicolore dai file 3MF a più pezzi (es. portachiavi a 2 colori) e preparazione più veloce"
+  "notes": "Prepara la stampa molto più veloce: la preparo già mentre scegli le impostazioni"
 }
