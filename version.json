@@ -1,6 +1,6 @@
 {
-  "versionCode": 24,
-  "versionName": "2.4.3",
+  "versionCode": 25,
+  "versionName": "2.4.4",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Anteprima 3D non più specchiata e stampa dei colori dipinti a pennello sui modelli MakerWorld"
+  "notes": "La schermata principale sta tutta nello schermo e non scorre più"
 }
