@@ -1,6 +1,6 @@
 {
-  "versionCode": 23,
-  "versionName": "2.4.2",
+  "versionCode": 24,
+  "versionName": "2.4.3",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Schermo intero vero, modalità Pro a schede senza scorrere, interruttore Guidata/Pro sempre in alto, avvisi leggibili"
+  "notes": "Anteprima 3D non più specchiata e stampa dei colori dipinti a pennello sui modelli MakerWorld"
 }
