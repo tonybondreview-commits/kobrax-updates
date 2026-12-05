@@ -1,6 +1,6 @@
 {
-  "versionCode": 20,
-  "versionName": "2.3.6",
+  "versionCode": 21,
+  "versionName": "2.4.0",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Nuovo widget per la schermata Home: stato, fase, avanzamento, ora di fine e temperature"
+  "notes": "Stampa multicolore dai file 3MF a più pezzi (es. portachiavi a 2 colori) e preparazione più veloce"
 }
