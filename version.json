@@ -1,6 +1,6 @@
 {
-  "versionCode": 25,
-  "versionName": "2.4.4",
+  "versionCode": 26,
+  "versionName": "2.4.5",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "La schermata principale sta tutta nello schermo e non scorre più"
+  "notes": "Passando tra Guidata e Pro resti al punto in cui eri, senza ricominciare"
 }
