@@ -37,14 +37,32 @@ final class CloudMqtt {
         return SecCertificateCreateWithData(nil, d as CFData)
     }()
 
-    private static let identity: SecIdentity? = {
-        guard let d = resource("anycubic-client", "p12") else { return nil }
-        var items: CFArray?
-        let st = SecPKCS12Import(d as CFData, [kSecImportExportPassphrase as String: "kobrax"] as CFDictionary, &items)
-        guard st == errSecSuccess, let arr = items as? [[String: Any]], let first = arr.first,
-              let idRef = first[kSecImportItemIdentity as String] else { return nil }
-        return (idRef as! SecIdentity)
-    }()
+    /// Certificato client caricato dall'utente nell'app (Impostazioni › Tempo reale).
+    static var userCertURL: URL {
+        let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        return d.appendingPathComponent("anycubic-client.p12")
+    }
+
+    static func identity(from d: Data) -> SecIdentity? {
+        for pass in ["kobrax", ""] {
+            var items: CFArray?
+            let st = SecPKCS12Import(d as CFData, [kSecImportExportPassphrase as String: pass] as CFDictionary, &items)
+            if st == errSecSuccess, let arr = items as? [[String: Any]], let first = arr.first,
+               let idRef = first[kSecImportItemIdentity as String] {
+                return (idRef as! SecIdentity)
+            }
+        }
+        return nil
+    }
+
+    static func loadIdentity() -> SecIdentity? {
+        if let d = try? Data(contentsOf: userCertURL), let i = identity(from: d) { return i }
+        if let d = resource("anycubic-client", "p12") { return identity(from: d) }
+        return nil
+    }
+
+    static var hasCertificate: Bool { loadIdentity() != nil }
 
     /// Password MQTT: token di sessione cifrato RSA PKCS#1 v1.5 con la chiave pubblica della CA, in base64.
     private static func mqttPassword(_ userToken: String) throws -> String {
@@ -57,8 +75,8 @@ final class CloudMqtt {
     }
 
     private func tlsParameters() throws -> NWParameters {
-        guard let ident = Self.identity, let secIdent = sec_identity_create(ident) else {
-            throw AnycubicCloud.CloudError(message: "Certificato client Anycubic non leggibile")
+        guard let ident = Self.loadIdentity(), let secIdent = sec_identity_create(ident) else {
+            throw AnycubicCloud.CloudError(message: "Tempo reale non attivo: carica il certificato in Impostazioni")
         }
         let tls = NWProtocolTLS.Options()
         let opts = tls.securityProtocolOptions
@@ -117,6 +135,18 @@ final class CloudMqtt {
         }
     }
 
+    /// Riparte da capo (per esempio dopo aver caricato il certificato).
+    func restart(machineType: String, printerKey: String) {
+        queue.async {
+            self.running = false
+            self.closeConn()
+            self.running = true
+            self.machineType = machineType; self.printerKey = printerKey
+            self.retryDelay = 3
+            self.session()
+        }
+    }
+
     func disconnect() {
         queue.async {
             self.running = false
@@ -144,6 +174,7 @@ final class CloudMqtt {
     }
 
     private func session() {
+        if !Self.hasCertificate { running = false; onStatus(false, nil); return }
         do {
             guard let userToken = cloud.userToken else { throw AnycubicCloud.CloudError(message: "Sessione cloud assente") }
             guard let idString = cloud.email ?? cloud.mobile else { throw AnycubicCloud.CloudError(message: "Account senza email") }

@@ -604,8 +604,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
   </div>
   <div class="view" id="vSet">
   <div class="col">
-    <div class="setlbl">Avvisi</div>
-    <div class="card notifyrow">
+    <div class="card" id="certCard" hidden>
+      <div class="notifyrow"><div><b>Tempo reale</b><div class="sub" id="certSub">Carica il certificato per vedere lo stato della stampa all'istante</div></div>
+      <label class="act" style="width:auto;min-width:110px;padding:0 16px;height:44px;display:grid;place-items:center">Carica<input type="file" id="certIn" hidden></label></div>
+    </div>
+    <div class="setlbl" id="avvLbl">Avvisi</div>
+    <div class="card notifyrow" id="notifyCard">
       <div><b>Avvisami a fine stampa</b><div class="sub">Notifica quando finisce o si blocca, anche con l'app chiusa</div></div>
       <button class="sw" id="notifySw" aria-label="Avvisi a fine stampa"></button>
     </div>
@@ -997,6 +1001,11 @@ window.kobraEvent = json => {
     case 'downloadProgress': showLoad('Scarico da MakerWorld', e.name + (e.mb ? ' · ' + e.mb + ' MB' : ''), e.pct >= 0 ? e.pct : null); break;
     case 'downloadFailed': hideLoad(); toast(e.error, true); break;
     case 'toast': toast(e.text); break;
+    case 'cert':
+      $('certSub').textContent = e.ok ? 'Certificato caricato: stato della stampa in tempo reale' : (e.error || 'Carica il certificato per vedere lo stato della stampa all\'istante');
+      if (e.ok && e.fresh) toast('Certificato caricato: tempo reale attivo');
+      else if (e.error) toast(e.error, true);
+      break;
     case 'printProgress': window.onPrintProgress(e); break;
     case 'config':
       if (e.notify != null) $('notifySw').classList.toggle('on', !!e.notify);
@@ -1447,6 +1456,23 @@ function renderTiles(p){
   updTabs();
 }
 // schede della modalità Pro: titolo + riassunto della scelta
+// iPhone: certificato per il tempo reale caricabile dall'app; avvisi e aggiornamenti in-app non disponibili
+const IS_IOS = !!(window.KobraAndroid && KobraAndroid.isIOS);
+if (IS_IOS) {
+  $('certCard').hidden = false; $('notifyCard').hidden = true; $('avvLbl').hidden = true;
+  $('updBtn').closest('.card').hidden = true;
+  $('certIn').onchange = async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    const buf = new Uint8Array(await f.arrayBuffer());
+    // va bene sia il file .p12 sia il testo base64 (ANYCUBIC_CLIENT_P12.txt)
+    let txt = ''; try { txt = new TextDecoder().decode(buf).trim(); } catch (x) {}
+    let b64 = /^[A-Za-z0-9+/=\s]{500,}$/.test(txt) ? txt.replace(/\s+/g, '') : '';
+    if (!b64) { let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); b64 = btoa(bin); }
+    $('certSub').textContent = 'Controllo il certificato…';
+    KobraAndroid.setCert(b64);
+  };
+}
 function updTabs(){
   if (!$('tsFil')) return;
   const slots = F.slots || [];

@@ -54,7 +54,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         ucc.add(self, name: "kobra")
         // stesso oggetto dell'app Android: ogni metodo diventa un messaggio verso Swift
         let methods = ["widgetState", "ready", "openMakerWorld", "openMakerWorldUrl", "checkUpdate", "savePhoto", "startUpdate",
-                       "setUpdateUrl", "setNotify", "printBegin", "printChunk", "printEnd", "setToken", "logout", "command"]
+                       "setUpdateUrl", "setNotify", "printBegin", "printChunk", "printEnd", "setToken", "logout", "command", "setCert"]
         let shim = """
         (function(){
           var m = \(J.string(methods));
@@ -216,6 +216,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         switch m {
         case "ready":
             pageReady = true
+            emit(["kind": "cert", "ok": CloudMqtt.hasCertificate])
             if let p = pendingOpen { emit(p); pendingOpen = nil }
             if (cloud.accessToken ?? "").isEmpty { emit(["kind": "needToken"]) } else { io.async { self.start() } }
         case "openMakerWorld": openMakerWorld(nil)
@@ -226,6 +227,17 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         case "setNotify":
             if J.bool(a.first) { emit(["kind": "toast", "text": "Su iPhone le notifiche con l'app chiusa non sono ancora disponibili"]) }
         case "widgetState": break
+        case "setCert":
+            guard let d = Data(base64Encoded: s(0)), CloudMqtt.identity(from: d) != nil else {
+                emit(["kind": "cert", "ok": CloudMqtt.hasCertificate, "error": "File non valido: scegli ANYCUBIC_CLIENT_P12.txt"]); return
+            }
+            do {
+                try d.write(to: CloudMqtt.userCertURL, options: .atomic)
+                emit(["kind": "cert", "ok": true, "fresh": true])
+                if started { mqtt.restart(machineType: machineType, printerKey: printerKey) }
+            } catch {
+                emit(["kind": "cert", "ok": false, "error": "Non riesco a salvare il certificato: \(error.localizedDescription)"])
+            }
         case "printBegin":
             try? uploadHandle?.close()
             let u = FileManager.default.temporaryDirectory.appendingPathComponent("job.gcode")
