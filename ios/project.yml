@@ -1,0 +1,71 @@
+name: KobraX
+options:
+  bundleIdPrefix: it.alfajed
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "2.4.5"
+    CURRENT_PROJECT_VERSION: "26"
+targets:
+  KobraX:
+    type: application
+    platform: iOS
+    sources:
+      - path: KobraX
+      - path: www
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: it.alfajed.kobrax
+        PRODUCT_NAME: KobraX
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        ENABLE_BITCODE: "NO"
+    info:
+      path: KobraX/Info.plist
+      properties:
+        CFBundleDisplayName: Kobra X
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: ""
+        UIStatusBarHidden: true
+        UIViewControllerBasedStatusBarAppearance: true
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIUserInterfaceStyle: Dark
+        NSPhotoLibraryAddUsageDescription: Kobra X salva le foto della stampa nella tua libreria.
+        NSCameraUsageDescription: Serve solo per la camera della stampante.
+        NSMicrophoneUsageDescription: Serve solo per la camera della stampante.
+        LSSupportsOpeningDocumentsInPlace: false
+        UISupportsDocumentBrowser: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Modello 3D
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [it.alfajed.kobrax.3mf, it.alfajed.kobrax.stl, it.alfajed.kobrax.gcode, public.zip-archive, public.data]
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: it.alfajed.kobrax.3mf
+            UTTypeDescription: Modello 3MF
+            UTTypeConformsTo: [public.data, public.zip-archive]
+            UTTypeTagSpecification:
+              public.filename-extension: [3mf]
+              public.mime-type: [model/3mf]
+          - UTTypeIdentifier: it.alfajed.kobrax.stl
+            UTTypeDescription: Modello STL
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [stl]
+          - UTTypeIdentifier: it.alfajed.kobrax.gcode
+            UTTypeDescription: G-code
+            UTTypeConformsTo: [public.data, public.plain-text]
+            UTTypeTagSpecification:
+              public.filename-extension: [gcode]
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true

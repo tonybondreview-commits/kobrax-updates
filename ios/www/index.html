@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F2F2F7">
+<title>Kobra X</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: calmo, ordinato, da usare tutti i giorni
+   IDEA: i widget della schermata Home di iOS, disposti a mattoncini
+   PICTURE: la camera in alto, poi l'anello di avanzamento
+   COLOUR: grigio iOS, riquadri bianchi, verde per l'avanzamento, arancio/blu per ugello/piatto
+   TYPE: Inter, numeri grandi e pesanti */
+:root{--bg:#F2F2F7;--card:#fff;--ink:#1C1C1E;--ink2:#6C6C70;--line:#E5E5EA;--green:#1E9E4A;--blue:#007AFF;--blueT:#0062CC;--orange:#B25000;--red:#C4271B;--redBg:#FFE5E3;--fill:#F2F2F7}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;padding:calc(var(--sat,env(safe-area-inset-top)) + 8px) 16px calc(var(--sab,env(safe-area-inset-bottom)) + 28px);display:flex;flex-direction:column;gap:12px}
+@media(min-width:960px){.app{max-width:960px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:16px}.head{grid-column:1/-1}}
+.col{display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+.brand{display:flex;align-items:center;gap:10px}.bmark{width:36px;height:36px;flex:none}
+.bword{display:flex;align-items:baseline;gap:5px;font-weight:900;font-size:21px;letter-spacing:.08em;line-height:1}.bword b{font-weight:900}.bword i{font-style:normal;color:#FF9F0A;font-size:23px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--ink2)}
+h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.pill{display:flex;align-items:center;gap:7px;padding:8px 13px;background:var(--card);border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#AEAEB2;flex:none}
+.dot.on{background:var(--green)}.dot.warn{background:#FF9500}.dot.err{background:#FF3B30}
+.demo{font-size:13px;color:var(--orange);font-weight:600;display:none}.demo.show{display:block}
+
+.card{background:var(--card);border-radius:22px;padding:16px}
+.cam{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:linear-gradient(160deg,#3A3A3C,#111113);color:#fff}
+.cam svg.scene,.cam #video,.cam #video>div{position:absolute;inset:0;width:100%;height:100%}
+.cam #video video{object-fit:cover!important}
+.chip{position:absolute;top:12px;left:12px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.5);font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.camtools{position:absolute;top:10px;right:10px;display:flex;gap:8px}
+.ib{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center}
+.ib.on{background:#FFD60A;color:#1C1C1E}
+.camcta{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.92);color:#1C1C1E;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wide{grid-column:span 2}
+.prog{display:flex;align-items:center;gap:16px}
+.ring{flex:none;width:92px;height:92px}
+.ring circle{transition:stroke-dashoffset .8s cubic-bezier(.3,.7,.2,1)}
+.fname{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:13px;color:var(--ink2);margin-top:2px}
+.eta{font-size:22px;font-weight:800;margin-top:8px;letter-spacing:-.02em;white-space:nowrap}
+.eta span{font-size:13px;font-weight:500;color:var(--ink2);letter-spacing:0}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:3px;transition:width .8s}
+
+.tile{background:var(--card);border-radius:22px;padding:14px 16px;text-align:left;min-height:104px;display:flex;flex-direction:column;transition:transform .15s}
+button.tile:active{transform:scale(.97)}
+.tlab{font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.tval{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-top:6px;line-height:1.05;white-space:nowrap}
+.tnote{font-size:12px;color:var(--ink2);margin-top:auto;white-space:nowrap}
+.chev{color:#C7C7CC}
+
+.spools{display:flex;justify-content:space-between;gap:6px}
+.spool{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;text-align:center}
+.reel{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.spool.active{color:var(--blueT)}
+.spool.active .reel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--blue)}
+.spool .s{font-weight:500;color:var(--ink2)}.spool.active .s{color:var(--blueT);font-weight:600}
+.head2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--ink2)}
+
+.act{height:64px;border-radius:20px;background:var(--card);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.act.red{background:var(--redBg);color:var(--red)}
+.act.blue{background:var(--blue);color:#fff}
+.act:disabled{opacity:.4;cursor:default}
+.act:active:not(:disabled){transform:scale(.97)}
+
+.light{display:flex;align-items:center;gap:12px}
+.sw{position:relative;width:51px;height:31px;border-radius:999px;background:#E9E9EB;flex:none;transition:background .25s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .25s cubic-bezier(.3,.7,.2,1.2)}
+.sw.on{background:#34C759}.sw.on::after{transform:translateX(20px)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--v,50%) 100% no-repeat,var(--line);margin:16px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.foot{font-size:13px;color:var(--ink2);text-align:center;padding-top:6px}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:10px 20px calc(var(--sab,env(safe-area-inset-bottom)) + 20px);transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);z-index:11}
+.sheet.show{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:#D1D1D6;margin:0 auto 16px}
+.sheet h2{margin:0;text-align:center;font-size:20px}
+.sheet p{margin:4px 0 0;text-align:center;color:var(--ink2);font-size:15px}
+.big{font-size:60px;font-weight:800;text-align:center;letter-spacing:-.04em;margin:14px 0 0}
+.pre{display:flex;gap:8px;margin:12px 0 16px}
+.pre button{flex:1;height:44px;border-radius:12px;background:var(--fill);font-size:15px;font-weight:600}
+.sheet .act{width:100%;height:54px;border-radius:14px;background:var(--fill)}
+.sheet .act+.act{margin-top:10px}
+.sheet .act.blue{background:var(--blue);color:#fff}.sheet .act.red{background:var(--redBg);color:var(--red)}
+
+.toast{position:fixed;top:calc(var(--sat,env(safe-area-inset-top)) + 46px);left:50%;transform:translate(-50%,-160%);opacity:0;visibility:hidden;background:#2C2C2E;color:#F2F2F7;border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.45);padding:11px 18px;border-radius:18px;font-size:14.5px;font-weight:600;line-height:1.3;text-align:center;z-index:20;transition:transform .4s cubic-bezier(.2,1.2,.3,1),opacity .25s,visibility 0s .4s;width:max-content;max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .4s cubic-bezier(.2,1.2,.3,1),opacity .2s}.toast.err{background:var(--red)}
+
+.gate{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;display:none}
+.gate.show{display:block}
+.gate .in{max-width:480px;margin:0 auto;padding:calc(var(--sat,env(safe-area-inset-top)) + 28px) 16px 32px;display:flex;flex-direction:column;gap:14px}
+.gate h2{margin:0;font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.gate p{margin:0;color:var(--ink2);font-size:15px}
+.gate ol{margin:0;padding-left:20px;font-size:15px;line-height:1.5}
+.gate ol li+li{margin-top:6px}
+.gate code{font-size:12px;background:var(--fill);padding:2px 5px;border-radius:5px;overflow-wrap:anywhere}
+.gate textarea{width:100%;min-height:120px;border:0;border-radius:16px;padding:14px;font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--card);color:var(--ink);resize:vertical}
+.gate textarea:focus{outline:3px solid var(--blue)}
+.gate .err{color:var(--red);font-size:14px;font-weight:600;min-height:1em}
+.gate .act{width:100%}
+.linkbtn{color:var(--blue);font-size:13px;font-weight:600;padding:8px}
+.msg{font-size:13px;color:var(--orange);font-weight:600;display:none}.msg.show{display:block}
+
+/* ---------- stampa di un modello ---------- */
+.newprint{display:flex;align-items:center;gap:14px}
+.newprint .ic{width:44px;height:44px;border-radius:14px;background:#EEF0FF;color:#4B49D6;display:grid;place-items:center;flex:none}
+.newprint .tx{flex:1}
+.newprint b{display:block;font-size:17px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.btn2{height:48px;border-radius:14px;background:var(--fill);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden}
+.btn2 input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.pp{position:fixed;inset:0;z-index:25;background:var(--bg);display:none}
+.pp.show{display:block}
+.pp .in{height:100dvh;max-width:520px;margin:0 auto;padding:calc(var(--sat,env(safe-area-inset-top)) + 4px) 14px calc(var(--sab,env(safe-area-inset-bottom)) + 10px);display:flex;flex-direction:column;gap:10px}
+.pphead{display:flex;align-items:center;gap:10px;flex:none}
+.pphead h2{flex:1;max-width:calc(50vw - 72px);margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xbtn{width:38px;height:38px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.modesw{display:flex;flex:none;margin-left:auto;background:var(--card);border-radius:999px;padding:3px;gap:2px}
+.modesw button{border:0;background:none;color:var(--ink2);font-size:13.5px;font-weight:700;padding:8px 13px;border-radius:999px}
+.modesw button.on{background:#3A3A3C;color:var(--ink)}
+.stage .vreset{position:absolute;top:10px;right:10px;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;border:0;background:rgba(28,28,30,.72);color:var(--ink);backdrop-filter:blur(8px);z-index:2}
+/* Pro: le sezioni in schede, niente pagina da scorrere */
+.ptabs{display:none}
+#pp:not(.wiz-on) .ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(255,255,255,.05);border-radius:14px;padding:4px}
+.ptabs button{border:0;background:none;border-radius:11px;padding:7px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink2);min-width:0}
+.ptabs button span{font-size:13.5px;font-weight:700}.ptabs button small{font-size:11.5px;opacity:.8;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptabs button.on{background:#3A3A3C;color:var(--ink)}
+#pp:not(.wiz-on)[data-tab=fil] #scaleBox,#pp:not(.wiz-on)[data-tab=fil] #setBox,
+#pp:not(.wiz-on)[data-tab=set] #scaleBox,#pp:not(.wiz-on)[data-tab=set] #filamentBox,
+#pp:not(.wiz-on)[data-tab=size] #filamentBox,#pp:not(.wiz-on)[data-tab=size] #setBox{display:none!important}
+#pp:not(.wiz-on) .ctrls{flex:none}
+#pp:not(.wiz-on) .stage{flex:1 1 auto;min-height:150px}
+.sgrid .tile b,.sgrid b{color:var(--ink)}
+.plates{display:flex;gap:8px;overflow-x:auto;flex:none;padding-bottom:2px}
+.plates button{flex:none;display:flex;align-items:center;gap:8px;padding:5px 11px 5px 5px;border-radius:13px;background:var(--card);font-size:13px;font-weight:600;border:2px solid transparent}
+.plates button.on{border-color:var(--blue);color:var(--blueT)}
+.plates img,.plates span.ph{width:32px;height:32px;border-radius:8px;object-fit:cover;background:var(--fill)}
+.stage{position:relative;flex:1 1 auto;min-height:150px;background:linear-gradient(180deg,#fff,#EEF0F6);border-radius:22px;overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.stage.flat{flex:0 0 150px}
+.stage .dims{position:absolute;left:12px;bottom:10px;font-size:12px;font-weight:600;color:var(--ink2);background:rgba(255,255,255,.85);padding:4px 9px;border-radius:999px}
+.stage .warn{position:absolute;right:12px;bottom:10px;font-size:12px;font-weight:700;color:var(--red);background:var(--redBg);padding:4px 9px;border-radius:999px}
+.note-chip{position:absolute;top:10px;left:10px;right:58px;font-size:11px;font-weight:600;color:#fff;background:rgba(0,0,0,.5);padding:6px 10px;border-radius:12px;line-height:1.35}
+#ppNote:empty{display:none}
+.vhint{position:absolute;left:50%;transform:translateX(-50%);bottom:44px;white-space:nowrap;font-size:11px;font-weight:600;color:var(--ink2);background:rgba(255,255,255,.82);padding:4px 10px;border-radius:999px;pointer-events:none;transition:opacity .3s}
+.vmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--ink2);font-size:14px}
+@media (prefers-color-scheme:dark){.stage{background:linear-gradient(180deg,#1f1f24,#151518)}.vhint{background:rgba(40,40,46,.85);color:#c9d2ff}.note-chip{background:rgba(0,0,0,.6)}}
+.ctrls{flex:none;background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.segrow{display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:12px;font-weight:600;color:var(--ink2);margin:0;display:flex;justify-content:space-between;align-items:center}
+.lbl b{color:var(--ink);font-size:14px}
+.seg2{display:flex;background:var(--fill);border-radius:11px;padding:3px;gap:2px}
+.seg2 button{flex:1;padding:7px 4px;border-radius:9px;font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.seg2 button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.seg2.scrollx{overflow-x:auto}
+.seg2.scrollx button{flex:0 0 auto;padding:7px 14px}
+@media (prefers-color-scheme:dark){.seg2 button.on{background:#48484e;color:#fff}}
+.slotpick{display:flex;gap:8px}
+.slotpick button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border-radius:14px;background:var(--fill);font-size:11px;font-weight:600;border:2px solid transparent}
+.slotpick button.on{border-color:var(--blue);background:#fff;color:var(--blueT)}
+.slotpick .reel{width:26px;height:26px;border-radius:50%}
+@media (prefers-color-scheme:dark){.slotpick button.on{background:#2c2c2e}}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--v,50%) 100% no-repeat,var(--line);margin:2px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.advtoggle{align-self:flex-start;color:var(--blueT);font-weight:600;font-size:14px;display:flex;align-items:center;gap:4px;padding:2px 0}
+.advtoggle svg{transition:transform .2s}
+.advtoggle.open svg{transform:rotate(180deg)}
+#adv{display:flex;flex-direction:column;gap:10px}
+#filamentBox,#setBox,#manualBox{display:flex;flex-direction:column;gap:10px}
+.drybtn.on{background:#FFE9D4;color:#B25000}
+@media (prefers-color-scheme:dark){.drybtn.on{background:#3a2a18;color:#ffb366}}
+.notifyrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.notifyrow b{font-size:16px;font-weight:600}
+.cmap{display:flex;flex-direction:column;gap:8px}
+.mcswitch{margin-top:8px;width:100%;padding:9px 12px;border-radius:12px;border:1px dashed var(--line);background:none;color:var(--blue,#0A84FF);font-size:13px;font-weight:600}
+.mcswitch:disabled{color:var(--ink2)}#slotPick .mcswitch{flex-basis:100%}
+.cmap .crow{display:flex;align-items:center;gap:10px}
+.cmap .csw{width:26px;height:26px;border-radius:7px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.cmap .cname{font-size:13px;font-weight:600;flex:none;width:68px}
+.cmap .cslots{display:flex;gap:6px;flex:1;overflow-x:auto}
+.cmap .cslots button{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:var(--fill);font-size:12px;font-weight:600;border:2px solid transparent}
+.cmap .cslots button.on{border-color:var(--blue);background:#fff;color:var(--blueT)}
+.cmap .cslots .reel{width:18px;height:18px;border-radius:50%}
+@media (prefers-color-scheme:dark){.cmap .cslots button.on{background:#2c2c2e}}
+.footer{flex:none;display:flex;flex-direction:column;gap:8px}
+.pbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+[hidden]{display:none!important}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.res div{background:var(--fill);border-radius:12px;padding:8px 10px;text-align:center}
+.res span{display:block;font-size:11px;color:var(--ink2);font-weight:600}
+.res b{display:block;font-size:16px;font-weight:800;margin-top:2px;white-space:nowrap}
+.bigbtn{height:52px;border-radius:15px;background:var(--blue);color:#fff;font-size:17px;font-weight:700;width:100%}
+.bigbtn:disabled{opacity:.45}
+.bigbtn.green{background:var(--green)}
+.note{font-size:13px;color:var(--ink2);line-height:1.4;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* --- schede a pagine + dock in basso --- */
+.app{padding-bottom:calc(var(--sab,env(safe-area-inset-bottom)) + 92px);height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.view{display:none}
+.view.on{display:flex;flex-direction:column;gap:12px}
+@media(min-width:960px){.view.on#vHome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:space-around;align-items:stretch;
+  padding:8px 10px calc(var(--sab,env(safe-area-inset-bottom)) + 8px);gap:4px;
+  background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-top:1px solid rgba(0,0,0,.08)}
+.dock button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink2);font-size:11px;font-weight:600;padding:4px 0;border-radius:14px}
+.dock button.on{color:var(--blue)}
+.dock button svg{width:26px;height:26px}
+.dock button .lab{letter-spacing:.1px}
+/* cronologia */
+.hist{display:flex;flex-direction:column;gap:2px}
+.hrow{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:0}
+.hrow .hic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.hrow .hic.print{background:var(--green)}.hrow .hic.file{background:var(--blue)}
+.hrow .ht{flex:1;min-width:0}
+.hrow .ht b{font-size:15px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .ht span{font-size:12px;color:var(--ink2)}
+.hempty{color:var(--ink2);font-size:14px;text-align:center;padding:30px 10px}
+.setlbl{font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px;margin:4px 2px 2px}
+
+/* --- home compatta: tutto in una schermata --- */
+.pctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.pctl .act{height:48px;border-radius:14px;background:var(--fill);font-size:15px}
+.pctl .act.red{background:var(--redBg);color:var(--red)}
+.pctl .act:disabled{opacity:.45}
+#vHome .grid{gap:10px}
+#vHome .tile{min-height:0;padding:12px 14px;border-radius:20px}
+#vHome .tval{font-size:28px;margin-top:4px}
+#vHome .tnote{margin-top:4px}
+#vHome .ring{width:78px;height:78px}
+#vHome .prog{gap:14px}
+#vHome .eta{font-size:20px;margin-top:4px}
+#vHome .card{padding:14px 16px}
+.cam{aspect-ratio:16/8.6}
+/* pulsanti pieni stile iOS */
+#updBtn{background:var(--blue);color:#fff;height:40px;min-width:0!important;border-radius:999px;font-size:15px;padding:0 18px!important}
+#updBtn.red{background:var(--green);color:#fff}
+#updBtn:disabled{opacity:.6}
+#advCard .segrow{margin-top:10px}
+.hint2{font-size:12px;color:var(--ink2);margin-top:8px}
+
+#dryBtn{width:100%;height:46px!important;border-radius:14px;background:var(--fill);font-size:15px;color:var(--ink)}
+#dryBtn.on{background:#FFF1E0;color:var(--orange)}
+
+/* ===== tema scuro "Officina" ===== */
+:root{--bg:#0F1012;--card:#17181B;--ink:#F2F2F7;--ink2:#98989F;--line:#2C2D31;--green:#30D158;--blue:#0A84FF;--blueT:#64D2FF;--orange:#FF9F0A;--red:#FF6961;--redBg:#3A1715;--fill:#26272B;color-scheme:dark}
+.sw{background:#39393D}.grab{background:#48484A}.chev{color:#636366}
+.sheet{background:#1C1D21;color:var(--ink)}
+.toast{background:#2C2C2E;color:#F2F2F7}
+.newprint .ic{background:#24233F;color:#A5A3FF}
+.stage{background:#16171B}.stage .dims{background:rgba(30,31,35,.88)}.vhint{background:rgba(40,40,46,.88);color:#c9d2ff}
+.seg2 button.on{background:#48484e;color:#fff;box-shadow:none}
+.slotpick button.on,.cmap .cslots button.on{background:#2c2c2e}
+#dryBtn.on,.drybtn.on{background:#3a2a18;color:#ffb366}
+.dock{background:rgba(22,23,26,.94);border-top-color:#26272B}
+.spool.active .reel{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--blue)}
+#srcIn{background:var(--fill)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.pill{background:#1C1D21}
+/* scheda stampante con foto */
+.rig{padding:12px 10px 10px}
+.righead{display:flex;align-items:center;justify-content:space-between;padding:0 6px 6px}
+.rigt{font-size:13px;font-weight:600;color:var(--ink2)}
+.rigtools{display:flex;align-items:center;gap:8px}
+.rinfo{font-size:12px;font-weight:700;color:#64D2FF;background:#10252E;padding:4px 9px;border-radius:999px}
+.rbtn{display:flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;background:var(--fill);color:var(--ink);font-size:13px;font-weight:700}
+.rbtn.on{background:var(--blue);color:#fff}
+.rig{--rigH:min(428px, calc(100vw - 52px), calc(100dvh - 515px))}
+.rigstage{position:relative;width:100%;height:var(--rigH);min-height:140px}
+.app.nosc{overflow-y:hidden}
+.rigstage .photo{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:708/1000}
+.rigstage .photo img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
+.tint{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%;opacity:0;transition:background .4s,opacity .4s}
+.tint.on{opacity:1}
+/* animazioni delle fasi sulla foto */
+.fx{position:absolute;inset:0;pointer-events:none}.fx>*{position:absolute;display:none}
+.rigt .ph{color:var(--ink);display:inline-flex;align-items:center;gap:7px}.rigt .ph::before{content:'';width:7px;height:7px;border-radius:50%;background:#FF9F0A;animation:fxBlink 1s ease-in-out infinite}
+.fx-noz{left:42.4%;top:65.4%;width:16%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff2c8 0,#ff8a1f 30%,rgba(255,70,0,0) 68%);mix-blend-mode:screen;animation:fxPulse 1.3s ease-in-out infinite}
+.fx-bed{left:14%;width:57%;top:80.5%;height:4.5%;border-radius:6px;background:linear-gradient(90deg,rgba(255,80,20,0),rgba(255,90,20,.9) 25%,rgba(255,150,50,.95) 50%,rgba(255,90,20,.9) 75%,rgba(255,80,20,0));filter:blur(2.5px);mix-blend-mode:screen;animation:fxGlow 1.6s ease-in-out infinite}
+.fx-w{top:70%;width:3.4%;height:12%;border-radius:3px;background:linear-gradient(to top,rgba(255,120,40,0),rgba(255,150,70,.75),rgba(255,120,40,0));filter:blur(1.5px);animation:fxRise 1.9s ease-in infinite}
+.fx-w.w1{left:22%}.fx-w.w2{left:58%;animation-delay:.6s}.fx-w.w3{left:28%;animation-delay:1.2s}
+.fx-pk{left:42.3%;width:3.6%;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:var(--fxc,#64D2FF);box-shadow:0 0 10px 2px var(--fxc,#64D2FF);animation:fxDown 1.2s linear infinite}
+.fx-pk.k2{animation-delay:.4s}.fx-pk.k3{animation-delay:.8s}
+.fx-scan{left:4%;right:4%;height:3px;border-radius:2px;background:#64D2FF;box-shadow:0 0 14px 4px rgba(100,210,255,.55);animation:fxScan 2.2s ease-in-out infinite alternate}
+.fx-dots{left:16%;width:53%;top:80%;justify-content:space-between}.fx-dots i{width:4%;aspect-ratio:1;border-radius:50%;background:#64D2FF;opacity:.12;animation:fxDot 2.4s infinite}
+.fx-dots i:nth-child(2){animation-delay:.3s}.fx-dots i:nth-child(3){animation-delay:.6s}.fx-dots i:nth-child(4){animation-delay:.9s}.fx-dots i:nth-child(5){animation-delay:1.2s}.fx-dots i:nth-child(6){animation-delay:1.5s}.fx-dots i:nth-child(7){animation-delay:1.8s}.fx-dots i:nth-child(8){animation-delay:2.1s}
+.fx-line{left:20%;top:81.2%;height:1.6%;border-radius:2px;background:var(--fxc,#FF9F0A);box-shadow:0 0 6px var(--fxc,#FF9F0A);animation:fxDraw 3s linear infinite}
+.fx-drop{left:42.4%;width:2.8%;height:3.6%;transform:translateX(-50%);border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--fxc,#FF9F0A);animation:fxDrop 1.4s ease-in infinite}.fx-drop.d2{animation-delay:.7s}
+.rigstage[data-a=data] .fx-pk,.rigstage[data-a=data] .fx-scan,.rigstage[data-a=scan] .fx-scan{display:block}
+.rigstage[data-a=bed] .fx-bed,.rigstage[data-a=bed] .fx-w,.rigstage[data-a=heat] .fx-bed,.rigstage[data-a=heat] .fx-w,.rigstage[data-a=heat] .fx-noz,.rigstage[data-a=noz] .fx-noz{display:block}
+.rigstage[data-a=level] .fx-dots{display:flex}.rigstage[data-a=level] .fx-noz{display:block;background:radial-gradient(circle,#e6f8ff 0,#64D2FF 30%,rgba(100,210,255,0) 68%)}
+.rigstage[data-a=feed] .fx-pk{display:block}.rigstage[data-a=feed] .aring{animation:fxRing 1s ease-in-out infinite}
+.rigstage[data-a=purge] .fx-drop,.rigstage[data-a=purge] .fx-noz{display:block}
+.rigstage[data-a=flow] .fx-line,.rigstage[data-a=flow] .fx-noz{display:block}
+.rigstage[data-a=print] .fx-noz{display:block;opacity:.6;width:7%}
+.rigstage[data-a=vib] .photo{animation:fxShake .16s linear infinite}
+@keyframes fxPulse{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.75)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes fxGlow{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes fxRise{0%{transform:translateY(30%) scaleY(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-110%) scaleY(1.1);opacity:0}}
+@keyframes fxDown{0%{top:29%;opacity:0}15%{opacity:1}85%{opacity:1}100%{top:47%;opacity:0}}
+@keyframes fxScan{0%{top:30%}100%{top:84%}}
+@keyframes fxDot{0%,100%{opacity:.12;box-shadow:none}8%,35%{opacity:1;box-shadow:0 0 8px 2px #64D2FF}}
+@keyframes fxDraw{0%{width:0;opacity:1}85%{width:46%;opacity:1}100%{width:46%;opacity:0}}
+@keyframes fxDrop{0%{top:66.5%;opacity:0}15%{opacity:1}100%{top:79%;opacity:0}}
+@keyframes fxRing{0%,100%{box-shadow:0 0 0 0 rgba(10,132,255,.0)}50%{box-shadow:0 0 0 6px rgba(10,132,255,.35)}}
+@keyframes fxShake{0%,100%{translate:0 0}25%{translate:1.5px 0}75%{translate:-1.5px 0}}
+@keyframes fxBlink{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fx *,.rigstage .photo{animation-duration:3s!important}}
+.aring{position:absolute;top:4%;height:26.5%;width:17.3%;border:3px solid var(--blue);border-radius:10px;box-sizing:border-box;transition:left .3s}
+.slab{position:absolute;top:31.5%;width:19.5%;transform:translateX(-50%);text-align:center;font-size:11px;font-weight:700;padding:3px 0;border-radius:999px;background:rgba(20,21,24,.9);color:#E5E5EA;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.slab.on{color:#64D2FF}.slab:empty{display:none}
+#slab0{left:7.8%}#slab1{left:27.8%}#slab2{left:58.6%}#slab3{left:78.1%}
+#vHome .rring{position:absolute;left:0;top:38%;width:52px;height:52px}
+.bulb{position:absolute;left:4px;top:66%;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#8E8E93;background:var(--fill)}
+.bulb.on{color:#1C1C1E;background:#FFD60A}
+.bub{position:absolute;right:0;width:54px;height:54px;border-radius:50%;border:3px solid;background:#0F1012;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-sizing:border-box}
+.bub b{font-size:13px;font-weight:800}.bub small{font-size:9px;font-weight:600;color:var(--ink2)}
+.bub.noz{top:38%;border-color:#FF453A}.bub.bed{top:72%;border-color:#FF9F0A}
+.rig .cam{aspect-ratio:auto;width:100%;height:var(--rigH);min-height:200px;border-radius:18px}
+.rig .cam[hidden],.rigstage[hidden]{display:none}
+.pinfo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+#vHome .eta{font-size:22px;margin:0;text-align:right}
+.tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.t3{background:var(--card);border-radius:18px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--ink);min-height:62px}
+.t3l{font-size:12px;font-weight:600}.t3v{font-size:19px;font-weight:800}
+.t3row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.t3.lt.on{background:#3A3216}.t3.lt.on .t3v{color:#FFD60A}
+
+/* anteprima impostazioni */
+.shead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tg{height:30px;padding:0 11px;border-radius:999px;background:var(--fill);color:var(--ink2);font-size:12px;font-weight:700}
+.tg.on{background:#173A24;color:#30D158}
+#wetSw.on{background:#10252E;color:#64D2FF}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stile{background:var(--fill);border-radius:12px;padding:7px 8px 6px;text-align:left;display:flex;flex-direction:column;gap:1px;min-width:0;color:var(--ink)}
+.stile span{font-size:11.5px;color:var(--ink2);font-weight:600}
+.stile b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stile i{font-style:normal;font-size:9px;font-weight:700;color:#30D158}.stile i.mod{color:var(--orange)}
+.opts{display:grid;gap:8px;margin:12px 0 14px}
+.opts.c2{grid-template-columns:1fr 1fr}.opts.c3{grid-template-columns:1fr 1fr 1fr}.opts.c5{grid-template-columns:repeat(5,1fr)}
+.opt{background:var(--fill);border-radius:14px;padding:10px 12px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:2px;border:2px solid transparent}
+.opt b{font-size:15px;font-weight:700}.opt small{font-size:12px;color:var(--ink2);line-height:1.3}
+.opt.on{border-color:var(--blue);background:#14243A}
+.opt .rec{font-size:10px;font-weight:800;color:#30D158;text-transform:uppercase;letter-spacing:.3px}
+.stepper{display:flex;align-items:center;justify-content:space-between;background:var(--fill);border-radius:14px;padding:8px 10px;margin:8px 0}
+.stepper b{font-size:22px;font-weight:800}.stepper span{font-size:13px;color:var(--ink2);font-weight:600;flex:1}
+.stepper button{width:44px;height:44px;border-radius:12px;background:var(--card);color:var(--ink);font-size:22px;font-weight:700;margin-left:8px}
+.sheet h2{color:var(--ink)}
+/* caricamento */
+.loadov{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+.loadov[hidden]{display:none}
+.lbox{background:#1C1D21;border-radius:22px;padding:24px 22px 20px;width:min(300px,80vw);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.lbox b{font-size:16px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbox span{font-size:13px;color:var(--ink2)}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #2C2D31;border-top-color:var(--blue);animation:spin .9s linear infinite;margin-bottom:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lbar{width:100%;height:6px;border-radius:3px;background:#2C2D31;overflow:hidden;margin-top:8px}
+.lbar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.lbar.ind i{width:35%;animation:ind 1.2s ease-in-out infinite}
+@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+
+.scrim{z-index:30}.sheet{z-index:31}.toast{z-index:45}
+
+.stile span{display:flex;justify-content:space-between;align-items:center}
+.stile small{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:12px}
+.dot2{width:7px;height:7px;border-radius:50%;background:#30D158;flex:none}.dot2.mod{background:var(--orange)}
+
+.sbar{position:absolute;top:37.6%;width:15%;height:4px;border-radius:2px;background:rgba(255,255,255,.18);transform:translateX(-50%);overflow:hidden}
+.sbar i{display:block;height:100%;background:#30D158;border-radius:2px}.sbar.low i{background:#FF453A}
+#sbar0{left:7.8%}#sbar1{left:27.8%}#sbar2{left:58.6%}#sbar3{left:78.1%}
+.rinfo.warn{background:#3A1715;color:#FF6961}
+.stgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.stgrid div{background:var(--fill);border-radius:12px;padding:8px 6px;text-align:center}
+.stgrid b{display:block;font-size:15px;font-weight:800;white-space:nowrap}.stgrid span{font-size:11px;color:var(--ink2)}
+.stepper.sm{padding:4px 8px;margin:6px 0}.stepper.sm b{font-size:15px;min-width:76px;text-align:center}.stepper.sm button{width:38px;height:38px;font-size:20px}
+.hist{max-height:calc(100dvh - 420px);overflow:auto}
+
+.ctlwrap{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:12px}
+.jogpad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(3,58px);gap:6px}
+.zcol{display:grid;grid-template-rows:repeat(2,88px);gap:6px}
+.jb{background:var(--fill);border-radius:14px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:62px}
+.jb small{font-size:11px;font-weight:700;color:var(--ink2)}
+.jb.home{background:#14243A;color:#64D2FF}
+.jb:disabled,.fs:disabled,#motOff:disabled{opacity:.35}
+.jb:active{transform:scale(.95)}
+.pre button{height:auto;padding:8px 4px;font-size:14px;color:var(--ink)}
+.feedrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fs{background:var(--fill);border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--ink)}
+.fs .reel{width:22px;height:22px}
+.fs.out{color:var(--orange);justify-content:center}
+
+.reel,.fs .reel{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
+
+.hthumb{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:none;background:var(--fill)}
+.ibx{width:36px;height:36px;border-radius:10px;background:var(--fill);color:var(--ink2);display:grid;place-items:center;flex:none;margin-left:6px}
+.prerow{display:flex;flex-direction:column;gap:6px}.prehd{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.preinfo{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink2);font-weight:700;font-size:12px}
+.pchips{display:flex;gap:6px;flex-wrap:wrap}.pchip{flex:1;min-width:0;padding:9px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card2,rgba(255,255,255,.05));color:var(--ink2);font-size:13px;font-weight:600;white-space:nowrap}
+.pchip.on{background:rgba(52,199,89,.16);border-color:rgba(52,199,89,.55);color:var(--ink)}.pchip.on::before{content:'✓ ';color:#34c759}
+.tlrow{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;padding:2px 2px}
+.fs.on{box-shadow:inset 0 0 0 2px var(--blue);background:#14243A}
+#histTabs{margin:0}
+
+.profchip{display:flex;align-items:center;gap:8px;width:100%;background:var(--fill);border-radius:12px;padding:9px 12px;color:var(--ink);text-align:left}
+.profchip span{font-size:12px;color:var(--ink2);font-weight:600}.profchip b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profchip em{font-style:normal;color:var(--ink2);font-size:18px}
+
+.glist{padding:4px 16px}
+.phrow{display:flex;justify-content:space-between;gap:10px;font-size:14px}.phrow b{color:var(--ink2);font-weight:600}
+#fname{cursor:pointer}
+#eta{white-space:nowrap;flex:none}
+.grow{padding:11px 0;border-bottom:1px solid var(--line)}
+.glist .grow:last-child{border-bottom:0}
+.grow .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+
+@media (max-height:800px){#vSet .setlbl{display:none}#vSet .grow{padding:8px 0}#vSet .card{padding-top:10px;padding-bottom:10px}#vSet .foot{padding-top:0}#vSet .notifyrow .sub{font-size:12px}}
+
+/* modalità guidata */
+.wizhead,.wiznav,#wizBody{display:none}
+#pp.wiz-on .wizhead{display:flex;flex-direction:column;gap:2px;flex:none;padding:2px 4px}
+#pp.wiz-on .wiznav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+#pp.wiz-on #wizBody{display:flex;flex-direction:column;gap:8px}
+.wizhead b{font-size:18px;font-weight:800}.wizhead span{font-size:13px;color:var(--ink2)}
+.wizhead .linkbtn{align-self:flex-start;padding:2px 0;font-size:12px}
+.wdots{display:flex;gap:5px;margin-bottom:4px}.wdots i{width:22px;height:5px;border-radius:3px;background:var(--line)}.wdots i.on{background:var(--blue)}.wdots i.done{background:#30D158}
+.bigbtn.ghost{background:var(--fill);color:var(--ink)}
+#pp.wiz-on #setBox,#pp.wiz-on #sliceBtn{display:none!important}
+#pp.wiz-on:not([data-step=model]) #scaleBox{display:none!important}
+#pp.wiz-on:not([data-step=fil]) #filamentBox{display:none!important}
+#pp.wiz-on:not([data-step=check]) #printBtn,#pp.wiz-on:not([data-step=check]) #tlRow{display:none!important}
+#pp.wiz-on:not([data-step=ready]):not([data-step=check]) #sliceRes{display:none!important}
+#pp.wiz-on[data-step=model] .ctrls:has(#scaleBox[hidden]){display:none}
+#pp.wiz-on[data-step=ready] #wizBody,#pp.wiz-on[data-step=ready] .ctrls{background:transparent;padding:0}
+.wseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.wseg button{background:var(--fill);border-radius:12px;padding:9px 4px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px;border:2px solid transparent}
+.wseg button b{font-size:14px}.wseg button small{font-size:10.5px;color:var(--ink2)}
+.wseg button.on{border-color:var(--blue);background:#14243A}
+.winfo{display:flex;flex-direction:column;gap:6px}.winfo div{background:var(--fill);border-radius:12px;padding:8px 10px}
+.winfo b{display:block;font-size:13px}.winfo span{font-size:12px;color:var(--ink2)}
+.winfo.wbig b{font-size:17px}
+.wcheck{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:14px;padding:12px;text-align:left;color:var(--ink)}
+.wcheck em{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink2);flex:none;box-sizing:border-box}
+.wcheck.on em{background:#30D158;border-color:#30D158;box-shadow:inset 0 0 0 4px #1C1D21}
+.wcheck b{display:block;font-size:14px}.wcheck span{font-size:12px;color:var(--ink2)}
+
+.mwsearch{display:flex;gap:6px;margin-top:12px}
+.mwsearch input{flex:1;min-width:0;height:42px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);padding:0 12px;font:500 15px Inter,sans-serif}
+.mwsearch button{width:46px;height:42px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.mwchips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}.mwchips::-webkit-scrollbar{display:none}
+.mwchip{flex:none;height:30px;padding:0 11px;border-radius:999px;background:var(--fill);color:var(--ink2);font-size:12px;font-weight:700;white-space:nowrap}
+.mwchip.fav{background:#3A3216;color:#FFD60A}.mwchip.rec{color:var(--ink)}
+.star{font-size:16px;color:var(--ink2)}.star.on{color:#FFD60A}
+#vPrint .row2{margin-top:10px}
+
+.sheet .act.blue.red{background:var(--red);color:#fff}
+
+#pp.wiz-on[data-step=det] .stage,#pp.wiz-on[data-step=det] .plates{display:none}
+#pp.wiz-on[data-step=det] .ctrls{flex:1 1 auto;overflow-y:auto}
+.wdet{display:flex;flex-direction:column;gap:6px}
+.wrow{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:8px;background:var(--fill);border-radius:12px;padding:8px 12px;text-align:left;color:var(--ink)}
+.wrow div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;grid-column:1}
+.wrow span{font-size:12px;color:var(--ink2);font-weight:600}.wrow b{font-size:14px;font-weight:800;white-space:nowrap}
+.wrow small{grid-column:1;font-size:11.5px;color:var(--ink2);line-height:1.3}
+.wrow em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;color:var(--ink2);font-size:18px}
+.wrow:disabled{opacity:1}
+
+#pp.wiz-on[data-step=det] .wizhead span{display:none}
+#pp.wiz-on[data-step=det] .ctrls{padding:8px}
+.wdet{gap:4px}
+.wrow{padding:6px 10px;border-radius:10px}
+.wrow b{font-size:13.5px}.wrow small{font-size:11px;line-height:1.25}
+
+@media (max-height:800px){.wrow{padding:4px 10px}.wrow small{font-size:10.5px}.wdet{gap:3px}#pp.wiz-on[data-step=det] .wizhead .linkbtn{display:none}}
+
+/* i pulsanti in basso restano sempre sullo schermo */
+.pp .in{overflow:hidden}
+.ctrls{flex:0 1 auto;min-height:0}
+.stage{min-height:120px}
+.footer{flex:none}
+#pp.wiz-on[data-step=how] .stage,#pp.wiz-on[data-step=how] .plates,
+#pp.wiz-on[data-step=check] .stage,#pp.wiz-on[data-step=check] .plates{display:none}
+#pp.wiz-on[data-step=how] .ctrls,#pp.wiz-on[data-step=check] .ctrls{flex:1 1 auto}
+
+#pp.wiz-on[data-step=how] #vreset,#pp.wiz-on[data-step=det] #vreset,#pp.wiz-on[data-step=check] #vreset{visibility:hidden}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="head">
+    <div class="brand" aria-label="Kobra X"><svg class="bmark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A2C31"/><stop offset="1" stop-color="#17181B"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#bg1)" stroke="#34363C"/><path d="M12 10v20" stroke="#F2F2F7" stroke-width="4.2" stroke-linecap="round"/><path d="M28 10l-9.5 10L28 30" fill="none" stroke="#F2F2F7" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29.5" cy="20" r="3" fill="#FF9F0A"/></svg><div class="bword"><b>KOBRA</b><i>X</i></div><span id="title" hidden>Kobra X</span></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="pillTxt">Connessione…</span></div>
+  </header>
+
+  <div class="view on" id="vHome">
+  <div class="col">
+    <div class="demo" id="demo">Modalità demo: apri la pagina dall'app per i dati veri</div>
+    <div class="msg" id="msg"></div>
+    <section class="card rig" id="rig">
+      <div class="righead">
+        <span class="rigt">Filamenti ACE</span>
+        <div class="rigtools">
+          <span class="rinfo" id="rigInfo" hidden></span>
+          <button class="rbtn" id="liveBtn" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg><span id="liveTxt">Live</span></button>
+        </div>
+      </div>
+      <div class="rigstage" id="rigStage">
+        <div class="photo"><img src="img/kobrax.png" alt="La tua Kobra X con le bobine dell'ACE"><i class="tint" id="tint0" style="-webkit-mask-image:url(img/spool1.png);mask-image:url(img/spool1.png)"></i><i class="tint" id="tint1" style="-webkit-mask-image:url(img/spool2.png);mask-image:url(img/spool2.png)"></i><i class="tint" id="tint2" style="-webkit-mask-image:url(img/spool3.png);mask-image:url(img/spool3.png)"></i><i class="tint" id="tint3" style="-webkit-mask-image:url(img/spool4.png);mask-image:url(img/spool4.png)"></i><span class="aring" id="aRing" hidden></span><div class="fx" id="fx" aria-hidden="true"><i class="fx-scan"></i><i class="fx-bed"></i><i class="fx-w w1"></i><i class="fx-w w2"></i><i class="fx-w w3"></i><i class="fx-pk k1"></i><i class="fx-pk k2"></i><i class="fx-pk k3"></i><span class="fx-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><i class="fx-line"></i><i class="fx-drop d1"></i><i class="fx-drop d2"></i><i class="fx-noz"></i></div><span class="slab" id="slab0"></span><span class="slab" id="slab1"></span><span class="slab" id="slab2"></span><span class="slab" id="slab3"></span><span class="sbar" id="sbar0" hidden><i></i></span><span class="sbar" id="sbar1" hidden><i></i></span><span class="sbar" id="sbar2" hidden><i></i></span><span class="sbar" id="sbar3" hidden><i></i></span></div>
+        <svg class="ring rring" viewBox="0 0 84 84" role="img" aria-label="Avanzamento"><circle cx="42" cy="42" r="35" fill="none" stroke-width="10" style="stroke:var(--line)"/><circle id="ringBar" cx="42" cy="42" r="35" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="219.9" stroke-dashoffset="219.9" transform="rotate(-90 42 42)" style="stroke:var(--green)"/><text id="pct" x="42" y="49" text-anchor="middle" font-family="Inter" font-size="21" font-weight="800" style="fill:var(--ink)">0%</text></svg>
+        <button class="bulb" id="lightBtn" type="button" aria-label="Accendi o spegni la luce"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg></button>
+        <button class="bub noz" type="button" data-edit="nozzle" aria-label="Temperatura ugello"><b id="tNoz">—</b><small id="tNozT">—</small></button>
+        <button class="bub bed" type="button" data-edit="bed" aria-label="Temperatura piatto"><b id="tBed">—</b><small id="tBedT">—</small></button>
+      </div>
+    <div class="cam" id="cam" hidden>
+      <svg class="scene" viewBox="0 0 358 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <polygon points="40,180 318,180 284,112 74,112" fill="#2C2C2E"/>
+        <rect x="0" y="60" width="358" height="8" fill="#48484A"/>
+        <rect id="head" x="150" y="44" width="48" height="42" rx="8" fill="#E5E5EA"/>
+        <g id="parts" fill="#5E5CE6"></g>
+      </svg>
+      <div id="video"></div>
+      <div class="chip" id="chip"><span class="dot" id="chipDot"></span><span id="chipTxt">Camera spenta</span></div>
+      <div class="camtools">
+        <button class="ib" id="snapBtn" type="button" aria-label="Scatta una foto"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+        <button class="ib" id="fsBtn" aria-label="Schermo intero"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+      </div>
+      <button class="camcta" id="camBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg><span>Guarda in diretta</span></button>
+    </div>
+    </section>
+
+    <section class="card">
+      <div class="pinfo">
+        <div style="min-width:0;flex:1"><div class="fname" id="fname">Nessuna stampa</div><div class="sub" id="psub">In attesa</div></div>
+        <div class="eta" id="eta">—</div>
+      </div>
+      <div class="bar" aria-hidden="true"><i id="layerBar" style="width:0"></i></div>
+      <div class="pctl">
+        <button class="act" id="pauseBtn" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><span>Pausa</span></button>
+        <button class="act red" id="stopBtn" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>Interrompi</button>
+      </div>
+    </section>
+
+    <section class="tiles3">
+      <button class="t3" type="button" data-edit="fan"><span class="t3l" style="color:#64D2FF">Ventola</span><span class="t3v" id="tFan">—</span></button>
+      <button class="t3 lt" type="button" id="lightSw" aria-label="Accendi o spegni la luce"><span class="t3l" style="color:#FFD60A">Luce</span><span class="t3v" id="tLight">—</span><span id="tLightT" hidden></span></button>
+      <button class="t3" type="button" id="ctrlTile"><span class="t3l" style="color:#BF5AF2">Controlli</span><span class="t3v">Assi · filo</span></button>
+    </section>
+  </div>
+  </div>
+  <div class="view" id="vPrint">
+  <div class="col">
+    <div class="card">
+      <div class="newprint">
+        <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
+        <div class="tx"><b>Stampa un modello</b><span class="sub">Cerca su MakerWorld o apri un file</span></div>
+      </div>
+      <form class="mwsearch" id="mwForm" role="search"><input type="search" id="mwQ" placeholder="Cerca su MakerWorld…" aria-label="Cerca su MakerWorld" enterkeyhint="search"><button type="submit" aria-label="Cerca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></form>
+      <div class="mwchips" id="mwChips"></div>
+      <div class="row2">
+        <label class="btn2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>Scegli file<input type="file" id="fileIn" accept=".3mf,.stl,.gcode,.gco,model/3mf,model/stl,application/octet-stream"></label>
+        <button class="btn2" id="mwBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>MakerWorld</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="head2"><span>Filamenti ACE</span><span id="boxInfo"></span></div>
+      <div class="spools" id="spools"></div>
+      <button class="act drybtn" id="dryBtn" type="button" style="margin-top:12px;height:46px">Asciuga filamento</button>
+    </div>
+    <div class="card">
+      <div class="head2"><span>Aperti di recente</span></div>
+      <div class="hist" id="recentList"><div class="hempty" style="padding:14px">I file che apri compaiono qui.</div></div>
+    </div>
+  </div>
+  </div>
+  <div class="view" id="vHist">
+  <div class="col">
+    <div class="card" id="statsCard"></div>
+    <div class="seg2" id="histTabs"><button data-t="local" class="on" type="button">Sul telefono</button><button data-t="cloud" type="button">Nel cloud</button></div>
+    <div class="card" id="histLocal">
+      <div class="head2"><span>Cronologia</span><button class="linkbtn" id="histClear" type="button" style="padding:0">Svuota</button></div>
+      <div class="hist" id="histList"><div class="hempty">Ancora niente qui.</div></div>
+    </div>
+    <div class="card" id="histCloud" hidden>
+      <div class="head2"><span>File nel cloud Anycubic</span><button class="linkbtn" id="cloudRefresh" type="button" style="padding:0">Aggiorna</button></div>
+      <div class="hist" id="cloudList"></div>
+    </div>
+  </div>
+  </div>
+  <div class="view" id="vSet">
+  <div class="col">
+    <div class="setlbl">Avvisi</div>
+    <div class="card notifyrow">
+      <div><b>Avvisami a fine stampa</b><div class="sub">Notifica quando finisce o si blocca, anche con l'app chiusa</div></div>
+      <button class="sw" id="notifySw" aria-label="Avvisi a fine stampa"></button>
+    </div>
+    <div class="setlbl">App</div>
+    <div class="card glist">
+      <button class="notifyrow grow" id="defToggle" type="button" style="width:100%;text-align:left;color:var(--ink)"><div><b>Preparazione predefinita</b><div class="sub" id="defSub">Usata quando apri un nuovo modello</div></div><span class="chev" style="font-size:22px">›</span></button>
+      <button class="notifyrow grow" id="profToggle" type="button" style="width:100%;text-align:left;color:var(--ink)"><div><b>I miei filamenti</b><div class="sub" id="profSub">Salva i tuoi filamenti con temperature e prezzo</div></div><span class="chev" style="font-size:22px">›</span></button>
+      <button class="notifyrow grow" id="calibToggle" type="button" style="width:100%;text-align:left;color:var(--ink)"><div><b>Calibrazioni</b><div class="sub" id="calibSub">Temperatura, flusso e retrazione per ogni filamento</div></div><span class="chev" style="font-size:22px">›</span></button>
+      <button class="notifyrow grow" id="priceToggle" type="button" style="width:100%;text-align:left;color:var(--ink)"><div><b>Costo del filamento</b><div class="sub" id="priceSub">Prezzo al kg per ogni materiale</div></div><span class="chev" style="font-size:22px">›</span></button>
+    </div>
+    <div class="card">
+      <div class="notifyrow"><div><b>Aggiornamenti</b><div class="sub" id="verSub">Versione —</div></div><button class="act" id="updBtn" style="width:auto;min-width:130px;padding:0 16px;height:44px">Controlla</button></div>
+      <button class="linkbtn" id="updSrc" type="button" style="margin-top:10px">Cambia sorgente</button>
+    </div>
+    <div class="foot"><span id="foot"></span><br><button class="linkbtn" id="logoutBtn">Cambia token</button></div>
+  </div>
+  </div>
+  <nav class="dock" role="tablist">
+    <button data-v="vHome" class="on" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="2" y="9" width="20" height="9" rx="2"/><path d="M6 14h12v7H6z"/></svg><span class="lab">Stampante</span></button>
+    <button data-v="vPrint" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="lab">Stampa</span></button>
+    <button data-v="vHist" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="lab">Cronologia</span></button>
+    <button data-v="vSet" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lab">Impostazioni</span></button>
+  </nav>
+</main>
+
+
+<section class="gate" id="gate" aria-labelledby="gateTitle">
+  <div class="in">
+    <div class="eyebrow">Kobra X · cloud Anycubic</div>
+    <h2 id="gateTitle">Collega il tuo account</h2>
+    <p>L'app parla con il cloud Anycubic come fa Anycubic Slicer Next, quindi le serve il token dello slicer. Va inserito una volta e dura circa 90 giorni.</p>
+    <ol>
+      <li>Sul PC apri Anycubic Slicer Next ed entra nel tuo account.</li>
+      <li>In PowerShell esegui:<br><code>(Get-Content "$env:APPDATA\AnycubicSlicerNext\AnycubicSlicerNext.conf" | ConvertFrom-Json).anycubic_cloud.access_token</code></li>
+      <li>Mandati la stringa che inizia con <code>eyJ</code> (per esempio via email) e incollala qui sotto.</li>
+    </ol>
+    <label for="tokenIn" class="eyebrow">Token di Slicer Next</label>
+    <textarea id="tokenIn" placeholder="eyJ…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="err" id="gateErr"></div>
+    <button class="act blue" id="tokenBtn">Collega</button>
+    <p style="font-size:13px">Se il comando non restituisce niente, lo slicer ha cifrato il token: c'è una procedura per recuperarlo nella guida di hass-anycubic su GitHub (sezione "A2").</p>
+  </div>
+</section>
+
+<section class="pp" id="pp" aria-labelledby="ppTitle">
+  <div class="in">
+    <div class="pphead">
+      <button class="xbtn" id="ppClose" aria-label="Chiudi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="ppTitle">Modello</h2>
+      <div class="modesw" id="modeSw" role="tablist" aria-label="Modalità"><button type="button" data-m="guided" role="tab">Guidata</button><button type="button" data-m="pro" role="tab">Pro</button></div>
+    </div>
+    <div class="wizhead" id="wizHead"><div class="wdots" id="wDots"></div><b id="wTitle"></b><span id="wText"></span></div>
+    <div class="plates" id="plates"></div>
+    <div class="stage" id="prevBox">
+      <canvas id="prevCv"></canvas>
+      <button class="vreset" id="vreset" type="button" aria-label="Reinquadra il modello"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+      <span class="note-chip" id="ppNote"></span>
+      <span class="dims" id="dims"></span>
+      <span class="warn" id="warn" hidden>Non entra nel piano</span>
+      <span class="vhint" id="vhint">Ruota col dito · due dita = zoom</span>
+      <div class="vmsg" id="vmsg" hidden></div>
+    </div>
+    <div class="ctrls">
+     <div class="ptabs" id="pTabs" role="tablist"><button type="button" data-t="fil" role="tab"><span>Filamento</span><small id="tsFil">—</small></button><button type="button" data-t="set" role="tab"><span>Impostazioni</span><small id="tsSet">—</small></button><button type="button" data-t="size" role="tab"><span>Dimensioni</span><small id="tsSize">100%</small></button></div>
+     <div id="scaleBox" style="margin-bottom:6px">
+      <div class="segrow"><span class="lbl">Dimensioni <b id="scaleV">100%</b></span>
+       <div style="display:flex;align-items:center;gap:10px">
+        <button class="advtoggle" id="scaleMinus" type="button" style="width:44px;padding:0;justify-content:center;font-size:20px">−</button>
+        <input type="range" id="scaleR" min="25" max="300" step="5" value="100" style="flex:1" aria-label="Dimensioni">
+        <button class="advtoggle" id="scalePlus" type="button" style="width:44px;padding:0;justify-content:center;font-size:20px">+</button>
+       </div>
+      </div>
+     </div>
+     <div id="wizBody"></div>
+     <div id="filamentBox">
+      <span class="lbl" id="filLbl">Filamento dell'ACE</span>
+      <div class="slotpick" id="slotPick"></div>
+      <button class="profchip" id="profChip" type="button"></button>
+      <div id="colorMap" hidden></div>
+     </div>
+     <div id="setBox">
+      <div class="shead"><span class="lbl" style="margin:0">Anteprima impostazioni</span>
+        <div style="display:flex;gap:6px"><button class="tg on" id="autoSw" type="button">Consigliate</button><button class="tg" id="wetSw" type="button">Filo umido</button></div></div>
+      <div class="sgrid" id="sgrid"></div>
+      <div class="sub" id="recNote" style="margin-top:6px"></div>
+     </div>
+    </div>
+    <div class="footer">
+      <div class="pbar" id="pbarBox" hidden><i id="pbar"></i></div>
+      <div id="sliceRes" class="res" hidden>
+        <div><span>Tempo</span><b id="rTime">—</b></div>
+        <div><span>Filamento</span><b id="rGr">—</b></div>
+        <div><span>Strati</span><b id="rLay">—</b></div>
+        <div><span>Costo</span><b id="rCost">—</b></div>
+      </div>
+      <div class="note" id="ppStatus"></div>
+      <button class="bigbtn" id="sliceBtn">Prepara la stampa</button>
+      <div class="prerow" id="tlRow" hidden><div class="prehd"><span>Prima di stampare</span><button class="preinfo" id="preInfo" type="button" aria-label="Cosa fanno queste opzioni">?</button></div><div class="pchips" id="preChips"></div></div>
+      <button class="bigbtn green" id="printBtn" hidden>Avvia stampa</button>
+      <div class="wiznav" id="wizNav"><button class="bigbtn ghost" id="wBack" type="button">Indietro</button><button class="bigbtn" id="wNext" type="button">Avanti</button></div>
+    </div>
+  </div>
+</section>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="loadov" id="loadOv" hidden role="status" aria-live="polite"><div class="lbox"><div class="spin" aria-hidden="true"></div><b id="loadTxt">Carico…</b><span id="loadSub"></span><div class="lbar"><i id="loadBar"></i></div></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const ST = {printing:['In stampa','on'],paused:['In pausa','warn'],finished:['Completata','on'],failed:['Annullata','err'],
+  preparing:['Preparazione','warn'],idle:['Pronta',''],busy:['Occupata','warn']};
+const ACTIVE = ['printing','paused','preparing'];
+const PHASE = {sending:'Invio alla stampante',copying:'Trasferimento del file',downloading:'Scarico il file',checking:'Controllo del file',
+  waiting:'In attesa della stampante',preheating:'Preriscaldamento',hotbed_heating:'Riscaldo il piatto',nozzle_heating:'Riscaldo l\'ugello',
+  auto_leveling:'Livellamento del piatto',levelling:'Livellamento del piatto',leveling:'Livellamento del piatto',
+  ace_filament_feeding:'Carico il filamento dall\'ACE',filament_feeding:'Carico il filamento',nozzle_purging:'Spurgo dell\'ugello',
+  flow_calibration:'Calibrazione del flusso',vibration_compensation:'Compensazione vibrazioni',nozzle_cleaning:'Pulizia dell\'ugello',
+  slicing:'Slicing',homing:'Azzeramento assi',resuming:'Riprendo la stampa',pausing:'Metto in pausa',stopping:'Annullo la stampa'};
+const phaseName = k => PHASE[k] || (k ? String(k).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : 'Preparazione');
+let S = {}, demo = false, agora = null;
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtMin = m => m == null ? '—' : m >= 60 ? `${Math.floor(m/60)} h ${String(Math.round(m%60)).padStart(2,'0')}` : `${Math.round(m)} min`;
+const deg = v => v == null ? '—' : Math.round(v) + '°';
+const hhmm = d => d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+
+// la Home deve stare tutta nello schermo, senza scorrere: se sfora, rimpicciolisco la foto della stampante
+let fitRaf = 0;
+function fitHome(){
+  cancelAnimationFrame(fitRaf);
+  fitRaf = requestAnimationFrame(() => {
+    const a = document.querySelector('.app'), rig = $('rig');
+    if (!a || !rig) return;
+    if (!$('vHome').classList.contains('on')) { a.classList.remove('nosc'); return; }
+    rig.style.removeProperty('--rigH');
+    const over = a.scrollHeight - a.clientHeight;
+    if (over > 0) rig.style.setProperty('--rigH', Math.max(140, $('rigStage').offsetHeight - over - 1) + 'px');
+    const fits = a.scrollHeight - a.clientHeight <= 1;
+    a.classList.toggle('nosc', fits);
+    if (fits) a.scrollTop = 0;
+  });
+}
+window.addEventListener('resize', fitHome);
+function render(s){
+  fitHome();
+  S = s;
+  $('title').textContent = s.name || 'Kobra X';
+  const st = s.state || 'idle', [label, tone] = ST[st] || [st, ''];
+  const online = s.online !== false;
+  $('dot').className = 'dot ' + (online ? tone || 'on' : '');
+  $('pillTxt').textContent = online ? label : 'Offline';
+
+  const active = ACTIVE.includes(st), prep = st === 'preparing';
+  if (prep && online) $('pillTxt').textContent = phaseName(s.phase);
+  const p = Math.max(0, Math.min(100, Math.round(s.progress || 0)));
+  $('ringBar').style.strokeDashoffset = 219.9 * (1 - (active || st==='finished' ? p : 0) / 100);
+  $('pct').textContent = (active || st==='finished' ? p : 0) + '%';
+  $('fname').textContent = active || st==='finished' ? (s.filename || 'Stampa').replace(/\.(gcode|3mf)$/i,'') : 'Nessuna stampa';
+  const lay = s.layer != null && s.totalLayers ? `Strato ${s.layer} di ${s.totalLayers}` : label;
+  const since = s.sentAt ? Math.max(0, Math.round((Date.now() - s.sentAt) / 60000)) : null;
+  $('psub').textContent = prep ? phaseName(s.phase) + ' · tocca per le fasi'
+    : active ? `${lay}${s.printMin != null ? ' · ' + fmtMin(s.printMin) : ''}` : label;
+  $('fname').onclick = () => phaseLog();
+  if (prep) $('eta').innerHTML = since != null ? `${since < 1 ? 'ora' : esc(since + ' min')} <span>· in preparazione</span>` : 'In preparazione';
+  else if (active && s.remainMin != null){
+    const end = s.endTs ? new Date(s.endTs < 1e12 ? s.endTs*1000 : s.endTs) : new Date(Date.now() + s.remainMin*60000);
+    $('eta').innerHTML = `${esc(fmtMin(s.remainMin))} <span>· fine alle ${esc(hhmm(end))}</span>`;
+  } else $('eta').textContent = st === 'finished' ? 'Fatto' : '—';
+  $('layerBar').style.width = (s.layer && s.totalLayers ? s.layer / s.totalLayers * 100 : 0) + '%';
+
+  const paused = st === 'paused';
+  $('pauseBtn').disabled = $('stopBtn').disabled = !active;
+  $('pauseBtn').className = 'act' + (paused ? ' blue' : '');
+  $('pauseBtn').querySelector('span').textContent = paused ? 'Riprendi' : 'Pausa';
+  $('pauseBtn').querySelector('svg').innerHTML = paused ? '<path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/>' : '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+
+  $('tNoz').textContent = deg(s.nozzle); $('tNozT').textContent = '/' + deg(s.nozzleTarget);
+  $('tBed').textContent = deg(s.bed); $('tBedT').textContent = '/' + deg(s.bedTarget);
+  renderRig(s);
+  maybeFinalPhoto(s);
+  $('tFan').textContent = s.fan == null ? '—' : Math.round(s.fan) + '%';
+
+  const L = s.light || {};
+  $('tLight').textContent = L.on ? (L.brightness ?? 100) + '%' : 'Spenta';
+  $('lightSw').classList.toggle('on', !!L.on);
+  $('lightBtn').classList.toggle('on', !!L.on);
+
+  const slots = s.slots || [];
+  $('spools').innerHTML = slots.length ? slots.map((x,i) => `
+    <div class="spool${x.active?' active':''}"><span class="reel" style="background:${/^#[0-9a-f]{3,8}$/i.test(x.color)?x.color:'#8e8e93'}"></span>
+    <span>${esc(x.type || 'Vuoto')}</span><span class="s">${x.active ? 'in uso' : 'slot ' + (i+1)}${x.left != null ? ' · ' + Math.round(x.left) + '%' : ''}</span></div>`).join('')
+    : '<div class="sub" style="margin:0 auto">Nessuna ACE collegata</div>';
+  $('boxInfo').textContent = s.drying ? ('Asciugatura' + (s.dryTemp ? ' ' + s.dryTemp + '°' : '')) : (s.boxTemp ? s.boxTemp + '°' : '');
+  const db = $('dryBtn'); if (db) { db.textContent = s.drying ? ('Ferma asciugatura' + (s.dryRemain ? ' · ' + fmtMin(s.dryRemain) : '')) : 'Asciuga filamento'; db.classList.toggle('on', !!s.drying); db.style.display = (s.slots && s.slots.length) ? '' : 'none'; }
+
+  $('foot').textContent = [s.model, s.firmware && 'firmware ' + s.firmware].filter(Boolean).join(' · ');
+  drawScene(p, active);
+}
+
+const RIG_RING = [-0.9, 19.2, 49.7, 69.5];
+function renderRig(s){
+  const slots = s.slots || [];
+  let act = -1;
+  for (let i = 0; i < 4; i++) {
+    const x = slots[i], t = $('tint' + i), l = $('slab' + i);
+    const ok = x && /^#[0-9a-f]{6}$/i.test(x.color || '') && x.type;
+    t.classList.toggle('on', !!ok); if (ok) t.style.background = x.color;
+    const ty = x && x.type ? String(x.type) : 'Vuoto';
+    l.textContent = slots.length ? (ty.length > 5 ? ty.replace(/^PLA\s+/i, '') : ty).slice(0, 6) : '';
+    l.classList.toggle('on', !!(x && x.active));
+    const sb = $('sbar' + i), lf = x && x.left != null ? Math.max(0, Math.min(100, x.left)) : null;
+    sb.hidden = lf == null; if (lf != null) { sb.firstChild.style.width = lf + '%'; sb.classList.toggle('low', lf < 15); sb.title = lf + '%'; }
+    if (x && x.active) act = i;
+  }
+  $('aRing').hidden = act < 0; if (act >= 0) $('aRing').style.left = RIG_RING[act] + '%';
+  const low = slots.map((x, i) => x && x.type && x.left != null && x.left < 15 ? i + 1 : 0).filter(Boolean);
+  const info = low.length ? 'Filo basso: slot ' + low.join(', ') : s.drying ? 'Asciuga ' + (s.dryTemp ? s.dryTemp + '°' : '') :
+    [s.boxTemp ? s.boxTemp + '°' : '', s.boxHum != null ? s.boxHum + '% umid.' : ''].filter(Boolean).join(' · ');
+  $('rigInfo').classList.toggle('warn', low.length > 0);
+  if (low.length && !renderRig.warned) { renderRig.warned = true; toast('Filo quasi finito nello slot ' + low.join(', '), true); }
+  $('rigInfo').hidden = !info; $('rigInfo').textContent = info;
+  // animazione di quello che sta facendo la stampante
+  const a = s.state === 'preparing' ? (FX_OF[s.phase] || 'data') : s.state === 'printing' ? 'print' : '';
+  if ($('rigStage').dataset.a !== a) $('rigStage').dataset.a = a;
+  const ac = act >= 0 && slots[act] && /^#[0-9a-f]{6}$/i.test(slots[act].color || '') ? slots[act].color : '#FF9F0A';
+  $('rigStage').style.setProperty('--fxc', a === 'data' ? '#64D2FF' : ac);
+  const rt = document.querySelector('.rigt');
+  const txt = s.state === 'preparing' ? phaseName(s.phase) : 'Filamenti ACE';
+  if (rt.dataset.t !== txt) { rt.dataset.t = txt; rt.innerHTML = s.state === 'preparing' ? `<span class="ph">${esc(txt)}</span>` : txt; }
+}
+const FX_OF = {sending:'data',copying:'data',downloading:'data',checking:'scan',waiting:'data',slicing:'data',homing:'scan',
+  preheating:'heat',hotbed_heating:'bed',nozzle_heating:'noz',auto_leveling:'level',levelling:'level',leveling:'level',
+  ace_filament_feeding:'feed',filament_feeding:'feed',nozzle_purging:'purge',nozzle_cleaning:'purge',
+  flow_calibration:'flow',vibration_compensation:'vib',resuming:'noz',pausing:'scan',stopping:'scan'};
+function showCam(on){
+  $('rigStage').hidden = on; $('cam').hidden = !on;
+  $('liveBtn').classList.toggle('on', on); $('liveTxt').textContent = on ? 'Foto' : 'Live';
+}
+function liveToggle(){
+  if (!$('cam').hidden) { if (agora) closeCamera(); else showCam(false); return; }
+  if (demo) { toast('In demo la camera non è disponibile', true); return; }
+  showCam(true); if (!agora) openCamera();
+}
+
+function drawScene(p, active){
+  const h = active ? 6 + p * .12 : 0;
+  $('parts').innerHTML = active ? [0,1,2,3,4].map(i => `<rect x="${128+i*24}" y="${154-h}" width="18" height="${h}" rx="2"/>`).join('') : '';
+  $('head').setAttribute('x', active ? 150 + Math.sin(Date.now()/700) * 40 : 150);
+}
+
+/* ---------- connessione all'app Android ---------- */
+const PRINT_STATUS = {1:'printing',2:'finished',3:'failed'};
+const PRINT_PHASE = {4:'downloading',5:'checking',6:'preheating',7:'slicing',8:'waiting',9:'auto_leveling'};
+const MQTT_STATE = {printing:'printing',paused:'paused',pausing:'paused',resuming:'printing',resumed:'printing',finished:'finished',
+  stoped:'failed',stopping:'failed'};
+// stati di risposta ai comandi, non fasi di stampa
+const MQTT_IGNORE = ['done','success','ok','failed','fail','error','updated','free','busy','report','pending'];
+const SENT_WINDOW = 8 * 60000;
+const F = {lights:{}, slots:[]};
+window.__kxF = () => F; // solo per i test in demo
+const num = v => (v === null || v === undefined || v === '' || isNaN(+v)) ? null : +v;
+const toHex = c => Array.isArray(c) && c.length >= 3 ? '#' + c.slice(0,3).map(x => Math.max(0,Math.min(255,x|0)).toString(16).padStart(2,'0')).join('')
+  : (typeof c === 'string' && /^#?[0-9a-f]{6}$/i.test(c) ? (c[0]==='#' ? c : '#'+c) : '#8e8e93');
+const obj = v => { if (v && typeof v === 'object') return v; try { return JSON.parse(v) || {}; } catch { return {}; } };
+function setIf(k, v){ const n = num(v); if (n !== null) F[k] = n; }
+
+function applyBox(box){
+  if (!box) return;
+  const b = Array.isArray(box) ? box[0] : box; if (!b) return;
+  if (b.temp != null) F.boxTemp = num(b.temp);
+  if (b.humidity != null) F.boxHum = num(b.humidity);
+  if (b.drying_status && typeof b.drying_status === 'object') { F.drying = !!b.drying_status.status; F.dryRemain = b.drying_status.remain_time; F.dryTemp = b.drying_status.target_temp; }
+  const loaded = num(b.loaded_slot);
+  if (Array.isArray(b.slots)) F.slots = b.slots.map((x,i) => ({
+    type: x.type || x.material_type || '', color: toHex(x.color), left: num(x.consumables_percent),
+    active: loaded !== null && loaded === (x.index ?? i)
+  }));
+}
+function applyLights(list){
+  (list || []).forEach(l => { if (l && l.type != null) F.lights[l.type] = {status: num(l.status) || 0, brightness: num(l.brightness) || 0}; });
+}
+function lightType(){
+  const ts = Object.keys(F.lights).map(Number);
+  if (!ts.length) return 1;
+  return ts.find(t => F.lights[t].status) ?? ts[0];
+}
+function onPrinter(d){
+  if (!d) return;
+  F.name = d.name || F.name; F.model = d.model || d.machine_name || F.model;
+  const v = d.version; F.firmware = (v && (v.firmware_version || v.version)) || (typeof v === 'string' ? v : F.firmware);
+  if (d.device_status != null) F.online = num(d.device_status) === 1;
+  const par = obj(d.parameter); setIf('nozzle', par.curr_nozzle_temp); setIf('bed', par.curr_hotbed_temp);
+  applyBox(d.multi_color_box);
+}
+const justSent = () => F.sentAt && Date.now() - F.sentAt < SENT_WINDOW;
+function setPhase(ph, fromMqtt){
+  if (!ph) return;
+  if (F.state !== 'preparing' || F.phase !== ph) {
+    F.phaseLog = (F.phaseLog || []).filter(x => x.ph !== ph).concat({ ph, t: Date.now() }).slice(-12);
+  }
+  F.state = 'preparing'; F.phase = ph;
+  if (fromMqtt) F.phaseAt = Date.now();
+}
+function endSent(st){ if (st === 'printing' || st === 'failed' || st === 'finished') { if (st === 'printing' && F.sentAt) F.phaseLog = (F.phaseLog || []).concat({ ph: 'printing', t: Date.now() }); F.sentAt = 0; } }
+function onProject(p){
+  if (!p) { if (!F.mqttPrint && !justSent()) F.state = 'idle'; return; }
+  const st = num(p.print_status), set = obj(p.settings);
+  const fresh = F.phaseAt && Date.now() - F.phaseAt < 90000;
+  if (st === 1 && num(p.pause)) F.state = 'paused';
+  else if (st === 1 && fresh && F.state === 'preparing') { /* l'MQTT dice ancora preparazione: è più aggiornato */ }
+  else if (PRINT_STATUS[st]) {
+    // un progetto concluso subito dopo l'invio è quello vecchio: aspetto il nuovo
+    if (st !== 1 && justSent()) { if (F.state !== 'preparing') setPhase('sending'); return; }
+    F.state = PRINT_STATUS[st]; endSent(F.state);
+  }
+  else if (st) { if (!fresh) setPhase(PRINT_PHASE[st] || (typeof set.state === 'string' && set.state) || 'preparing'); }
+  else if (!justSent()) F.state = 'idle';
+  F.filename = p.gcode_name || p.name || F.filename;
+  setIf('progress', p.progress); setIf('remainMin', p.remain_time); setIf('printMin', p.print_time);
+  setIf('layer', set.curr_layer); setIf('totalLayers', set.total_layers);
+  setIf('nozzleTarget', set.target_nozzle_temp); setIf('bedTarget', set.target_hotbed_temp);
+  if (set.fan_speed_pct != null) setIf('fan', set.fan_speed_pct);
+}
+function onMqtt(topic, raw){
+  let m; try { m = JSON.parse(raw); } catch { return; }
+  const d = m.data || {};
+  switch (m.type){
+    case 'tempature': setIf('nozzle', d.curr_nozzle_temp); setIf('bed', d.curr_hotbed_temp); setIf('nozzleTarget', d.target_nozzle_temp); setIf('bedTarget', d.target_hotbed_temp); break;
+    case 'fan': setIf('fan', d.fan_speed_pct); break;
+    case 'light': applyLights(Array.isArray(d.lights) ? d.lights : (d.type != null ? [d] : [])); break;
+    case 'multiColorBox': applyBox(d.multi_color_box); break;
+    case 'status': if (m.state === 'free' && !ACTIVE.includes(F.state) && !justSent()) F.state = 'idle'; F.online = true; break;
+    case 'lastWill': F.online = false; break;
+    case 'print':
+      if (MQTT_STATE[m.state]) {
+        F.state = MQTT_STATE[m.state]; F.mqttPrint = true; endSent(F.state);
+        if (m.state === 'stoped' && m.code && m.code !== 200) toast('La stampante ha fermato il lavoro (codice ' + m.code + ')', true);
+      } else if (m.state === 'monitoring') { if (F.state === 'preparing') { F.state = 'printing'; endSent('printing'); } }
+      else if (typeof m.state === 'string' && m.state && !MQTT_IGNORE.includes(m.state)) { setPhase(m.state, true); F.mqttPrint = true; }
+      setIf('progress', d.progress); setIf('remainMin', d.remain_time); setIf('printMin', d.print_time);
+      setIf('layer', d.curr_layer); setIf('totalLayers', d.total_layers);
+      if (d.filename) F.filename = d.filename;
+      if (d.settings) { const s2 = obj(d.settings); setIf('nozzleTarget', s2.target_nozzle_temp); setIf('bedTarget', s2.target_hotbed_temp); setIf('fan', s2.fan_speed_pct); }
+      break;
+  }
+}
+function markSent(name){
+  F.sentAt = Date.now(); F.phaseLog = []; F.phaseAt = 0; F.filename = name; F.progress = 0; F.layer = null; F.remainMin = null;
+  setPhase('sending'); renderF(); showView('vHome');
+}
+function phaseLog(){
+  const L = F.phaseLog || [];
+  if (!L.length || !ACTIVE.includes(F.state) && F.state !== 'finished') return;
+  openSheet(`<h2>Fasi della stampa</h2><p>${esc((F.filename || '').replace(/\.(gcode|3mf)$/i, ''))}</p><div class="card glist" style="margin-top:12px">` +
+    L.map((x, i) => `<div class="grow phrow"><span>${i === L.length - 1 && F.state === 'preparing' ? '⏳ ' : '✓ '}${esc(x.ph === 'printing' ? 'Stampa iniziata' : phaseName(x.ph))}</span><b>${esc(hhmm(new Date(x.t)))}</b></div>`).join('') +
+    `</div><div class="sub" style="margin-top:10px">Le fasi arrivano dalla stampante in tempo reale. Riscaldamento, livellamento e spurgo li fa il firmware della Kobra X prima del primo strato.</div>`);
+}
+setInterval(() => { if (F.state === 'preparing') renderF(); }, 30000);
+// widget sulla Home: mando lo stato quando cambia (al massimo ogni 20 s se cambia solo l'avanzamento)
+let wLast = '', wTs = 0;
+function pushWidget(){
+  if (!window.KobraAndroid || !KobraAndroid.widgetState || demo) return;
+  const w = { state: F.state || 'idle', phase: F.phase || '', name: F.filename || '', progress: Math.round(F.progress || 0),
+    remain: F.remainMin, layer: F.layer, layers: F.totalLayers, nozzle: F.nozzle, bed: F.bed, online: F.online !== false };
+  const key = w.state + '|' + w.phase + '|' + w.name + '|' + w.online;
+  if (key === wLast && Date.now() - wTs < 20000) return;
+  wLast = key; wTs = Date.now();
+  try { KobraAndroid.widgetState(JSON.stringify(w)); } catch (e) {}
+}
+function renderF(){
+  pushWidget();
+  const lt = lightType(), L = F.lights[lt];
+  render({...F, light: L ? {on: !!L.status, brightness: L.brightness || 100} : {on:false, brightness:100}});
+}
+
+const pending = {}; let seq = 0;
+window.kobraEvent = json => {
+  const e = JSON.parse(json);
+  switch (e.kind){
+    case 'needToken': showGate(e.error); break;
+    case 'printerList': hideGate(); F.name = e.data.name; F.model = e.data.model; F.online = num(e.data.device_status) === 1; renderF(); break;
+    case 'printer': onPrinter(e.data); renderF(); break;
+    case 'project': onProject(e.data); renderF(); break;
+    case 'mqtt': onMqtt(e.topic, e.payload); renderF(); break;
+    case 'openFile': window.onOpenFile(e); break;
+    case 'downloading': showLoad('Scarico da MakerWorld', e.name, null); break;
+    case 'downloadProgress': showLoad('Scarico da MakerWorld', e.name + (e.mb ? ' · ' + e.mb + ' MB' : ''), e.pct >= 0 ? e.pct : null); break;
+    case 'downloadFailed': hideLoad(); toast(e.error, true); break;
+    case 'toast': toast(e.text); break;
+    case 'printProgress': window.onPrintProgress(e); break;
+    case 'config':
+      if (e.notify != null) $('notifySw').classList.toggle('on', !!e.notify);
+      if (e.version) { U.cur = e.version; $('verSub').textContent = 'Versione ' + e.version; }
+      if (e.updateUrl) U.url = e.updateUrl;
+      break;
+    case 'update': onUpdate(e); break;
+    case 'status':
+      if (e.mqtt === true) F.connected = true;
+      showMsg(e.error || '');
+      break;
+    case 'cmdResult': {
+      const p = pending[e.id]; delete pending[e.id];
+      if (p) e.ok ? p.res(e.data) : p.rej(new Error(e.error || 'Errore'));
+      break;
+    }
+  }
+};
+function showMsg(t){ $('msg').textContent = t; $('msg').classList.toggle('show', !!t); }
+function showGate(err){ $('gate').classList.add('show'); $('gateErr').textContent = err || ''; $('tokenBtn').disabled = false; $('tokenBtn').textContent = 'Collega'; }
+function hideGate(){ $('gate').classList.remove('show'); }
+$('tokenBtn').onclick = () => {
+  const t = $('tokenIn').value.trim().replace(/^"|"$/g, '');
+  if (!/^eyJ/.test(t)) { $('gateErr').textContent = 'Il token dello slicer inizia con eyJ: controlla di averlo copiato tutto.'; return; }
+  $('gateErr').textContent = ''; $('tokenBtn').disabled = true; $('tokenBtn').textContent = 'Collegamento…';
+  KobraAndroid.setToken(t);
+};
+$('logoutBtn').onclick = () => { if (window.KobraAndroid) KobraAndroid.logout(); };
+
+function connect(){
+  if (!window.KobraAndroid) { $('logoutBtn').style.display = 'none'; return startDemo(); }
+  $('pillTxt').textContent = 'Connessione…';
+  KobraAndroid.ready();
+}
+async function cmd(c, ok){
+  if (c.cmd === 'light' && c.type == null) c.type = lightType();
+  if (demo) { demoCmd(c); toast(ok); return {}; }
+  try {
+    const id = String(++seq);
+    const data = await new Promise((res, rej) => { pending[id] = {res, rej}; KobraAndroid.command(id, JSON.stringify(c));
+      setTimeout(() => { if (pending[id]) { delete pending[id]; rej(new Error('Nessuna risposta dal cloud')); } }, 30000); });
+    if (c.cmd === 'light') { F.lights[c.type] = {status: c.on ? 1 : 0, brightness: c.on ? (c.brightness || 100) : 0}; renderF(); }
+    if (ok) toast(ok); return data;
+  } catch(e){ toast(e.message || 'Errore', true); throw e; }
+}
+
+/* ---------- camera cloud (Agora, come Slicer Next) ---------- */
+async function openCamera(){
+  if (agora) return closeCamera();
+  if (demo) { toast('In demo la camera non è disponibile', true); return; }
+  $('camBtn').querySelector('span').textContent = 'Collegamento…';
+  try {
+    const c = await cmd({cmd:'camera'});
+    if (!window.AgoraRTC) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.0/AgoraRTC_N-production.js'; s.onload = res; s.onerror = () => rej(new Error('SDK video non caricato')); document.head.appendChild(s); });
+    AgoraRTC.setLogLevel(3);
+    const client = AgoraRTC.createClient({mode:'live', codec:'h264'});
+    const key = c.encryption_key || c.key, salt = c.encryption_kdf_salt || c.salt;
+    if (key && salt) client.setEncryptionConfig('aes-256-gcm2', key, Uint8Array.from(atob(salt), ch => ch.charCodeAt(0)));
+    await client.setClientRole('audience');
+    client.on('user-published', async (user, type) => {
+      if (type !== 'video') return;
+      await client.subscribe(user, 'video');
+      user.videoTrack.play('video', {fit:'cover'}); camTrack = user.videoTrack; camReady();
+      $('chipDot').className = 'dot on'; $('chipTxt').textContent = 'LIVE';
+    });
+    await client.join(c.appid, c.channel, c.rtc_token || c.token, Number(c.client_uid ?? c.uid));
+    agora = client;
+    $('camBtn').querySelector('span').textContent = 'Chiudi camera';
+    $('chipTxt').textContent = 'In attesa del video…';
+  } catch(e){
+    $('camBtn').querySelector('span').textContent = 'Guarda in diretta';
+    if (e && e.message) toast(e.message, true);
+    showCam(false);
+  }
+}
+async function closeCamera(){
+  try { await agora.leave(); } catch {}
+  agora = null; camTrack = null; $('video').innerHTML = '';
+  $('chipDot').className = 'dot'; $('chipTxt').textContent = 'Camera spenta';
+  $('camBtn').querySelector('span').textContent = 'Guarda in diretta';
+  showCam(false);
+}
+
+/* ---------- sheet ---------- */
+function openSheet(html){ $('sheet').innerHTML = '<div class="grab"></div>' + html; $('sheet').classList.add('show'); $('scrim').classList.add('show'); }
+function closeSheet(){ $('sheet').classList.remove('show'); $('scrim').classList.remove('show'); }
+function rangeFill(r){ r.style.setProperty('--v', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
+
+function editSheet(kind){
+  const C = {nozzle:{t:'Ugello',u:'°',max:300,step:5,v:S.nozzleTarget||0,pre:[0,200,220,240,260]},
+             bed:{t:'Piatto',u:'°',max:110,step:5,v:S.bedTarget||0,pre:[0,55,60,70,80]},
+             fan:{t:'Ventola',u:'%',max:100,step:10,v:S.fan||0,pre:[0,30,50,80,100]},
+             light:{t:'Luce',u:'%',max:100,step:5,v:(S.light&&S.light.brightness)||100,pre:[10,30,60,100]}}[kind];
+  let v = C.v;
+  openSheet(`<h2>${C.t}</h2><p>${kind==='fan'?'Velocità':kind==='light'?'Luminosità':'Temperatura obiettivo'}</p>
+    <div class="big" id="bigV">${v}${C.u}</div>
+    <input type="range" id="rng" min="0" max="${C.max}" step="${C.step}" value="${v}" aria-label="${C.t}">
+    <div class="pre">${C.pre.map(x => `<button data-pre="${x}">${x===0?'Off':x+C.u}</button>`).join('')}</div>
+    <button class="act blue" id="apply">Imposta</button>`);
+  const r = $('rng'); rangeFill(r);
+  const upd = n => { v = n; $('bigV').textContent = v + C.u; r.value = v; rangeFill(r); };
+  r.oninput = () => upd(+r.value);
+  $('sheet').querySelectorAll('[data-pre]').forEach(b => b.onclick = () => upd(+b.dataset.pre));
+  $('apply').onclick = () => { closeSheet();
+    if (kind === 'light') cmd({cmd:'light', on:true, brightness:v}, `Luce al ${v}%`).catch(()=>{});
+    else cmd({cmd:kind, value:v}, `${C.t}: ${v}${C.u}`).catch(()=>{}); };
+}
+
+/* ---------- eventi ---------- */
+document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editSheet(b.dataset.edit));
+$('tLightT').parentElement.onclick = e => { if (!e.target.closest('.sw')) editSheet('light'); };
+const toggleLight = () => { const on = !(S.light && S.light.on); cmd({cmd:'light', on, brightness:(S.light&&S.light.brightness)||100}, on ? 'Luce accesa' : 'Luce spenta').catch(()=>{}); };
+$('lightSw').onclick = toggleLight; $('lightBtn').onclick = toggleLight;
+$('fsBtn').onclick = () => { const c = $('cam'); try { (c.requestFullscreen || c.webkitRequestFullscreen).call(c); } catch {} };
+$('camBtn').onclick = openCamera;
+$('liveBtn').onclick = liveToggle; $('ctrlTile').onclick = () => openControls();
+$('pauseBtn').onclick = () => { const p = S.state === 'paused'; cmd({cmd: p ? 'resume' : 'pause'}, p ? 'Stampa ripresa' : 'Stampa in pausa').catch(()=>{}); };
+$('stopBtn').onclick = () => {
+  openSheet(`<h2>Interrompere la stampa?</h2><p>${esc($('fname').textContent)} verrà annullata e non si potrà riprendere.</p>
+    <div style="height:18px"></div><button class="act red" id="yes">Interrompi stampa</button><button class="act" id="no">Annulla</button>`);
+  $('yes').onclick = () => { closeSheet(); cmd({cmd:'stop'}, 'Stampa interrotta').catch(()=>{}); };
+  $('no').onclick = closeSheet;
+};
+$('scrim').onclick = closeSheet;
+
+let tt;
+function toast(msg, err){ if (!msg) return; const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => t.className = 'toast' + (err ? ' err' : ''), 2400); }
+
+/* ---------- demo ---------- */
+let D;
+function startDemo(){
+  demo = true; $('demo').classList.add('show');
+  D = {connected:true, name:'Kobra X', model:'Anycubic Kobra X', firmware:'2.0.2.8', state:'printing', filename:'connector (×5).gcode',
+    progress:82, layer:27, totalLayers:33, remainMin:9, printMin:43, nozzle:240, nozzleTarget:240, bed:75, bedTarget:75, fan:30,
+    light:{on:false, brightness:80}, boxTemp:24,
+    boxHum:32, slots:[{type:'PETG',color:'#5E5CE6',left:72},{type:'PETG',color:'#2C2C2E',active:true,left:45},{type:'PLA',color:'#F2F2F7',left:9},{type:'PLA Silk',color:'#C9A24D',left:88}]};
+  render(D);
+  setInterval(() => {
+    if (D.state === 'printing'){ D.progress = Math.min(100, D.progress + .4); D.layer = Math.max(1, Math.round(D.progress/100*33)); D.remainMin = Math.round((100-D.progress)*.5); D.printMin += .2; if (D.progress >= 100) D.state = 'finished'; }
+    D.nozzle = D.nozzleTarget ? D.nozzleTarget + (Math.random()-.5)*2 : Math.max(25, D.nozzle - 6);
+    D.bed = D.bedTarget ? D.bedTarget + (Math.random()-.5) : Math.max(24, D.bed - 2);
+    render(D);
+  }, 1500);
+}
+function demoCmd(c){
+  if (c.cmd === 'light') D.light = {on:c.on, brightness:c.brightness};
+  if (c.cmd === 'pause') D.state = 'paused'; if (c.cmd === 'resume') D.state = 'printing';
+  if (c.cmd === 'stop') { D.state = 'idle'; D.nozzleTarget = 0; D.bedTarget = 0; }
+  if (c.cmd === 'preheat') { D.nozzleTarget = c.nozzle; D.bedTarget = c.bed; }
+  if (c.cmd === 'nozzle') D.nozzleTarget = c.value; if (c.cmd === 'bed') D.bedTarget = c.value; if (c.cmd === 'fan') D.fan = c.value;
+  render(D);
+}
+
+/* ---------- stampa di un modello (slicing nel telefono) ---------- */
+const P = {prof:null, calib:null, pattern:'grid', walls:2, speed:'standard', nozzle:null, bed:null, supportTree:false, rec:null, model:null, plate:0, gcode:null, ready:false, name:'', slot:null, material:'PLA', quality:'standard', infill:15, supports:'none', adhesion:'skirt', placed:null, readyGcode:null, auto:true, wet:false};
+window.__kxP = () => P; // solo per i test in demo
+let libs = null, viewer = null;
+async function ensureViewer(){
+  if (viewer) return viewer;
+  const [{ Viewer, loadThree }] = await Promise.all([import('./slicer/kobra-viewer.js')]);
+  await loadThree();
+  viewer = new Viewer($('prevCv'));
+  requestAnimationFrame(() => viewer && viewer.resize());
+  return viewer;
+}
+function showViewer(on, msg){
+  $('prevBox').classList.toggle('flat', !on);
+  $('prevCv').style.display = on ? 'block' : 'none';
+  if (on) { $('vhint').style.opacity = '1'; if (window.fadeHint) fadeHint(); }
+  $('vhint').style.display = on ? '' : 'none';
+  $('vreset').style.display = on ? '' : 'none';
+  $('vmsg').hidden = on; if (!on && msg) $('vmsg').textContent = msg;
+  if (on && viewer) requestAnimationFrame(() => viewer.resize());
+}
+async function loadLibs(){
+  if (!libs) libs = await Promise.all([import('./slicer/kobra-model.js'), import('./slicer/kobra-profile.js')]).then(([m, p]) => ({m, p}));
+  // il motore di slicing si carica in sottofondo mentre scegli le impostazioni
+  import('./slicer/kobra-slice.js').then(x => x.warmUp()).catch(() => {});
+  return libs;
+}
+const hexRgb = h => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(h || ''); return m ? [parseInt(m[1],16), parseInt(m[2],16), parseInt(m[3],16)] : [255,255,255]; };
+function segment(el, items, cur, onPick){
+  el.innerHTML = items.map(([v, l]) => `<button data-v="${esc(v)}" class="${v === cur ? 'on' : ''}">${esc(l)}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); onPick(b.dataset.v); invalidate(); });
+}
+function invalidate(){ if (!P.readyGcode) { P.gcode = null; $('printBtn').hidden = true; $('sliceRes').hidden = true; $('sliceBtn').hidden = false; if ($('sliceBtn').dataset.busy !== '1') $('sliceBtn').disabled = !(P.placed && P.placed.fits); } }
+function ppStatus(t, err){ $('ppStatus').textContent = t || ''; $('ppStatus').style.color = err ? 'var(--red)' : ''; }
+
+async function openModel(buf, name, calib){
+  P.calib = calib || null;
+  showLoad('Apro il modello', name, null);
+  cacheFile(name, buf);
+  $('pp').classList.add('show'); $('ppTitle').textContent = name.replace(/\.(3mf|stl|gcode|gco)$/i, '');
+  ppStatus('Apro il modello…'); P.name = name; P.gcode = null; P.readyGcode = null; P.model = null;
+  if (P.spec && !P.spec.done) P.spec.ctl.abort(); P.spec = null;
+  { const pr = prefs(); P.material = pr.mat || 'PLA'; P.quality = pr.q || 'standard'; P.infill = (pr.inf != null ? pr.inf : 15); P.auto = pr.auto !== false; P.nozzle = null; P.bed = null; P.pattern = 'grid'; P.walls = 2; P.speed = 'standard'; P.supportTree = false; if ($('autoSw')) $('autoSw').classList.toggle('on', P.auto); if ($('wetSw')) $('wetSw').classList.remove('on'); P.wet = false; }
+  $('printBtn').hidden = true; $('sliceRes').hidden = true; $('sliceBtn').hidden = false; $('sliceBtn').disabled = true; $('pbarBox').hidden = true;
+  $('plates').innerHTML = ''; $('ppNote').textContent = ''; $('setBox').hidden = false; $('warn').hidden = true; $('dims').textContent = '';
+  showViewer(true); $('vmsg').hidden = true;
+  P.multicolor = false; P.cmap = null; $('slotPick').hidden = false; $('colorMap').hidden = true; $('filLbl').textContent = 'Filamento dell\'ACE';
+  renderSlotPick();
+  try {
+    const {m} = await loadLibs();
+    if (/\.(gcode|gco)$/i.test(name)) {
+      const text = new TextDecoder().decode(new Uint8Array(buf));
+      useReadyGcode(text, /Kobra X/i.test(text.slice(0, 20000) + text.slice(-60000)) ? '' : 'Questo G-code non dice per quale stampante è stato preparato: stampalo solo se è per la Kobra X.');
+      return;
+    }
+    if (/\.stl$/i.test(name)) P.model = {plates: [{id:'1', name:'', tris: m.parseSTL(buf), thumb:null, gcode:null}], printerModel:''};
+    else P.model = m.parse3MF(buf);
+    $('plates').innerHTML = P.model.plates.length > 1 ? P.model.plates.map((pl, i) =>
+      `<button data-i="${i}" class="${i === 0 ? 'on' : ''}">${pl.thumb ? `<img src="${pl.thumb}" alt="">` : '<span class="ph"></span>'}${esc(pl.name || 'Piastra ' + pl.id)}</button>`).join('') : '';
+    $('plates').querySelectorAll('button').forEach(b => b.onclick = () => { $('plates').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); selectPlate(+b.dataset.i); });
+    if (P.model.printerModel && !/Kobra X/i.test(P.model.printerModel))
+      $('ppNote').textContent = `Il progetto era preparato per ${P.model.printerModel}: lo rifaccio per la Kobra X.`;
+    if (P.model.painted) $('ppNote').textContent += ' I colori dipinti sul modello li stampo circa 1 mm in profondità.';
+    await selectPlate(0);
+  } catch (e) { ppStatus(e.message || 'File non valido', true); }
+  finally { hideLoad(); setTab('fil'); if (prefs().mode !== 'pro' && !P.calib) { W.q = 'normal'; W.r = 'normal'; wizStart(); } else wizOff(); }
+}
+async function selectPlate(i){
+  const {m} = await loadLibs();
+  P.plate = i; P.gcode = null; P.readyGcode = null;
+  const pl = P.model.plates[i];
+  if (pl.gcode && /Kobra X/i.test(P.model.printerModel || '')) {
+    useReadyGcode(new TextDecoder().decode(pl.gcode), '', P.model.filamentColors, pl.thumb);
+    return;
+  }
+  $('setBox').hidden = false;
+  P.rawTris = pl.tris; window.__m = m; P.scale = 100;
+  // più pezzi con colori diversi → multicolore
+  // colori distinti (pezzi separati e zone dipinte): ognuno diventa un "colore" da abbinare a una bobina
+  const exts = pl.groups ? [...new Set(pl.groups.map(g => g.ext))].sort((a, b) => a - b) : [];
+  P.mc = exts.length > 1 ? { groups: pl.groups, exts, n: exts.length, tool: g => exts.indexOf(g.ext),
+    cols: exts.map((e, i) => (P.model.filamentColors || [])[e - 1] || MC_DEF[i % MC_DEF.length]) } : null;
+  P.mcOff = false; P.cmap = null;
+  if ($('scaleBox')) $('scaleBox').hidden = false;
+  if ($('scaleR')) { $('scaleR').value = 100; rangeFill($('scaleR')); }
+  if ($('scaleV')) $('scaleV').textContent = '100%';
+  P.placed = m.placeOnBed(scaleTris(pl.tris, 1));
+  $('dims').textContent = P.placed.size.map(v => v.toFixed(0)).join(' × ') + ' mm';
+  $('warn').hidden = P.placed.fits;
+  drawModel();
+  invalidate();
+  $('sliceBtn').disabled = !P.placed.fits;
+  ppStatus(P.placed.fits ? '' : 'Il modello è più grande del piano della Kobra X (260 × 260 × 260 mm).', !P.placed.fits);
+}
+const MC_DEF = ['#E53935', '#F5F5F5', '#1E88E5', '#FDD835', '#43A047', '#8E24AA', '#FB8C00', '#212121'];
+const mcOn = () => !!(P.mc && !P.mcOff && !P.readyGcode && (F.slots || []).length > 1);
+async function drawModel(){
+  if (!P.placed) return;
+  showViewer(true);
+  const v = await ensureViewer();
+  v.setModel(P.placed.tris);
+  mcPanel();
+  updateColor();
+  applyAuto();
+}
+// pannello filamenti: uno slot oppure un colore del modello → uno slot ACE
+function mcPanel(){
+  if (mcOn()) {
+    P.multicolor = true; P.tools = P.mc.exts.map((e, i) => i); P._cols = P.mc.cols;
+    if (!P.cmap) P.cmap = autoMap(P._cols);
+    $('slotPick').hidden = true; $('colorMap').hidden = false;
+    renderColorMap(P.tools, P._cols); updTabs();
+    $('colorMap').insertAdjacentHTML('beforeend', `<button class="mcswitch" id="mcOne" type="button">Stampa tutto in un colore</button>`);
+    $('mcOne').onclick = () => { P.mcOff = true; P.multicolor = false; mcPanel(); updateColor(); invalidate(); };
+  } else {
+    P.multicolor = false; $('slotPick').hidden = false; $('colorMap').hidden = true; $('filLbl').textContent = 'Filamento dell\'ACE';
+    renderSlotPick();
+    if (P.mc && !P.readyGcode) {
+      const why = (F.slots || []).length > 1 ? '' : ' (servono almeno 2 bobine nell\'ACE)';
+      $('slotPick').insertAdjacentHTML('beforeend', `<button class="mcswitch" id="mcMany" type="button" ${why ? 'disabled' : ''}>Il modello ha ${P.mc.n} colori: usali${why}</button>`);
+      if (!why) $('mcMany').onclick = () => { P.mcOff = false; mcPanel(); updateColor(); invalidate(); };
+    }
+  }
+}
+// ogni colore del modello va sulla bobina col colore più simile (senza ripetere, se si può)
+function autoMap(cols){
+  const slots = F.slots || [], used = new Set();
+  const d = (a, b) => { const x = hexRgb(a), y = hexRgb(b); return (x[0]-y[0])**2 * 2 + (x[1]-y[1])**2 * 4 + (x[2]-y[2])**2 * 3; };
+  return cols.map(c => {
+    let best = -1, bd = Infinity;
+    slots.forEach((sl, i) => { if (!/^#/.test(sl.color || '') || used.has(i)) return; const v = d(c, sl.color); if (v < bd) { bd = v; best = i; } });
+    if (best < 0) best = slots.findIndex((sl, i) => !used.has(i));
+    if (best < 0) best = 0;
+    used.add(best); return best;
+  });
+}
+async function updateColor(){
+  if (!viewer || !P.placed) return;
+  if (mcOn() && P.cmap) {
+    const slots = F.slots || [];
+    viewer.setGroups(P.mc.groups.map(g => { const t = P.mc.tool(g), sl = slots[P.cmap[t]]; return { count: g.count, color: sl && /^#/.test(sl.color) ? sl.color : P._cols[t] }; }));
+    return;
+  }
+  viewer.setGroups(null); updTabs();
+  const sl = (F.slots || [])[P.slot ?? -1];
+  viewer.setColor(sl && /^#/.test(sl.color) ? sl.color : '#5E5CE6');
+}
+function useReadyGcode(text, warn, colors, thumb){
+  P.readyGcode = text; P.gcode = text;
+  if ($('scaleBox')) $('scaleBox').hidden = true;
+  $('setBox').hidden = true;
+  const tools = detectTools(text);
+  P.tools = tools;
+  P.multicolor = tools.length > 1 && (F.slots || []).length > 0;
+  P._cols = (colors && colors.length ? colors : gcodeColors(text));
+  if (P.multicolor) {
+    $('slotPick').hidden = true; $('colorMap').hidden = false;
+    renderColorMap(tools, P._cols);
+  } else {
+    $('slotPick').hidden = false; $('colorMap').hidden = true; $('filLbl').textContent = 'Filamento dell\'ACE';
+    renderSlotPick();
+  }
+  $('sliceBtn').hidden = true; $('printBtn').hidden = false; $('printBtn').disabled = false;
+  $('ppNote').textContent = (P.multicolor
+      ? `File multicolore (${tools.length} colori): assegna ogni colore a uno slot dell'ACE.`
+      : 'File già preparato: va in stampa così com\'è, con il filamento che scegli.') + (warn ? ' ' + warn : '');
+  const info = gcodeInfo(text); P.grams = info.grams || 0; P.minutes = info.minutes;
+  $('sliceRes').hidden = !(info.minutes || info.grams);
+  $('rTime').textContent = info.minutes ? fmtMin(info.minutes) : '—'; $('rGr').textContent = info.grams ? info.grams.toFixed(1) + ' g' : '—';
+  $('rLay').textContent = info.layers || '—'; $('rCost').textContent = info.grams ? eur(costOf(info.grams, info.material || P.material)) : '—';
+  showViewer(false, P.multicolor ? 'File multicolore già preparato.' : 'File gi\u00e0 preparato: nessuna anteprima 3D da mostrare.');
+  if (thumb) $('vmsg').innerHTML = '<img src="' + thumb + '" alt="" style="max-height:130px;max-width:90%;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.15)">';
+  ppStatus('');
+}
+function renderSlotPick(){
+  const slots = F.slots || [];
+  if (P.slot == null) P.slot = Math.max(0, slots.findIndex(x => x.active));
+  if (!slots.length) { $('slotPick').innerHTML = '<span class="note">Nessuna ACE: userà il filamento caricato nella stampante.</span>'; return; }
+  $('slotPick').innerHTML = slots.map((x, i) => `<button data-i="${i}" class="${i === P.slot ? 'on' : ''}"><span class="reel" style="background:${/^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '#8e8e93'}"></span>${esc(x.type || 'Vuoto')}</button>`).join('');
+  $('slotPick').querySelectorAll('button').forEach(b => b.onclick = () => { P.slot = +b.dataset.i; if (P.mc && !P.readyGcode) mcPanel(); else renderSlotPick(); pickMaterialFromSlot(); updateColor(); invalidate(); });
+}
+async function pickMaterialFromSlot(){
+  const {p} = await loadLibs();
+  const sl = (F.slots || [])[P.slot];
+  if (sl && sl.type) { const nm = p.materialFor(sl.type); if (nm !== P.material) { P.material = nm; P.nozzle = null; P.bed = null; } }
+  const pf = slotProf(P.slot); if ((pf ? pf.id : null) !== P.prof) { P.prof = pf ? pf.id : null; P.nozzle = null; P.bed = null; } if (pf) P.material = pf.mat;
+  renderProfChip();
+  applyAuto();
+}
+// multicolore: il materiale lo prendo dalla prima bobina scelta e avviso se sono materiali diversi
+async function mcMaterial(){
+  if (!mcOn() || !P.cmap) return;
+  const {p} = await loadLibs(); const slots = F.slots || [];
+  const mats = [...new Set(P.cmap.map(si => p.materialFor((slots[si] || {}).type || 'PLA')))];
+  if (mats[0] && mats[0] !== P.material) { P.material = mats[0]; P.nozzle = null; P.bed = null; applyAuto(); }
+  $('mcWarn') && $('mcWarn').remove();
+  if (mats.length > 1) $('colorMap').insertAdjacentHTML('afterbegin', `<div class="note" id="mcWarn" style="color:var(--orange,#FF9F0A);margin-bottom:6px">Hai scelto materiali diversi (${esc(mats.join(' + '))}): l'ugello è uno solo, uso le temperature del ${esc(mats[0])}.</div>`);
+}
+function detectTools(g){
+  const tools = new Set(); const re = /(?:^|\n)\s*(?:T(\d{1,2})\b|M620 S(\d{1,2}))/g; let m;
+  while ((m = re.exec(g))) { const t = +(m[1] ?? m[2]); if (t >= 0 && t < 16) tools.add(t); }
+  return [...tools].sort((a, b) => a - b);
+}
+function gcodeColors(g){
+  const cm = /filament_colou?r\s*=\s*([#0-9A-Fa-f;,\s]+)/i.exec(g);
+  return cm ? cm[1].split(/[;,\s]+/).map(x => x.trim()).filter(x => /^#?[0-9a-f]{6}$/i.test(x)).map(x => x[0] === '#' ? x : '#' + x) : [];
+}
+function renderColorMap(tools, colors){
+  const slots = F.slots || [];
+  P.cmap = tools.map((t, i) => (P.cmap && P.cmap[i] != null) ? P.cmap[i] : (autoMap(colors)[i] ?? Math.min(i, Math.max(0, slots.length - 1))));
+  $('filLbl').textContent = 'Associa i colori del modello agli slot ACE';
+  $('colorMap').innerHTML = '<div class="cmap">' + tools.map((t, i) => {
+    const col = colors[i] || colors[t] || '#9aa0b0';
+    const sw = /^#[0-9a-f]{6}$/i.test(col) ? col : '#9aa0b0';
+    const chips = slots.length ? slots.map((sl, si) => `<button data-si="${si}" class="${P.cmap[i] === si ? 'on' : ''}"><span class="reel" style="background:${/^#[0-9a-f]{6}$/i.test(sl.color) ? sl.color : '#8e8e93'}"></span>${esc(sl.type || ('Slot ' + (si + 1)))}</button>`).join('') : '<span class="sub">Nessuna ACE</span>';
+    return `<div class="crow"><span class="csw" style="background:${sw}"></span><span class="cname">Colore ${i + 1}</span><div class="cslots" data-tool="${i}">${chips}</div></div>`;
+  }).join('') + '</div>';
+  $('colorMap').querySelectorAll('.cslots').forEach(row => row.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const t = +row.dataset.tool; P.cmap[t] = +b.dataset.si; row.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    if (!P.readyGcode) { updateColor(); mcMaterial(); }
+  }));
+}
+function overhangInfo(){
+  const t = P.placed && P.placed.tris; if (!t) return { area: 0, flat: 0 };
+  // mappa delle superfici rivolte in su (celle da 2 mm): una faccia rivolta in giù che ci poggia sopra non è uno sbalzo
+  const C = 2, up = new Map(), key = (x, y) => (Math.floor(x / C) * 100003 + Math.floor(y / C));
+  const down = [];
+  for (let i = 0; i < t.length; i += 9) {
+    const ax = t[i+3]-t[i], ay = t[i+4]-t[i+1], az = t[i+5]-t[i+2], bx = t[i+6]-t[i], by = t[i+7]-t[i+1], bz = t[i+8]-t[i+2];
+    const nx = ay*bz-az*by, ny = az*bx-ax*bz, nz = ax*by-ay*bx, n = Math.hypot(nx, ny, nz); if (!n) continue;
+    const c = nz / n;
+    if (c > 0.72) {
+      const x0 = Math.min(t[i], t[i+3], t[i+6]), x1 = Math.max(t[i], t[i+3], t[i+6]), y0 = Math.min(t[i+1], t[i+4], t[i+7]), y1 = Math.max(t[i+1], t[i+4], t[i+7]);
+      const z = (t[i+2] + t[i+5] + t[i+8]) / 3;
+      if ((x1 - x0) * (y1 - y0) > 40000) continue;
+      for (let x = Math.floor(x0 / C); x <= Math.floor(x1 / C); x++) for (let y = Math.floor(y0 / C); y <= Math.floor(y1 / C); y++) {
+        const k = x * 100003 + y; let a = up.get(k); if (!a) up.set(k, a = []); a.push(z);
+      }
+    } else if (c < -0.72) {
+      const zmin = Math.min(t[i+2], t[i+5], t[i+8]);
+      if (zmin > 0.6) down.push([(t[i] + t[i+3] + t[i+6]) / 3, (t[i+1] + t[i+4] + t[i+7]) / 3, (t[i+2] + t[i+5] + t[i+8]) / 3, n / 2, c]);
+    }
+  }
+  let area = 0, flat = 0;
+  for (const [x, y, z, ar, c] of down) {
+    const a = up.get(key(x, y));
+    if (a && a.some(u => Math.abs(u - z) < 0.4)) continue;
+    area += ar; if (c < -0.96) flat += ar;
+  }
+  return { area, flat: area ? flat / area : 0 };
+}
+function chooseAdhesion(){ if (!P.placed) return 'skirt'; const sz = P.placed.size; const mf = Math.min(sz[0], sz[1]); return (mf < 40 || sz[2] > mf * 2.5) ? 'brim' : 'skirt'; }
+function recommend(p){
+  const pr = prefs(), pf = curProf(), m0 = p.MATERIALS[P.material] || p.MATERIALS.PLA, m = pf ? { nozzle: pf.nozzle, bed: pf.bed } : m0, tpu = P.material === 'TPU';
+  const oh = overhangInfo(), sup = oh.area > 25;
+  const warp = /ABS|ASA/.test(P.material);
+  const adh = warp ? 'brim' : chooseAdhesion();
+  const why = [];
+  if (sup) why.push(`sbalzi di circa ${Math.round(oh.area)} mm²: supporti ${oh.area > 400 && oh.flat > 0.6 ? 'normali' : 'ad albero'}`);
+  else why.push('nessuno sbalzo importante: niente supporti');
+  if (adh === 'brim') why.push(warp ? 'tesa contro il distacco degli angoli' : 'base piccola o pezzo alto: tesa per tenerlo fermo');
+  else why.push('base larga: basta la gonna');
+  return { quality: pr.q || 'standard', speed: 'standard', infill: pr.inf != null ? pr.inf : (tpu ? 10 : 15), pattern: tpu ? 'gyroid' : 'grid',
+    walls: 2, supports: sup ? 'buildplate' : 'none', supportTree: sup && !(oh.area > 400 && oh.flat > 0.6), adhesion: adh,
+    nozzle: m.nozzle, bed: m.bed, why };
+}
+const SUP_LBL = s => s.supports === 'none' ? 'No' : (s.supportTree ? 'Albero' : (s.supports === 'everywhere' ? 'Ovunque' : 'Dal piano'));
+const ADH_LBL = { skirt: 'Gonna', brim: 'Tesa', none: 'Nessuna' };
+async function applyAuto(){
+  const {p} = await loadLibs();
+  P.rec = recommend(p);
+  if (P.auto) Object.assign(P, { quality: P.rec.quality, speed: P.rec.speed, infill: P.rec.infill, pattern: P.rec.pattern, walls: P.rec.walls,
+    supports: P.rec.supports, supportTree: P.rec.supportTree, adhesion: P.rec.adhesion, nozzle: P.rec.nozzle, bed: P.rec.bed });
+  if (P.nozzle == null) { P.nozzle = P.rec.nozzle; P.bed = P.rec.bed; }
+  if (P.calib) Object.assign(P, P.calib.force || {});
+  renderTiles(p);
+}
+function renderTiles(p){
+  const r = P.rec || {}, q = p.QUALITIES[P.quality] || p.QUALITIES.standard;
+  const same = (a, b) => a === b;
+  const T = [
+    ['mat', 'Materiale', P.material, curProf() ? curProf().name : ((F.slots || [])[P.slot] ? 'dall\'ACE' : 'scelto'), null],
+    ['layer', 'Strati', q.layer.toFixed(2).replace('.', ',') + ' mm', q.label.split(' ')[0], same(P.quality, r.quality)],
+    ['speed', 'Velocità', (p.SPEEDS[P.speed] || p.SPEEDS.standard).label, Math.round((p.SPEEDS[P.speed] || p.SPEEDS.standard).f * 100) + '%', same(P.speed, r.speed)],
+    ['infill', 'Riempim.', P.infill + '%', p.PATTERNS[P.pattern] || '', same(P.infill, r.infill) && same(P.pattern, r.pattern)],
+    ['walls', 'Pareti', String(P.walls), P.walls === 1 ? 'linea' : 'linee', same(P.walls, r.walls)],
+    ['sup', 'Supporti', SUP_LBL(P), P.supports === 'none' ? '' : (P.supportTree ? 'facili da staccare' : 'classici'), same(P.supports, r.supports) && same(!!P.supportTree, !!r.supportTree)],
+    ['adh', 'Aderenza', ADH_LBL[P.adhesion], P.adhesion === 'brim' ? 'bordo 5 mm' : P.adhesion === 'skirt' ? '1 giro' : '', same(P.adhesion, r.adhesion)],
+    ['temp', 'Ugello', (P.nozzle + (P.wet ? 5 : 0)) + '°', 'piatto ' + P.bed + '°', same(P.nozzle, r.nozzle) && same(P.bed, r.bed)],
+  ];
+  $('sgrid').innerHTML = T.map(([k, l, v, sub, ok]) => `<button type="button" class="stile" data-k="${k}"><span>${l}${ok == null ? '' : `<em class="dot2 ${ok ? '' : 'mod'}" aria-label="${ok ? 'consigliato' : 'modificato'}"></em>`}</span><b>${esc(v)}</b><small>${esc(sub || '')}</small></button>`).join('');
+  $('sgrid').querySelectorAll('.stile').forEach(b => b.onclick = () => settingSheet(b.dataset.k));
+  $('recNote').textContent = P.auto && r.why ? 'Consiglio: ' + r.why.join(' · ') : '';
+  $('recNote').hidden = !P.auto;
+  updTabs();
+}
+// schede della modalità Pro: titolo + riassunto della scelta
+function updTabs(){
+  if (!$('tsFil')) return;
+  const slots = F.slots || [];
+  if (P.multicolor && P.cmap) $('tsFil').textContent = P.cmap.length + ' colori';
+  else { const sl = slots[P.slot ?? -1]; $('tsFil').textContent = sl ? `Slot ${P.slot + 1} · ${sl.type || P.material}` : (P.material || '—'); }
+  $('tsSet').textContent = `${String(({fine:0.12,quality:0.16,standard:0.2,draft:0.28})[P.quality] || 0.2).replace('.', ',')} mm · ${P.infill ?? 15}%`;
+  $('tsSize').textContent = (P.scale || 100) + '%';
+}
+function setTab(t){
+  $('pp').dataset.tab = t;
+  $('pTabs').querySelectorAll('button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+}
+$('pTabs').querySelectorAll('button').forEach(b => b.onclick = () => setTab(b.dataset.t));
+setTab('fil');
+// interruttore Guidata / Pro sempre in alto: la scelta resta salvata
+function paintModeSw(){ const pro = !W.on; $('modeSw').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'pro') === pro)); }
+$('modeSw').querySelectorAll('button').forEach(b => b.onclick = () => {
+  const m = b.dataset.m;
+  savePrefs({ mode: m });
+  if (m === 'pro') {
+    // resto al punto in cui ero: il passo della guida diventa la scheda corrispondente, le scelte restano
+    const tab = ({ model: 'size', fil: 'fil', how: 'set', det: 'set', ready: 'set', check: 'set' })[W.step] || 'fil';
+    wizOff(); $('printBtn').textContent = 'Avvia stampa'; $('printBtn').disabled = false;
+    if (P.mc && !P.readyGcode) mcPanel(); else renderSlotPick();
+    setTab(tab);
+    if (P.gcode) { $('sliceRes').hidden = false; $('sliceBtn').hidden = true; $('printBtn').hidden = false; }
+  }
+  else if (P.placed || P.readyGcode) wizStart(P.gcode ? 'ready' : ({ size: 'model', fil: 'fil', set: 'how' })[$('pp').dataset.tab] || 'model');
+  paintModeSw();
+});
+function optList(items, cur, cols){
+  return `<div class="opts ${cols || ''}">` + items.map(([v, t, d, rec]) => `<button type="button" class="opt${String(v) === String(cur) ? ' on' : ''}" data-v="${esc(String(v))}">${rec ? '<span class="rec">consigliato</span>' : ''}<b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</button>`).join('') + '</div>';
+}
+function bindOpts(sel, onPick){ document.querySelectorAll(sel + ' .opt').forEach(b => b.onclick = () => { document.querySelectorAll(sel + ' .opt').forEach(x => x.classList.toggle('on', x === b)); onPick(b.dataset.v); }); }
+async function settingSheet(k){
+  const {p} = await loadLibs(); const r = P.rec || {};
+  const done = (manual = true) => { if (manual) { P.auto = false; $('autoSw').classList.remove('on'); } closeSheet(); invalidate(); renderTiles(p); if (W.on && W.step === 'det') wizGo('det'); };
+  const apply = '<button class="act blue" id="sApply" type="button" style="width:100%">Fatto</button>';
+  if (k === 'mat') {
+    openSheet('<h2>Materiale</h2><p>Di solito lo prendo dallo slot dell\'ACE</p><div id="sx">' + optList(KX_MATS.map(x => [x, x, p.MATERIALS[x].nozzle + '° / ' + p.MATERIALS[x].bed + '°']), P.material, 'c2') + '</div>' + apply);
+    let v = P.material; bindOpts('#sx', x => v = x);
+    $('sApply').onclick = () => { P.material = v; const m = p.MATERIALS[v]; P.nozzle = m.nozzle; P.bed = m.bed; closeSheet(); invalidate(); applyAuto(); updateColor(); };
+  } else if (k === 'layer') {
+    const D = { fine: 'Dettagli finissimi, molto lenta', quality: 'Superfici più lisce', standard: 'Il giusto per quasi tutto', draft: 'Veloce, strati visibili' };
+    openSheet('<h2>Altezza strato</h2><p>Più è bassa, più è liscio ma più lungo</p><div id="sx">' + optList(Object.entries(p.QUALITIES).map(([x, q]) => [x, q.layer.toFixed(2).replace('.', ',') + ' mm', D[x], x === r.quality]), P.quality, 'c2') + '</div>' + apply);
+    let v = P.quality; bindOpts('#sx', x => v = x); $('sApply').onclick = () => { P.quality = v; done(); };
+  } else if (k === 'speed') {
+    const D = { slow: 'Metà velocità: per pezzi delicati o alti', medium: 'Più silenziosa, qualità un po\' migliore', standard: 'Velocità piena del profilo Kobra X' };
+    openSheet('<h2>Velocità</h2><p>Già limitata dal flusso massimo del materiale</p><div id="sx">' + optList(Object.entries(p.SPEEDS).map(([x, q]) => [x, q.label + ' · ' + Math.round(q.f * 100) + '%', D[x], x === r.speed]), P.speed) + '</div>' + apply);
+    let v = P.speed; bindOpts('#sx', x => v = x); $('sApply').onclick = () => { P.speed = v; done(); };
+  } else if (k === 'infill') {
+    const D = { grid: 'Classico, veloce', gyroid: 'Robusto in tutte le direzioni', cubic: 'Forte, buono per pezzi alti', triangles: 'Rigido sui lati', lines: 'Il più veloce, debole', lightning: 'Minimo: regge solo il tetto' };
+    openSheet(`<h2>Riempimento</h2><p>Quanto è pieno l'interno del pezzo</p><div class="stepper"><span>Densità</span><button type="button" id="iMinus" aria-label="Meno">−</button><b id="iVal" style="min-width:64px;text-align:center">${P.infill}%</b><button type="button" id="iPlus" aria-label="Più">+</button></div><div id="sx">` + optList(Object.entries(p.PATTERNS).map(([x, l]) => [x, l, D[x], x === r.pattern]), P.pattern, 'c2') + '</div>' + apply);
+    let v = P.pattern, d = P.infill; bindOpts('#sx', x => v = x);
+    const st = n => { d = Math.max(0, Math.min(100, n)); $('iVal').textContent = d + '%'; };
+    $('iMinus').onclick = () => st(d - 5); $('iPlus').onclick = () => st(d + 5);
+    $('sApply').onclick = () => { P.pattern = v; P.infill = d; done(); };
+  } else if (k === 'walls') {
+    openSheet('<h2>Pareti</h2><p>Linee del bordo esterno: più linee = pezzo più robusto</p><div id="sx">' + optList([1,2,3,4,5].map(x => [x, String(x), x === 2 ? 'normale' : x > 3 ? 'robusto' : '', x === r.walls]), P.walls, 'c5') + '</div>' + apply);
+    let v = P.walls; bindOpts('#sx', x => v = +x); $('sApply').onclick = () => { P.walls = v; done(); };
+  } else if (k === 'sup') {
+    const cur = P.supports === 'none' ? 'none' : (P.supportTree ? 'tree' : P.supports);
+    const rc = r.supports === 'none' ? 'none' : (r.supportTree ? 'tree' : r.supports);
+    openSheet('<h2>Supporti</h2><p>' + esc(r.why ? r.why[0] : '') + '</p><div id="sx">' + optList([
+      ['none', 'Nessuno', 'Per pezzi senza sbalzi', rc === 'none'],
+      ['tree', 'Ad albero', 'Meno materiale, si staccano facilmente', rc === 'tree'],
+      ['buildplate', 'Normali dal piano', 'Solo dove poggiano sul piatto', rc === 'buildplate'],
+      ['everywhere', 'Normali ovunque', 'Anche sopra il pezzo stesso', rc === 'everywhere'],
+    ], cur, 'c2') + '</div>' + apply);
+    let v = cur; bindOpts('#sx', x => v = x);
+    $('sApply').onclick = () => { P.supportTree = v === 'tree'; P.supports = v === 'tree' ? 'buildplate' : v; done(); };
+  } else if (k === 'adh') {
+    openSheet('<h2>Aderenza al piano</h2><p>' + esc(r.why ? r.why[1] : '') + '</p><div id="sx">' + optList([
+      ['skirt', 'Gonna', 'Un giro attorno al pezzo per pulire l\'ugello', r.adhesion === 'skirt'],
+      ['brim', 'Tesa', 'Bordo attaccato alla base: tiene fermi pezzi piccoli o alti', r.adhesion === 'brim'],
+      ['none', 'Nessuna', 'Parte subito sul pezzo', r.adhesion === 'none'],
+    ], P.adhesion) + '</div>' + apply);
+    let v = P.adhesion; bindOpts('#sx', x => v = x); $('sApply').onclick = () => { P.adhesion = v; done(); };
+  } else if (k === 'temp') {
+    let n = P.nozzle, b = P.bed;
+    openSheet(`<h2>Temperatura</h2><p>${esc(P.material)}: consigliati ${r.nozzle}° ugello e ${r.bed}° piatto${P.wet ? '. Con filo umido aggiungo +5° all\'ugello' : ''}</p>
+      <div class="stepper"><span>Ugello</span><button type="button" id="nM" aria-label="Meno">−</button><b id="nV" style="min-width:64px;text-align:center">${n}°</b><button type="button" id="nP" aria-label="Più">+</button></div>
+      <div class="stepper"><span>Piatto</span><button type="button" id="bM" aria-label="Meno">−</button><b id="bV" style="min-width:64px;text-align:center">${b}°</b><button type="button" id="bP" aria-label="Più">+</button></div>
+      <div class="sub" id="tW" style="color:var(--red);min-height:16px;margin:4px 0 8px"></div>` + apply);
+    const sn = x => { n = Math.max(170, Math.min(260, x)); $('nV').textContent = n + '°'; tWarn(); }, sb = x => { b = Math.max(0, Math.min(100, x)); $('bV').textContent = b + '°'; };
+    const tWarn = () => { const lim = (SAFE[P.material] || SAFE.PLA)[1]; $('tW').textContent = n > lim ? `Attenzione: ${n}° è troppo per ${P.material} (massimo consigliato ${lim}°). Rischi fili e ugello intasato.` : ''; };
+    $('nM').onclick = () => sn(n - 5); $('nP').onclick = () => sn(n + 5); $('bM').onclick = () => sb(b - 5); $('bP').onclick = () => sb(b + 5);
+    tWarn();
+    let armed = false;
+    $('sApply').onclick = () => { const lim = (SAFE[P.material] || SAFE.PLA)[1]; if (n > lim && !armed) { armed = true; $('sApply').textContent = `Usa comunque ${n}°`; $('sApply').classList.add('red'); return; } P.nozzle = n; P.bed = b; done(); };
+  }
+}
+$('autoSw').onclick = () => { P.auto = !P.auto; $('autoSw').classList.toggle('on', P.auto); applyAuto(); invalidate(); };
+$('wetSw').onclick = () => { P.wet = !P.wet; $('wetSw').classList.toggle('on', P.wet); applyAuto(); invalidate(); };
+
+// opzioni di slicing dallo stato attuale (+ chiave per capire se sono cambiate)
+function sliceJob(){
+  const sl = (F.slots || [])[P.multicolor ? (P.cmap || [0])[0] : P.slot];
+  const multi = mcOn();
+  const o = {material: P.material, quality: P.quality, infill: P.infill, pattern: P.pattern, walls: P.walls, speed: P.speed, nozzle: P.nozzle, bed: P.bed, supports: P.supports, supportTree: P.supportTree, adhesion: P.adhesion, wet: P.wet, flow: curProf() ? curProf().flow : 100, retract: curProf() && curProf().retract != null ? curProf().retract : undefined, calib: P.calib ? P.calib.type : undefined};
+  const key = JSON.stringify([o, multi, P.scale, P.plate, P.name, P.placed && P.placed.tris.length]);
+  o.colorRgb = hexRgb(sl && sl.color);
+  if (multi) {
+    o.parts = P.mc.groups.map(g => ({ tool: P.mc.tool(g), cut: !!g.cut, tris: P.placed.tris.subarray(g.start * 9, (g.start + g.count) * 9) }));
+    o.colors = P.mc.exts.map((e, i) => { const s2 = (F.slots || [])[P.cmap[i]]; return s2 && /^#/.test(s2.color) ? s2.color : P._cols[i]; });
+  }
+  return { o, key, multi };
+}
+// Slicing anticipato: appena le impostazioni restano ferme un attimo, preparo la stampa in sottofondo.
+// Quando premi "Prepara" spesso è già pronta (o a metà).
+let specKey = '', specSeen = '', specSince = 0;
+function startSlice(job){
+  if (P.spec && P.spec.key === job.key) return P.spec;
+  if (P.spec && !P.spec.done) P.spec.ctl.abort();
+  const ctl = new AbortController();
+  const sp = { key: job.key, ctl, pct: 0, done: false, onPct: null };
+  sp.promise = import('./slicer/kobra-slice.js').then(({sliceModel}) => sliceModel(P.placed.tris, Object.assign({ signal: ctl.signal }, job.o), pct => { sp.pct = pct; sp.onPct && sp.onPct(pct); }));
+  sp.promise.then(r => { sp.done = true; sp.result = r; }, () => { sp.done = true; sp.failed = true; });
+  P.spec = sp;
+  return sp;
+}
+setInterval(() => {
+  if (!$('pp').classList.contains('show') || !P.placed || !P.placed.fits || P.readyGcode || P.gcode) return;
+  if (!$('sliceBtn').disabled && $('sliceBtn').dataset.busy === '1') return;
+  let job; try { job = sliceJob(); } catch (e) { return; }
+  if (job.key !== specSeen) { specSeen = job.key; specSince = Date.now(); return; }
+  if (Date.now() - specSince < 700) return;
+  if (P.spec && P.spec.key === job.key && !P.spec.failed) return;
+  startSlice(job);
+}, 400);
+
+$('sliceBtn').onclick = async () => {
+  if (!P.placed) return;
+  $('sliceBtn').disabled = true; $('sliceBtn').dataset.busy = '1'; $('pbarBox').hidden = false;
+  try {
+    const job = sliceJob(), multi = job.multi;
+    let sp = P.spec && P.spec.key === job.key && !P.spec.failed ? P.spec : null;
+    const t0 = Date.now();
+    const base = sp && sp.done ? 'Già pronta: l\'ho preparata mentre sceglievi.'
+      : multi ? `Preparo la stampa a ${P.mc.n} colori sul telefono…` : (sp ? 'Quasi pronta: la stavo già preparando…' : 'Preparo la stampa sul telefono…');
+    ppStatus(base);
+    if (!sp) sp = startSlice(job);
+    $('pbar').style.width = (sp.pct || 0) + '%';
+    // CuraEngine all'inizio resta fermo su pochi % mentre taglia gli strati: mostro i secondi, non un numero bloccato
+    const tick = setInterval(() => { if (!sp.done) ppStatus(`${base} ${(sp.pct || 0) > 3 ? sp.pct + '% · ' : ''}${Math.round((Date.now() - t0) / 1000)} s`); }, 1000);
+    sp.onPct = pct => { $('pbar').style.width = pct + '%'; };
+    let r;
+    try { r = await sp.promise; } finally { clearInterval(tick); sp.onPct = null; }
+    P.gcode = P.calib ? postCalib(r.gcode, P.calib) : r.gcode; P.grams = r.grams; P.toolGrams = multi ? r.toolGrams : null; if (demo) window.__kxGcode = P.gcode;
+    const layers = (/;LAYER_COUNT:(\d+)/.exec(r.gcode) || [])[1];
+    P.minutes = r.seconds / 60;
+    $('rTime').textContent = fmtMin(r.seconds / 60); $('rGr').textContent = r.grams.toFixed(1) + ' g'; $('rLay').textContent = layers || '—'; $('rCost').textContent = eur(costOf(r.grams, P.material));
+    $('sliceRes').hidden = false; $('sliceBtn').hidden = true; $('printBtn').hidden = false; $('printBtn').disabled = false;
+    ppStatus(multi ? `Pronto: ${P.mc.n} colori, ${(r.gcode.match(/^; FLUSH_START/mg) || []).length} cambi colore. Controlla che sul piano non ci sia niente e avvia.` : 'Pronto. Controlla che sul piano non ci sia niente e avvia.');
+    if (W.on) wizGo('ready');
+  } catch (e) { P.spec = null; ppStatus('Preparazione non riuscita: ' + (e.message || e), true); $('sliceBtn').disabled = false; if (W.on) wizGo('det'); }
+  $('sliceBtn').dataset.busy = ''; $('pbarBox').hidden = true;
+};
+
+$('printBtn').onclick = async () => {
+  if (!P.gcode) return;
+  if (ACTIVE.includes(F.state)) { ppStatus('La stampante sta già lavorando: aspetta che finisca.', true); return; }
+  const slots = F.slots || [];
+  let ams = null;
+  if (P.multicolor) {
+    ams = (P.tools || []).map((t, i) => { const si = (P.cmap && P.cmap[i]) ?? 0; const sl = slots[si] || {}; const srgb = hexRgb(sl.color); const prgb = hexRgb((P._cols || [])[i] || sl.color);
+      return { ams_color: srgb, ams_index: si, filament_used: P.toolGrams ? +(P.toolGrams[i] || 0).toFixed(2) : 0, material_type: sl.type || 'PLA', paint_color: prgb, paint_index: i }; });
+  } else {
+    const sl = slots[P.slot]; const rgb = hexRgb(sl && sl.color);
+    const grams = P.grams || +(/filament used \[g\]\s*=\s*([\d.]+)/.exec(P.gcode) || [0, 0])[1] || 0;
+    ams = sl ? [{ams_color: rgb, ams_index: P.slot, filament_used: +grams.toFixed(2), material_type: sl.type || P.material, paint_color: rgb, paint_index: 0}] : null;
+  }
+  $('printBtn').disabled = true; $('pbarBox').hidden = false; $('pbar').style.width = '0%';
+  if (demo) { ppStatus('In demo la stampa non parte: apri l\'app sul telefono.', true); $('printBtn').disabled = false; $('pbarBox').hidden = true; return; }
+  try {
+    ppStatus('Carico il file nel cloud Anycubic…');
+    KobraAndroid.printBegin();
+    const CH = 256 * 1024;
+    for (let i = 0; i < P.gcode.length; i += CH) KobraAndroid.printChunk(P.gcode.slice(i, i + CH));
+    const id = String(++seq);
+    await new Promise((res, rej) => { pending[id] = {res, rej}; KobraAndroid.printEnd(id, JSON.stringify({name: P.name, ams, timelapse: preVal('tl'), pre: preSettings()})); });
+    toast('Stampa inviata: la stampante si prepara');
+    markSent(P.name);
+    const gU = P.grams || +(/filament used \[g\]\s*=\s*([\d.]+)/.exec(P.gcode) || [0, 0])[1] || 0;
+    if (P.calib) savePrefs({ lastCalib: Object.assign({}, P.calib, { t: Date.now() }) });
+    histAdd('print', P.name, { g: +gU.toFixed(1), min: Math.round(P.minutes || 0), cost: +costOf(gU, P.material).toFixed(2), mat: P.material });
+    $('pp').classList.remove('show');
+  } catch (e) { ppStatus('Non sono riuscito ad avviare la stampa: ' + (e.message || e), true); $('printBtn').disabled = false; }
+  $('pbarBox').hidden = true;
+};
+window.onPrintProgress = e => {
+  $('pbarBox').hidden = false; $('pbar').style.width = (e.pct || 0) + '%';
+  ppStatus(e.step === 'start' ? 'Avvio la stampa…' : `Carico il file nel cloud… ${e.pct || 0}%`);
+};
+$('prevCv').addEventListener('pointerdown', () => { $('vhint').style.opacity = '0'; }, { once: true });
+$('vhint').style.transition = 'opacity .3s';
+function fadeHint(){ setTimeout(() => { if ($('vhint')) $('vhint').style.opacity = '0'; }, 4000); }
+$('vreset').onclick = () => viewer && viewer.resetView();
+$('ppClose').onclick = () => { $('pp').classList.remove('show'); wizOff(); if (P.spec && !P.spec.done) P.spec.ctl.abort(); P.spec = null; };
+$('fileIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) { histAdd('file', f.name); openModel(await f.arrayBuffer(), f.name); } };
+$('mwBtn').onclick = () => { if (window.KobraAndroid) KobraAndroid.openMakerWorld(); else window.open('https://makerworld.com/it', '_blank'); };
+window.onOpenFile = async e => {
+  try { showLoad('Apro il modello', e.name, null); histAdd('file', e.name, e.page && /^https:\/\/makerworld\.com\//.test(e.page) ? { page: e.page } : null); const buf = await (await fetch(e.url)).arrayBuffer(); openModel(buf, e.name); }
+  catch (err) { hideLoad(); toast('File non leggibile', true); }
+};
+pickMaterialFromSlot();
+$('dryBtn').onclick = () => {
+  if (S.drying) { cmd({cmd:'dryStop'}, 'Asciugatura fermata').catch(()=>{}); return; }
+  openSheet(`<h2>Asciuga filamento</h2><p>Scalda l'ACE per togliere l'umidità dal filamento</p>
+    <div class="pre" id="dryTemp">${[['45','PLA 45°'],['55','PETG 55°'],['50','Altro 50°']].map((x,i)=>`<button data-t="${x[0]}" class="${i===0?'on':''}">${x[1]}</button>`).join('')}</div>
+    <div class="pre" id="dryDur">${[['240','4 ore'],['360','6 ore'],['480','8 ore']].map((x,i)=>`<button data-m="${x[0]}" class="${i===1?'on':''}">${x[1]}</button>`).join('')}</div>
+    <button class="act blue" id="dryGo">Avvia asciugatura</button>`);
+  $('dryTemp').querySelectorAll('button').forEach(b=>b.onclick=()=>$('dryTemp').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)));
+  $('dryDur').querySelectorAll('button').forEach(b=>b.onclick=()=>$('dryDur').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)));
+  $('dryGo').onclick = () => { const t = +document.querySelector('#dryTemp .on').dataset.t; const mn = +document.querySelector('#dryDur .on').dataset.m; closeSheet(); cmd({cmd:'dryStart', temp:t, minutes:mn}, 'Asciugatura avviata').catch(()=>{}); };
+};
+$('notifySw').onclick = () => {
+  const on = !$('notifySw').classList.contains('on');
+  $('notifySw').classList.toggle('on', on);
+  if (window.KobraAndroid) KobraAndroid.setNotify(on);
+  else toast(on ? 'Avvisi attivi (demo)' : 'Avvisi disattivati');
+};
+const U = { cur:'', url:'', apk:'', busy:false };
+function onUpdate(e){
+  const b = $('updBtn');
+  if (e.downloading){ b.textContent='Scarico…'; b.disabled=true; U.busy=true; toast('Scarico aggiornamento…'); return; }
+  U.busy=false; b.disabled=false;
+  if (e.error){ b.textContent='Riprova'; toast(e.error); return; }
+  if (e.available){ U.apk=e.url||''; b.textContent='Aggiorna a '+(e.version||''); b.classList.add('red');
+    if (e.notes) $('verSub').textContent='Novità: '+e.notes; }
+  else { b.textContent='Aggiornata'; b.classList.remove('red'); if(!e.silent) toast('Hai già l'+String.fromCharCode(39)+'ultima versione'); setTimeout(()=>{b.textContent='Controlla';},1800); }
+}
+$('updBtn').onclick = () => {
+  if (U.busy) return;
+  if (U.apk){ if (window.KobraAndroid) KobraAndroid.startUpdate(U.apk); else toast('Aggiornamento (demo)'); }
+  else { $('updBtn').textContent='Controllo…'; if (window.KobraAndroid) KobraAndroid.checkUpdate(); else setTimeout(()=>onUpdate({available:false}),600); }
+};
+$('updSrc').onclick = () => {
+  openSheet('<h2>Sorgente aggiornamenti</h2><p>URL del file version.json pubblico</p>'+
+    '<input id="srcIn" type="url" value="'+(U.url||'').replace(/"/g,'&quot;')+'" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #e3e3e8;border-radius:12px;font-size:14px">'+
+    '<div style="height:16px"></div><button class="act" id="srcSave">Salva e controlla</button>');
+  $('srcSave').onclick = () => { const v=$('srcIn').value.trim(); if(v){ U.url=v; if(window.KobraAndroid) KobraAndroid.setUpdateUrl(v); closeSheet(); toast('Sorgente aggiornata'); } };
+};
+
+// ---- navigazione a schede (dock) ----
+function showView(v){
+  setTimeout(fitHome, 0);
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === v));
+  document.querySelectorAll('.dock button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'vHist') { renderHistory(); renderStats(); }
+  if (v === 'vPrint') renderRecent();
+  try { document.querySelector('.app').scrollTop = 0; } catch(e){}
+}
+document.querySelectorAll('.dock button').forEach(b => b.onclick = () => showView(b.dataset.v));
+
+// ---- cronologia (stampe e file) ----
+function hist(){ try { return JSON.parse(localStorage.getItem('kx_hist') || '[]'); } catch(e){ return []; } }
+function histAdd(type, name, extra){ if (!name) return; const a = hist(); a.unshift(Object.assign({ type, name, t: Date.now() }, extra || {})); try { localStorage.setItem('kx_hist', JSON.stringify(a.slice(0, 40))); } catch(e){} }
+function histWhen(t){ const d = Date.now() - t, mi = 60000, h = 3600000, g = 86400000;
+  if (d < mi) return 'ora'; if (d < h) return Math.floor(d/mi) + ' min fa'; if (d < g) return Math.floor(d/h) + ' h fa';
+  if (d < 2*g) return 'ieri'; return Math.floor(d/g) + ' giorni fa'; }
+function renderHistory(){
+  const a = hist(), el = $('histList'); if (!el) return;
+  if (!a.length) { el.innerHTML = '<div class="hempty">Ancora niente qui.<br>Le stampe e i file aperti compaiono qui.</div>'; return; }
+  const svgP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>';
+  const svgF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>';
+  el.innerHTML = a.map(x => x.type === 'photo' ? `<div class="hrow"><img class="hthumb" src="${x.thumb}" alt=""><div class="ht"><b>${esc(x.name)}</b><span>${x.auto ? 'Foto a fine stampa' : 'Foto'} · ${histWhen(x.t)}</span></div><button class="advtoggle hphoto" data-k="${esc(x.key)}" type="button" style="width:auto;padding:0 14px">Vedi</button></div>` : `<div class="hrow"><span class="hic ${x.type}">${x.type === 'print' ? svgP : svgF}</span><div class="ht"><b>${esc(x.name)}</b><span>${x.type === 'print' ? 'Stampa' + (x.g ? ' · ' + x.g + ' g' : '') + (x.cost ? ' · ' + eur(x.cost) : '') : 'File aperto'} · ${histWhen(x.t)}</span></div><button class="advtoggle hreopen" data-n="${encodeURIComponent(x.name)}" type="button" style="width:auto;padding:0 14px">${x.type === 'print' ? 'Ristampa' : 'Apri'}</button></div>`).join('');
+  el.querySelectorAll('.hreopen').forEach(b => b.onclick = () => reopenFile(decodeURIComponent(b.dataset.n)));
+  el.querySelectorAll('.hphoto').forEach(b => b.onclick = () => viewPhoto(b.dataset.k));
+}
+if ($('histClear')) $('histClear').onclick = () => { try { localStorage.removeItem('kx_hist'); } catch(e){} renderHistory(); toast('Cronologia svuotata'); };
+
+// ---- ridimensionamento modello ----
+function scaleTris(tris, f){ if (f === 1) return tris; const o = new Float32Array(tris.length); for (let i = 0; i < tris.length; i++) o[i] = tris[i] * f; return o; }
+let scaleTmr = 0;
+function applyScale(){
+  if (!P.rawTris || !window.__m) return;
+  const f = (P.scale || 100) / 100;
+  P.placed = window.__m.placeOnBed(scaleTris(P.rawTris, f));
+  $('dims').textContent = P.placed.size.map(v => v.toFixed(0)).join(' × ') + ' mm';
+  $('warn').hidden = P.placed.fits;
+  $('sliceBtn').disabled = !P.placed.fits;
+  ppStatus(P.placed.fits ? '' : 'Ingrandito troppo: non entra nel piano (260 mm).', !P.placed.fits);
+  if (viewer) viewer.setModel(P.placed.tris);
+  invalidate();
+  applyAuto();
+}
+function setScale(v){ P.scale = Math.max(25, Math.min(300, v)); if ($('scaleR')){ $('scaleR').value = P.scale; rangeFill($('scaleR')); } if ($('scaleV')) $('scaleV').textContent = P.scale + '%'; updTabs(); clearTimeout(scaleTmr); scaleTmr = setTimeout(applyScale, 120); }
+if ($('scaleR')) $('scaleR').oninput = e => setScale(+e.target.value);
+if ($('scaleMinus')) $('scaleMinus').onclick = () => setScale((P.scale || 100) - 5);
+if ($('scalePlus')) $('scalePlus').onclick = () => setScale((P.scale || 100) + 5);
+
+// ---- preferenze predefinite ----
+function prefs(){ try { return JSON.parse(localStorage.getItem('kx_prefs') || '{}'); } catch(e){ return {}; } }
+function savePrefs(o){ try { localStorage.setItem('kx_prefs', JSON.stringify(Object.assign(prefs(), o))); } catch(e){} }
+function defSummary(){ const pr = prefs(); const Q = { fine: 'Fine', quality: 'Qualità', standard: 'Standard', draft: 'Veloce' };
+  $('defSub').textContent = [pr.mode === 'pro' ? 'Pro' : 'Guidata', pr.mat || 'PLA', Q[pr.q || 'standard'], (pr.inf != null ? pr.inf : 15) + '%', pr.auto === false ? 'manuale' : 'consigliate'].join(' · '); }
+$('defToggle').onclick = () => {
+  openSheet(`<h2>Preparazione predefinita</h2><p>Valori di partenza quando apri un nuovo modello</p>
+    <div class="segrow" style="margin-top:12px"><span class="lbl">Modalità</span><div class="seg2" id="defMode"></div></div>
+    <div class="segrow" style="margin-top:10px"><span class="lbl">Materiale</span><div class="seg2 scrollx" id="defMat"></div></div>
+    <div class="segrow" style="margin-top:10px"><span class="lbl">Qualità</span><div class="seg2" id="defQ"></div></div>
+    <div class="segrow" style="margin-top:10px"><span class="lbl">Riempimento <b id="defInfV">15%</b></span><input type="range" id="defInf" min="5" max="100" step="5" value="15"></div>
+    <div class="notifyrow" style="margin:6px 0 14px"><div><b>Usa le impostazioni consigliate</b><div class="sub">Supporti, aderenza e il resto li scelgo io</div></div><button class="sw on" id="defAutoSw" type="button" aria-label="Impostazioni consigliate"></button></div>
+    <button class="act blue" type="button" id="defDone" style="width:100%">Fatto</button>`);
+  initPrefs(); segment($('defMode'), [['guided', 'Guidata (passo passo)'], ['pro', 'Pro']], prefs().mode === 'pro' ? 'pro' : 'guided', v => savePrefs({ mode: v }));
+  $('defDone').onclick = () => { closeSheet(); defSummary(); };
+};
+defSummary();
+function initPrefs(){
+  const pr = prefs();
+  if ($('defMat')) segment($('defMat'), KX_MATS.map(k => [k, k]), pr.mat || 'PLA', v => savePrefs({ mat: v }));
+  if ($('defQ')) segment($('defQ'), [['fine','Fine'],['quality','Qualità'],['standard','Standard'],['draft','Veloce']], pr.q || 'standard', v => savePrefs({ q: v }));
+  if ($('defInf')) { const dv = (pr.inf != null ? pr.inf : 15); $('defInf').value = dv; $('defInfV').textContent = dv + '%'; rangeFill($('defInf'));
+    $('defInf').oninput = e => { $('defInfV').textContent = e.target.value + '%'; rangeFill(e.target); savePrefs({ inf: +e.target.value }); }; }
+  if ($('defAutoSw')) { const on = pr.auto !== false; $('defAutoSw').classList.toggle('on', on);
+    $('defAutoSw').onclick = () => { const v = !$('defAutoSw').classList.contains('on'); $('defAutoSw').classList.toggle('on', v); savePrefs({ auto: v }); }; }
+}
+
+// ---- file recenti salvati nell'app (IndexedDB, ultimi 6) ----
+const IDB = {
+  db: null,
+  open(){ if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => { try { const r = indexedDB.open('kx', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('files');
+      r.onsuccess = () => res(this.db = r.result); r.onerror = () => rej(r.error); } catch(e){ rej(e); } }); },
+  async tx(mode, fn){ const db = await this.open(); return new Promise(res => { const t = db.transaction('files', mode); const out = fn(t.objectStore('files')); t.oncomplete = () => res(out && out.result); t.onerror = () => res(null); t.onabort = () => res(null); }); },
+  put(k, v){ return this.tx('readwrite', st => st.put(v, k)); },
+  get(k){ return this.tx('readonly', st => st.get(k)); },
+  keys(){ return this.tx('readonly', st => st.getAllKeys()); },
+  del(k){ return this.tx('readwrite', st => st.delete(k)); },
+};
+function recentNames(n){ const seen = new Set(), out = []; for (const x of hist()) { if (!seen.has(x.name)) { seen.add(x.name); out.push(x.name); } if (out.length >= n) break; } return out; }
+async function cacheFile(name, buf){
+  try {
+    if (!buf || buf.byteLength > 80e6) return;
+    await IDB.put(name, buf.slice(0));
+    const keep = new Set(recentNames(6)); keep.add(name);
+    for (const k of (await IDB.keys()) || []) if (!String(k).startsWith('photo:') && !keep.has(k)) await IDB.del(k);
+  } catch(e){}
+}
+async function reopenFile(name){
+  try { const buf = await IDB.get(name); if (buf) { openModel(buf, name); return; } } catch(e){}
+  toast('Questo file non è più salvato: riaprilo da MakerWorld o dai file', true);
+}
+function renderRecent(){
+  const el = $('recentList'); if (!el) return;
+  const names = recentNames(3);
+  if (!names.length) { el.innerHTML = '<div class="hempty" style="padding:14px">I file che apri compaiono qui.</div>'; return; }
+  const svgF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>';
+  el.innerHTML = names.map(n => `<div class="hrow"><span class="hic file">${svgF}</span><div class="ht"><b>${esc(n.replace(/\.(3mf|stl|gcode|gco)$/i, ''))}</b><span>${esc((/\.(\w+)$/.exec(n) || [,''])[1].toUpperCase())}</span></div>${pageOf(n) ? `<button class="ibx star${isFav(pageOf(n)) ? ' on' : ''}" data-p="${esc(pageOf(n))}" data-n="${esc(n)}" type="button" aria-label="Preferito">★</button>` : ''}<button class="advtoggle ropen" data-n="${encodeURIComponent(n)}" type="button" style="width:auto;padding:0 14px">Apri</button></div>`).join('');
+  el.querySelectorAll('.star').forEach(b => b.onclick = () => { toggleFav(b.dataset.p, b.dataset.n); renderRecent(); renderChips(); });
+  el.querySelectorAll('.ropen').forEach(b => b.onclick = () => reopenFile(decodeURIComponent(b.dataset.n)));
+}
+renderRecent();
+
+// ---- schermata di caricamento ----
+function showLoad(title, sub, pct){
+  $('loadOv').hidden = false; $('loadTxt').textContent = title; $('loadSub').textContent = sub || '';
+  const bar = $('loadBar').parentElement; bar.classList.toggle('ind', pct == null);
+  $('loadBar').style.width = pct == null ? '' : Math.max(3, pct) + '%';
+}
+function hideLoad(){ $('loadOv').hidden = true; }
+
+// materiali supportati dalla Kobra X e intervalli di temperatura ugello sicuri
+const KX_MATS = ['PLA', 'PLA Silk', 'PLA+', 'PETG', 'TPU', 'ASA'];
+const SAFE = { PLA: [190, 230], 'PLA Silk': [200, 235], 'PLA+': [195, 235], PETG: [220, 260], TPU: [200, 235], ASA: [240, 260], ABS: [230, 260] };
+
+// ---- costi del filamento ----
+const PRICE_DEF = { PLA: 20, 'PLA Silk': 25, 'PLA+': 22, PETG: 22, ABS: 22, ASA: 26, TPU: 30 };
+function prices(){ return Object.assign({}, PRICE_DEF, prefs().prices || {}); }
+function costOf(grams, mat){ const pf = typeof curProf === 'function' ? curProf() : null; if (pf && pf.price && pf.mat === mat) return (grams || 0) / 1000 * pf.price; const pr = prices(); return (grams || 0) / 1000 * (pr[mat] != null ? pr[mat] : pr.PLA); }
+function eur(v){ return '€ ' + (v || 0).toFixed(2).replace('.', ','); }
+function gcodeInfo(text){
+  const tail = text.length > 200000 ? text.slice(0, 60000) + text.slice(-140000) : text;
+  const num1 = re => { const m = re.exec(tail); return m ? +m[1] : null; };
+  let grams = num1(/total filament used \[g\]\s*=\s*([\d.]+)/i) ?? num1(/filament used \[g\]\s*=\s*([\d.]+)/i);
+  if (grams == null) { const mm = num1(/;Filament used:\s*([\d.]+)m/i); if (mm != null) grams = mm * 1000 * Math.PI * 0.875 * 0.875 / 1000 * 1.24; }
+  let minutes = null;
+  const t = /estimated printing time[^=]*=\s*(?:(\d+)d\s*)?(?:(\d+)h\s*)?(?:(\d+)m\s*)?(?:(\d+)s)?/i.exec(tail);
+  if (t && (t[1] || t[2] || t[3] || t[4])) minutes = (+t[1] || 0) * 1440 + (+t[2] || 0) * 60 + (+t[3] || 0) + (+t[4] || 0) / 60;
+  else { const c = num1(/;TIME:(\d+)/); if (c != null) minutes = c / 60; }
+  const layers = num1(/total layer number:\s*(\d+)/i) ?? num1(/;LAYER_COUNT:(\d+)/);
+  const mt = /;\s*filament_type\s*=\s*([A-Za-z+\- ]+)/.exec(tail);
+  return { grams, minutes, layers, material: mt ? mt[1].split(/[;,]/)[0].trim() : null };
+}
+function renderStats(){
+  const el = $('statsCard'); if (!el) return;
+  const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const pr = hist().filter(x => x.type === 'print' && x.t >= m0);
+  const g = pr.reduce((a, x) => a + (x.g || 0), 0), c = pr.reduce((a, x) => a + (x.cost || 0), 0), mi = pr.reduce((a, x) => a + (x.min || 0), 0);
+  const mese = now.toLocaleDateString('it-IT', { month: 'long' });
+  el.innerHTML = `<div class="head2" style="margin-bottom:8px"><span>Questo mese · ${mese}</span></div><div class="stgrid">
+    <div><b>${pr.length}</b><span>stampe</span></div><div><b>${g >= 1000 ? (g / 1000).toFixed(2).replace('.', ',') + ' kg' : Math.round(g) + ' g'}</b><span>filamento</span></div>
+    <div><b>${eur(c)}</b><span>spesa</span></div><div><b>${mi >= 60 ? Math.floor(mi / 60) + ' h' : Math.round(mi) + ' min'}</b><span>di stampa</span></div></div>`;
+}
+function renderPrices(){
+  const el = $('priceList'); if (!el) return; const pr = prices();
+  el.innerHTML = Object.keys(PRICE_DEF).map(k => `<div class="stepper sm"><span>${k}</span><button type="button" data-k="${k}" data-d="-1" aria-label="Meno">−</button><b>${pr[k]} €/kg</b><button type="button" data-k="${k}" data-d="1" aria-label="Più">+</button></div>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { const pp = prices(); pp[b.dataset.k] = Math.max(1, pp[b.dataset.k] + +b.dataset.d); savePrefs({ prices: pp }); renderPrices(); $('priceSub').textContent = 'PLA ' + pp.PLA + ' €/kg · PETG ' + pp.PETG + ' €/kg · tocca per cambiare'; });
+}
+$('priceToggle').onclick = () => { openSheet('<h2>Costo del filamento</h2><p>Prezzo di una bobina da 1 kg</p><div id="priceList" style="margin:10px 0 14px"></div><button class="act blue" type="button" style="width:100%" onclick="document.getElementById(\'scrim\').click()">Fatto</button>'); renderPrices(); };
+$('priceSub').textContent = 'PLA ' + prices().PLA + ' €/kg · PETG ' + prices().PETG + ' €/kg · tocca per cambiare';
+
+// ---- controlli manuali ----
+const ARW = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const AR = { up: 'M12 19V5M5 12l7-7 7 7', down: 'M12 5v14M19 12l-7 7-7-7', left: 'M19 12H5M12 19l-7-7 7-7', right: 'M5 12h14M12 5l7 7-7 7' };
+const HOME_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>';
+let JOG = 10;
+function openControls(){
+  const busy = ACTIVE.includes(S.state);
+  const slots = S.slots || [];
+  const dis = busy ? ' disabled' : '';
+  openSheet(`<h2>Controlli</h2>
+    <p>${busy ? 'Durante la stampa assi e filo sono bloccati: puoi solo preriscaldare.' : 'Prima di muovere gli assi fai Home e controlla che il piano sia libero.'}</p>
+    <div class="ctlwrap">
+      <div class="jogpad">
+        <span></span><button class="jb" data-a="2" data-d="1" aria-label="Y più"${dis}>${ARW(AR.up)}<small>Y+</small></button><span></span>
+        <button class="jb" data-a="1" data-d="0" aria-label="X meno"${dis}>${ARW(AR.left)}<small>X−</small></button>
+        <button class="jb home" id="homeAll" aria-label="Home tutti gli assi"${dis}>${HOME_IC}<small>Home</small></button>
+        <button class="jb" data-a="1" data-d="1" aria-label="X più"${dis}>${ARW(AR.right)}<small>X+</small></button>
+        <span></span><button class="jb" data-a="2" data-d="0" aria-label="Y meno"${dis}>${ARW(AR.down)}<small>Y−</small></button><span></span>
+      </div>
+      <div class="zcol">
+        <button class="jb" data-a="3" data-d="1" aria-label="Z su"${dis}>${ARW(AR.up)}<small>Z+</small></button>
+        <button class="jb" data-a="3" data-d="0" aria-label="Z giù"${dis}>${ARW(AR.down)}<small>Z−</small></button>
+      </div>
+    </div>
+    <div class="seg2" id="jogStep" style="margin:10px 0 6px">${[1, 10, 50].map(v => `<button data-v="${v}" class="${v === JOG ? 'on' : ''}">${v} mm</button>`).join('')}</div>
+    <button class="act" id="motOff" type="button" style="width:100%;height:42px;font-size:14px"${dis}>Spegni motori (muovi a mano)</button>
+    <div class="lbl" style="margin:14px 0 6px">Preriscalda</div>
+    <div class="pre" style="margin:0" id="preh">${[['PLA',205,60],['PETG',230,75],['TPU',205,60],['Spegni',0,0]].map(([l,n,b]) => `<button data-n="${n}" data-b="${b}" type="button">${l}<small style="display:block;font-size:11px;color:var(--ink2);font-weight:600">${n ? n + '° / ' + b + '°' : 'tutto'}</small></button>`).join('')}</div>
+    ${slots.length ? `<div class="lbl" style="margin:14px 0 6px">Filamento ACE</div>
+    <div class="feedrow">${slots.map((x, i) => `<button class="fs" data-i="${i}" type="button"${dis}><span class="reel" style="background:${/^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '#8e8e93'}"></span>${esc(x.type || 'Vuoto')}</button>`).join('')}
+      <button class="fs out" id="retractBtn" type="button"${dis}>Scarica</button></div>
+    <div class="sub" style="margin-top:4px">Tocca uno slot per caricarlo nell'ugello</div>` : ''}
+    <div style="height:10px"></div>`);
+  document.querySelectorAll('#jogStep button').forEach(b => b.onclick = () => { JOG = +b.dataset.v; document.querySelectorAll('#jogStep button').forEach(x => x.classList.toggle('on', x === b)); });
+  document.querySelectorAll('.jb[data-a]').forEach(b => b.onclick = () => {
+    const axis = +b.dataset.a, dist = axis === 3 ? Math.min(JOG, 10) : JOG;
+    cmd({ cmd: 'move', axis, dir: +b.dataset.d, dist }, ['X','Y','Z'][axis - 1] + (b.dataset.d === '1' ? ' +' : ' −') + dist + ' mm').catch(() => {});
+  });
+  $('homeAll').onclick = () => cmd({ cmd: 'home', axis: 4 }, 'Home in corso').catch(() => {});
+  $('motOff').onclick = () => cmd({ cmd: 'motorsOff' }, 'Motori spenti').catch(() => {});
+  document.querySelectorAll('#preh button').forEach(b => b.onclick = () => cmd({ cmd: 'preheat', nozzle: +b.dataset.n, bed: +b.dataset.b }, +b.dataset.n ? 'Preriscaldo ' + b.dataset.n + '° / ' + b.dataset.b + '°' : 'Riscaldamento spento').catch(() => {}));
+  document.querySelectorAll('.fs[data-i]').forEach(b => b.onclick = () => cmd({ cmd: 'feed', slot: +b.dataset.i }, 'Carico lo slot ' + (+b.dataset.i + 1)).catch(() => {}));
+  if ($('retractBtn')) $('retractBtn').onclick = () => cmd({ cmd: 'retract' }, 'Scarico il filo').catch(() => {});
+}
+
+// ---- file nel cloud Anycubic ----
+let CLOUD = null;
+const DEMO_FILES = [
+  { id: 1, filename: 'Portachiavi Harley.gcode', size: 1843200, update_time: Date.now() / 1000 - 3600 },
+  { id: 2, filename: 'Mensola magnetica.gcode', size: 5242880, update_time: Date.now() / 1000 - 86400 * 2 },
+  { id: 3, filename: 'Drago articolato.3mf', size: 9437184, update_time: Date.now() / 1000 - 86400 * 6 },
+];
+document.querySelectorAll('#histTabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#histTabs button').forEach(x => x.classList.toggle('on', x === b));
+  const c = b.dataset.t === 'cloud'; $('histLocal').hidden = c; $('histCloud').hidden = !c;
+  if (c) loadCloud(false);
+});
+$('cloudRefresh').onclick = () => loadCloud(true);
+async function loadCloud(force){
+  if (CLOUD && !force) { renderCloud(); return; }
+  $('cloudList').innerHTML = '<div class="hempty"><div class="spin" style="margin:0 auto 10px"></div>Leggo i file dal cloud…</div>';
+  try {
+    if (demo) { await new Promise(r => setTimeout(r, 400)); CLOUD = DEMO_FILES; }
+    else { const r = await cmd({ cmd: 'cloudFiles', page: 1 }); CLOUD = (r && r.files) || []; }
+    renderCloud();
+  } catch (e) { $('cloudList').innerHTML = '<div class="hempty">Non riesco a leggere i file nel cloud.<br>' + esc(e.message || '') + '</div>'; }
+}
+const fileName = f => f.filename || f.old_filename || f.name || ('File ' + f.id);
+function renderCloud(){
+  const el = $('cloudList');
+  if (!CLOUD.length) { el.innerHTML = '<div class="hempty">Nessun file nel cloud.<br>Le stampe che avvii dall\'app restano qui per ristamparle.</div>'; return; }
+  const svgF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>';
+  el.innerHTML = CLOUD.map((f, i) => {
+    const n = fileName(f), gc = /\.(gcode|gco)$/i.test(n) || /gcode/i.test(f.file_extension || '');
+    const t = +(f.update_time || f.time || f.timestamp || 0); const ms = t > 1e12 ? t : t * 1000;
+    const mb = f.size ? (f.size / 1048576).toFixed(1).replace('.', ',') + ' MB' : '';
+    const th = typeof f.thumbnail === 'string' && /^https?:/.test(f.thumbnail) ? `<img class="hthumb" src="${esc(f.thumbnail)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : `<span class="hic file">${svgF}</span>`;
+    return `<div class="hrow">${th}<div class="ht"><b>${esc(n.replace(/\.(gcode|gco)$/i, ''))}</b><span>${[mb, ms ? histWhen(ms) : ''].filter(Boolean).join(' · ')}</span></div>
+      ${gc ? `<button class="advtoggle cprint" data-i="${i}" type="button" style="width:auto;padding:0 12px">Stampa</button>` : '<span class="sub" style="font-size:11px">non pronto</span>'}
+      <button class="ibx cdel" data-i="${i}" type="button" aria-label="Elimina dal cloud"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`;
+  }).join('');
+  el.querySelectorAll('.cprint').forEach(b => b.onclick = () => cloudPrintSheet(CLOUD[+b.dataset.i]));
+  el.querySelectorAll('.cdel').forEach(b => b.onclick = () => {
+    const f = CLOUD[+b.dataset.i];
+    openSheet(`<h2>Eliminare dal cloud?</h2><p>${esc(fileName(f))} verrà tolto dal cloud Anycubic.</p><div style="height:16px"></div><button class="act red" id="yes" type="button" style="width:100%">Elimina</button><button class="act" id="no" type="button" style="width:100%">Annulla</button>`);
+    $('no').onclick = closeSheet;
+    $('yes').onclick = async () => { closeSheet(); try { if (!demo) await cmd({ cmd: 'cloudDelete', id: f.id }); CLOUD = CLOUD.filter(x => x !== f); renderCloud(); toast('Eliminato'); } catch (e) {} };
+  });
+}
+function cloudPrintSheet(f){
+  const busy = ACTIVE.includes(S.state);
+  if (busy) { toast('La stampante sta già lavorando: aspetta che finisca', true); return; }
+  const slots = S.slots || []; let sel = Math.max(0, slots.findIndex(x => x.active));
+  openSheet(`<h2>Ristampa</h2><p>${esc(fileName(f).replace(/\.(gcode|gco)$/i, ''))}</p>
+    ${slots.length ? `<div class="lbl" style="margin:14px 0 6px">Con quale filamento?</div><div class="feedrow" id="rpSlots">${slots.map((x, i) => `<button class="fs${i === sel ? ' on' : ''}" data-i="${i}" type="button"><span class="reel" style="background:${/^#[0-9a-f]{6}$/i.test(x.color) ? x.color : '#8e8e93'}"></span>${esc(x.type || 'Vuoto')}</button>`).join('')}</div>` : ''}
+    <div class="prerow" style="margin-top:14px"><div class="prehd"><span>Prima di stampare</span><button class="preinfo" id="rpInfo" type="button" aria-label="Cosa fanno queste opzioni">?</button></div><div class="pchips" id="rpPre"></div></div>
+    <div class="sub" style="margin:6px 0 14px">Controlla che sul piano non ci sia niente prima di avviare.</div>
+    <button class="bigbtn green" id="rpGo" type="button">Avvia stampa</button>`);
+  document.querySelectorAll('#rpSlots .fs').forEach(b => b.onclick = () => { sel = +b.dataset.i; document.querySelectorAll('#rpSlots .fs').forEach(x => x.classList.toggle('on', x === b)); });
+  bindPreChips($('rpPre')); $('rpInfo').onclick = () => { closeSheet(); setTimeout(preInfo, 250); };
+  $('rpGo').onclick = async () => {
+    const sl = slots[sel]; const rgb = hexRgb(sl && sl.color);
+    const ams = sl ? [{ ams_color: rgb, ams_index: sel, filament_used: 0, material_type: sl.type || 'PLA', paint_color: rgb, paint_index: 0 }] : null;
+    $('rpGo').disabled = true;
+    try {
+      if (demo) { toast('In demo la stampa non parte'); closeSheet(); return; }
+      await cmd({ cmd: 'cloudPrint', id: f.id, ams, timelapse: preVal('tl'), pre: preSettings() }, 'Stampa inviata');
+      markSent(fileName(f)); histAdd('print', fileName(f), { mat: sl ? sl.type : '' }); closeSheet(); showView('vHome');
+    } catch (e) { $('rpGo').disabled = false; }
+  };
+}
+
+// ---- timelapse e foto ----
+let camTrack = null, camWaiters = [];
+function camReady(){ camWaiters.splice(0).forEach(f => f()); }
+// opzioni che la stampante esegue prima del primo strato (task_settings del cloud Anycubic)
+const PRE_OPTS = [
+  { k: 'lvl', label: 'Livella piatto', def: true, info: 'La stampante misura il piatto con il sensore prima di partire. Lascialo acceso se hai spostato o pulito il piatto, o se il primo strato non attacca bene. Spento risparmi circa 2–3 minuti.' },
+  { k: 'flow', label: 'Calibra flusso', def: false, info: 'La stampante misura quanto filamento esce davvero e corregge il flusso. Utile con una bobina nuova o di marca diversa. Aggiunge qualche minuto.' },
+  { k: 'tl', label: 'Timelapse', def: false, info: 'La telecamera registra il video della stampa. Il video resta sulla stampante e lo vedi nell\'app Anycubic.' }
+];
+const preVal = k => { const P = prefs(); if (k === 'tl') return !!P.tl; const o = P.pre || {}; return o[k] != null ? !!o[k] : PRE_OPTS.find(x => x.k === k).def; };
+function preToggle(k){
+  if (k === 'tl') savePrefs({ tl: !preVal('tl') });
+  else savePrefs({ pre: Object.assign({}, prefs().pre, { [k]: !preVal(k) }) });
+}
+// mando livellamento/flusso alla stampante solo se l'utente li ha toccati almeno una volta: altrimenti decide il firmware
+function preSettings(){ const o = prefs().pre; if (!o) return null; return { auto_leveling: preVal('lvl') ? 1 : 0, flow_calibration: preVal('flow') ? 1 : 0 }; }
+function preChipsHtml(){ return PRE_OPTS.map(o => `<button class="pchip${preVal(o.k) ? ' on' : ''}" data-k="${o.k}" type="button">${o.label}</button>`).join(''); }
+function bindPreChips(box){
+  box.innerHTML = preChipsHtml();
+  box.querySelectorAll('.pchip').forEach(b => b.onclick = () => { preToggle(b.dataset.k); b.classList.toggle('on', preVal(b.dataset.k)); });
+}
+function preInfo(){
+  openSheet(`<h2>Prima di stampare</h2><div class="card glist" style="margin-top:12px">` + PRE_OPTS.map(o => `<div class="grow"><b>${o.label}</b><div class="sub" style="white-space:normal;max-width:none;margin-top:3px">${esc(o.info)}</div></div>`).join('') +
+    `</div><div class="sub" style="margin-top:10px">Riscaldamento, pulizia e spurgo dell'ugello la Kobra X li fa sempre da sola.</div>`);
+}
+bindPreChips($('preChips'));
+$('preInfo').onclick = preInfo;
+new MutationObserver(() => { $('tlRow').hidden = $('printBtn').hidden; }).observe($('printBtn'), { attributes: true, attributeFilter: ['hidden'] });
+function grabFrame(maxW){
+  let src = null, w = 0, h = 0;
+  try { if (camTrack && camTrack.getCurrentFrameData) { const d = camTrack.getCurrentFrameData(); if (d && d.width) { const c = document.createElement('canvas'); c.width = d.width; c.height = d.height; c.getContext('2d').putImageData(d, 0, 0); src = c; w = d.width; h = d.height; } } } catch (e) {}
+  if (!src) { const v = document.querySelector('#video video'); if (v && v.videoWidth) { src = v; w = v.videoWidth; h = v.videoHeight; } }
+  if (!src) return null;
+  const k = Math.min(1, maxW / w), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.82);
+}
+async function savePhoto(name, auto){
+  const full = grabFrame(1280), thumb = grabFrame(160);
+  if (!full) { toast('Nessuna immagine dalla camera', true); return false; }
+  const key = 'photo:' + Date.now();
+  try { await IDB.put(key, full); } catch (e) {}
+  histAdd('photo', name || 'Kobra X', { key, thumb, auto: !!auto });
+  const ph = hist().filter(x => x.type === 'photo').slice(20);
+  for (const x of ph) try { await IDB.del(x.key); } catch (e) {}
+  return true;
+}
+$('snapBtn').onclick = async () => { if (await savePhoto(S.filename ? String(S.filename).replace(/\.(gcode|3mf)$/i, '') : 'Kobra X', false)) toast('Foto salvata in Cronologia'); };
+async function viewPhoto(key){
+  let src = null; try { src = await IDB.get(key); } catch (e) {}
+  if (!src) { const h = hist().find(x => x.key === key); src = h && h.thumb; }
+  if (!src) return;
+  openSheet(`<img src="${src}" alt="Foto della stampante" style="width:100%;border-radius:16px;margin-top:6px"><div style="height:12px"></div>` +
+    (window.KobraAndroid ? `<button class="act blue" id="phSave" type="button" style="width:100%">Salva nella Galleria</button>` : `<a class="act blue" href="${src}" download="kobrax-${key.slice(6)}.jpg" style="width:100%;text-decoration:none">Salva immagine</a>`));
+  if ($('phSave')) $('phSave').onclick = () => { KobraAndroid.savePhoto('KobraX-' + new Date(+key.slice(6)).toISOString().slice(0, 16).replace(/[:T]/g, '-'), src); closeSheet(); };
+}
+// foto automatica a fine stampa (con l'app aperta, o appena la riapri col pezzo ancora sul piano)
+let lastState = null;
+async function maybeFinalPhoto(s){
+  const st = s.state; lastState = st;
+  if (demo || st !== 'finished' || !s.filename) return;
+  const tag = String(s.filename) + '|' + (s.endTs || '');
+  let done = null; try { done = localStorage.getItem('kx_snap'); } catch (e) {}
+  if (done === tag) return;
+  try { localStorage.setItem('kx_snap', tag); } catch (e) {}
+  const wasOpen = !$('cam').hidden && agora;
+  toast('Scatto la foto del pezzo finito…');
+  if (!wasOpen) { showCam(true); openCamera(); }
+  await new Promise(r => { if (camTrack && agora) r(); else { camWaiters.push(r); setTimeout(r, 15000); } });
+  await new Promise(r => setTimeout(r, 2500));
+  const ok = await savePhoto(String(s.filename).replace(/\.(gcode|3mf)$/i, ''), true);
+  if (!wasOpen && agora) closeCamera();
+  if (ok) toast('Foto del pezzo salvata in Cronologia');
+}
+
+// ---- profili filamento per marca ----
+function profiles(){ return prefs().profiles || []; }
+function saveProfiles(a){ savePrefs({ profiles: a }); }
+function slotProf(i){ const id = (prefs().slotProf || {})[i]; return profiles().find(x => x.id === id) || null; }
+function setSlotProf(i, id){ const m = Object.assign({}, prefs().slotProf || {}); if (id) m[i] = id; else delete m[i]; savePrefs({ slotProf: m }); }
+function curProf(){ return P.prof ? profiles().find(x => x.id === P.prof) || null : null; }
+function renderProfChip(){
+  const el = $('profChip'); if (!el) return; const pf = curProf();
+  el.innerHTML = `<span>Profilo</span><b>${esc(pf ? pf.name : 'Generico Kobra X')}</b><em>›</em>`;
+}
+$('profChip').onclick = async () => {
+  const {p} = await loadLibs(); const list = profiles();
+  const sorted = list.slice().sort((a, b) => (b.mat === P.material) - (a.mat === P.material));
+  openSheet(`<h2>Profilo filamento</h2><p>${(F.slots || [])[P.slot] ? 'Lo ricordo per lo slot ' + (P.slot + 1) + ' dell\'ACE' : 'Temperature, prezzo e tarature del tuo filo'}</p><div id="sx">` +
+    optList([['', 'Generico Kobra X', 'Valori standard del profilo Anycubic'], ...sorted.map(x => [x.id, x.name, `${x.mat} · ${x.nozzle}°/${x.bed}° · ${x.price} €/kg${x.flow && x.flow !== 100 ? ' · flusso ' + x.flow + '%' : ''}`])], P.prof || '') +
+    `</div><button class="act" id="pfNew" type="button" style="width:100%;margin-bottom:8px">＋ Nuovo profilo</button><button class="act blue" id="sApply" type="button" style="width:100%">Usa questo</button>`);
+  let v = P.prof || ''; bindOpts('#sx', x => v = x);
+  $('pfNew').onclick = () => editProfile(null, id => { P.prof = id; setSlotProf(P.slot, id); const pf = curProf(); P.material = pf.mat; P.nozzle = P.bed = null; renderProfChip(); applyAuto(); invalidate(); });
+  $('sApply').onclick = () => { P.prof = v || null; setSlotProf(P.slot, P.prof); const pf = curProf(); if (pf) P.material = pf.mat; P.nozzle = P.bed = null; closeSheet(); renderProfChip(); applyAuto(); invalidate(); };
+};
+async function editProfile(id, onSaved){
+  const {p} = await loadLibs(); const list = profiles();
+  const old = list.find(x => x.id === id);
+  const sl = (F.slots || [])[P.slot];
+  const pf = old ? Object.assign({}, old) : (() => { const mt = P.material || 'PLA', m = p.MATERIALS[mt] || p.MATERIALS.PLA; return { id: 'pf' + Date.now(), name: (sl && sl.type ? sl.type : mt) + ' ' + (profiles().length + 1), mat: mt, nozzle: m.nozzle, bed: m.bed, price: prices()[mt] || 20, flow: 100, retract: null }; })();
+  const st = (k, l, unit, step, min, max, fmt) => `<div class="stepper sm"><span>${l}</span><button type="button" data-k="${k}" data-d="-1" aria-label="Meno">−</button><b id="pv_${k}">${fmt(pf[k])}${unit}</b><button type="button" data-k="${k}" data-d="1" aria-label="Più">+</button></div>`;
+  const F2 = { nozzle: [5, 170, 260, v => v], bed: [5, 0, 100, v => v], price: [1, 1, 200, v => v], flow: [1, 70, 130, v => v], retract: [0.1, 0, 4, v => (v == null ? (p.MATERIALS[pf.mat] || p.MATERIALS.PLA).retract : v).toFixed(1).replace('.', ',')] };
+  openSheet(`<h2>${old ? 'Modifica profilo' : 'Nuovo profilo'}</h2>
+    <input id="pfName" type="text" value="${esc(pf.name)}" maxlength="40" aria-label="Nome del profilo" placeholder="Es. Sunlu PLA nero" style="width:100%;box-sizing:border-box;margin-top:12px;padding:12px 14px;border-radius:12px;border:0;background:var(--fill);color:var(--ink);font:600 15px Inter,sans-serif">
+    <div class="seg2 scrollx" id="pfMat" style="margin:10px 0 4px"></div>
+    ${st('nozzle', 'Ugello', '°', 5, 0, 0, F2.nozzle[3])}${st('bed', 'Piatto', '°', 5, 0, 0, F2.bed[3])}${st('price', 'Prezzo', ' €/kg', 1, 0, 0, F2.price[3])}${st('flow', 'Flusso', '%', 1, 0, 0, F2.flow[3])}${st('retract', 'Retrazione', ' mm', 0.1, 0, 0, F2.retract[3])}
+    <div class="sub" style="margin:4px 0 12px">Flusso e retrazione li trovi con le calibrazioni (Impostazioni › Calibrazioni).</div>
+    <button class="act blue" id="pfSave" type="button" style="width:100%">Salva</button>${old ? '<button class="act" id="pfDel" type="button" style="width:100%;margin-top:8px;color:var(--red)">Elimina profilo</button>' : ''}`);
+  segment($('pfMat'), KX_MATS.map(k => [k, k]), pf.mat, v => { pf.mat = v; const m = p.MATERIALS[v]; pf.nozzle = m.nozzle; pf.bed = m.bed; pf.price = prices()[v] || pf.price; ['nozzle', 'bed', 'price', 'retract'].forEach(k => $('pv_' + k).textContent = F2[k][3](pf[k]) + ({ nozzle: '°', bed: '°', price: ' €/kg', retract: ' mm' })[k]); });
+  document.querySelectorAll('.stepper.sm button[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k, [step, min, max, fmt] = F2[k]; let v = pf[k] == null ? (p.MATERIALS[pf.mat] || p.MATERIALS.PLA).retract : pf[k];
+    v = Math.max(min, Math.min(max, +(v + step * +b.dataset.d).toFixed(2))); pf[k] = v;
+    $('pv_' + k).textContent = fmt(v) + ({ nozzle: '°', bed: '°', price: ' €/kg', flow: '%', retract: ' mm' })[k];
+  });
+  $('pfSave').onclick = () => {
+    pf.name = ($('pfName').value || '').trim() || pf.mat;
+    const [lo, hi] = SAFE[pf.mat] || SAFE.PLA; if (pf.nozzle > hi || pf.nozzle < lo) { pf.nozzle = Math.max(lo, Math.min(hi, pf.nozzle)); toast(`Ugello portato a ${pf.nozzle}°: per ${pf.mat} va tra ${lo}° e ${hi}°`, true); }
+    const a = profiles().filter(x => x.id !== pf.id); a.push(pf); saveProfiles(a);
+    closeSheet(); toast('Profilo salvato'); renderProfList(); if (onSaved) onSaved(pf.id);
+  };
+  if ($('pfDel')) $('pfDel').onclick = () => { saveProfiles(profiles().filter(x => x.id !== pf.id)); const m = Object.assign({}, prefs().slotProf || {}); for (const k in m) if (m[k] === pf.id) delete m[k]; savePrefs({ slotProf: m }); if (P.prof === pf.id) P.prof = null; closeSheet(); toast('Profilo eliminato'); renderProfList(); };
+}
+function renderProfList(){ const n = profiles().length; if ($('profSub')) $('profSub').textContent = n ? n + (n === 1 ? ' profilo salvato' : ' profili salvati') + ' · tocca per gestirli' : 'Salva i tuoi filamenti con temperature e prezzo'; }
+$('profToggle').onclick = () => {
+  const list = profiles();
+  openSheet(`<h2>I miei filamenti</h2><p>Assegnali agli slot dell'ACE nel pannello di stampa</p><div class="hist" style="max-height:50vh;margin:10px 0">${list.length ? list.map(x => `<div class="hrow"><span class="reel" style="width:28px;height:28px;background:var(--fill)"></span><div class="ht"><b>${esc(x.name)}</b><span>${x.mat} · ${x.nozzle}°/${x.bed}° · ${x.price} €/kg · flusso ${x.flow || 100}%</span></div><button class="advtoggle pfEdit" data-id="${x.id}" type="button" style="width:auto;padding:0 12px">Modifica</button></div>`).join('') : '<div class="hempty">Nessun profilo ancora.</div>'}</div>
+    <button class="act blue" id="pfAdd" type="button" style="width:100%">＋ Nuovo profilo</button>`);
+  document.querySelectorAll('.pfEdit').forEach(b => b.onclick = () => editProfile(b.dataset.id));
+  $('pfAdd').onclick = () => editProfile(null);
+};
+renderProfList(); renderProfChip();
+
+// ---- calibrazioni guidate ----
+function boxTris(x0, y0, z0, x1, y1, z1){
+  const v = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+  const f = [[0,2,1],[0,3,2],[4,5,6],[4,6,7],[0,1,5],[0,5,4],[1,2,6],[1,6,5],[2,3,7],[2,7,6],[3,0,4],[3,4,7]];
+  const o = []; for (const t of f) for (const i of t) o.push(...v[i]); return o;
+}
+const CALIB = {
+  temp: { title: 'Torre di temperatura', what: 'Stampa 7 blocchi a temperature diverse (5° di differenza). Scegli quello più bello: superficie liscia, pochi fili, angoli netti.', icon: '🌡' },
+  flow: { title: 'Test del flusso', what: 'Stampa una scatola con una sola parete. Misuri lo spessore della parete col calibro e calcolo il flusso giusto.', icon: '📏' },
+  retract: { title: 'Test di retrazione', what: 'Stampa due torrette: ogni 5 mm la retrazione aumenta di 0,2 mm. Scegli il tratto con meno fili tra le due torri.', icon: '🧵' },
+};
+function calibModel(type, pf, p){
+  const m = p.MATERIALS[pf.mat] || p.MATERIALS.PLA;
+  if (type === 'temp') {
+    const [lo, hi] = SAFE[pf.mat] || SAFE.PLA; const mid = Math.max(lo + 15, Math.min(hi - 15, pf.nozzle));
+    const temps = [3, 2, 1, 0, -1, -2, -3].map(k => mid + k * 5);
+    let t = boxTris(-15, -7, 0, 15, 7, 1.01);
+    temps.forEach((_, k) => { const z = 1 + k * 8; t = t.concat(boxTris(-12, -6, z, 12, 6, z + 7.01), boxTris(-10, -5, z + 7, 10, 5, z + 8.01)); });
+    return { tris: t, calib: { type: 'temp', prof: pf.id, temps, seg0: 1, segH: 8, force: { nozzle: temps[0], bed: pf.bed, quality: 'standard', infill: 15, pattern: 'grid', walls: 2, supports: 'none', supportTree: false, adhesion: 'skirt', speed: 'standard' } } };
+  }
+  if (type === 'flow') return { tris: boxTris(-15, -15, 0, 15, 15, 12), calib: { type: 'flow', prof: pf.id, flow: pf.flow || 100, force: { nozzle: pf.nozzle, bed: pf.bed, quality: 'standard', supports: 'none', supportTree: false, adhesion: 'skirt', speed: 'medium' } } };
+  const rs = [0, 1, 2, 3, 4, 5, 6, 7].map(k => +(0.2 + k * 0.2).toFixed(1));
+  const t = [].concat(boxTris(-25, -6, 0, 25, 6, 0.61), boxTris(-25, -5, 0.6, -15, 5, 40.6), boxTris(15, -5, 0.6, 25, 5, 40.6));
+  return { tris: t, calib: { type: 'retract', prof: pf.id, rs, seg0: 0.6, segH: 5, force: { nozzle: pf.nozzle, bed: pf.bed, quality: 'standard', infill: 15, pattern: 'grid', walls: 2, supports: 'none', supportTree: false, adhesion: 'brim', speed: 'standard' } } };
+}
+function postCalib(g, c){
+  // la quota usata è quella dello STRATO (prima Z dopo ;LAYER:), non quella dei sollevamenti in retrazione
+  const L = g.split('\n'), out = []; let layerZ = 0, wait = false, lastE = 0, seg = 0;
+  const segOf = z => Math.min((c.temps || c.rs).length - 1, Math.max(0, Math.floor((z - c.seg0 + 0.001) / c.segH)));
+  for (const ln of L) {
+    if (/^;LAYER:\d+/.test(ln)) { wait = true; out.push(ln); continue; }
+    const zm = /^G[01] .*Z([\d.]+)/.exec(ln);
+    if (zm && wait) { wait = false; layerZ = +zm[1];
+      if (c.type === 'temp' && layerZ >= c.seg0) { const k = segOf(layerZ); if (k !== seg) { seg = k; out.push(ln); out.push('M104 S' + c.temps[k] + ' ; calibrazione: blocco ' + (k + 1)); continue; } } }
+    if (c.type === 'retract') {
+      if (/^G92 .*E0/.test(ln)) lastE = 0;
+      const r = /^G1 F([\d.]+) E(-?[\d.]+)\s*$/.exec(ln);
+      if (r && +r[2] < lastE - 1e-4) { out.push(`G1 F${r[1]} E${(lastE - c.rs[segOf(layerZ)]).toFixed(5)}`); continue; }
+      const e = /^G1 .*E(-?[\d.]+)/.exec(ln); if (e) lastE = +e[1];
+    }
+    out.push(ln);
+  }
+  return out.join('\n');
+}
+async function startCalib(type){
+  const {m, p} = await loadLibs();
+  let pf = curProf() || slotProf(Math.max(0, (F.slots || []).findIndex(x => x.active)));
+  const choose = () => {
+    const list = profiles();
+    openSheet(`<h2>${CALIB[type].title}</h2><p>${CALIB[type].what}</p><div class="lbl" style="margin:12px 0 4px">Per quale filamento?</div><div id="sx">` +
+      optList(list.map(x => [x.id, x.name, `${x.mat} · ${x.nozzle}°/${x.bed}°`]), pf ? pf.id : (list[0] && list[0].id)) + `</div>
+      <button class="act" id="cNew" type="button" style="width:100%;margin-bottom:8px">＋ Nuovo profilo</button><button class="act blue" id="cGo" type="button" style="width:100%"${list.length ? '' : ' disabled'}>Prepara la calibrazione</button>`);
+    let v = pf ? pf.id : (list[0] && list[0].id); bindOpts('#sx', x => v = x);
+    $('cNew').onclick = () => editProfile(null, () => { pf = null; choose(); });
+    $('cGo').onclick = () => { const sel = profiles().find(x => x.id === v); if (!sel) return; closeSheet(); go(sel); };
+  };
+  const go = async pfx => {
+    const { tris, calib } = calibModel(type, pfx, p);
+    P.prof = pfx.id; P.material = pfx.mat;
+    const stl = m.toBinarySTL(new Float32Array(tris));
+    showView('vPrint');
+    await openModel(stl, CALIB[type].title + ' – ' + pfx.name + '.stl', calib);
+    P.prof = pfx.id; P.material = pfx.mat; P.auto = false; $('autoSw').classList.remove('on'); renderProfChip(); applyAuto();
+    ppStatus('Calibrazione pronta: premi "Prepara la stampa". Il risultato lo inserisci dopo in Impostazioni › Calibrazioni.');
+  };
+  choose();
+}
+function calibResult(){
+  const c = prefs().lastCalib; if (!c) return;
+  const pf = profiles().find(x => x.id === c.prof);
+  if (!pf) { toast('Il profilo di questa calibrazione non esiste più', true); return; }
+  const save = (patch, msg) => { const a = profiles().map(x => x.id === pf.id ? Object.assign({}, x, patch) : x); saveProfiles(a); savePrefs({ lastCalib: null }); closeSheet(); toast(msg); renderProfList(); renderCalibCard(); };
+  if (c.type === 'temp') {
+    openSheet(`<h2>Quale blocco è venuto meglio?</h2><p>${esc(pf.name)}: il blocco 1 è quello in basso</p><div id="sx">` + optList(c.temps.map((t, i) => [t, 'Blocco ' + (i + 1) + ' · ' + t + '°', i === 0 ? 'in basso' : i === c.temps.length - 1 ? 'in cima' : '']), pf.nozzle, 'c2') + `</div><button class="act blue" id="sApply" type="button" style="width:100%">Salva nel profilo</button>`);
+    let v = pf.nozzle; bindOpts('#sx', x => v = +x); $('sApply').onclick = () => save({ nozzle: v }, 'Ugello ' + v + '° salvato in ' + pf.name);
+  } else if (c.type === 'flow') {
+    let mm = 0.42;
+    const calc = () => Math.max(70, Math.min(130, Math.round((c.flow || 100) * 0.42 / mm)));
+    openSheet(`<h2>Spessore della parete</h2><p>Misura col calibro le 4 pareti e fai la media. Dovrebbe essere 0,42 mm.</p>
+      <div class="stepper"><span>Misura</span><button type="button" id="mM" aria-label="Meno">−</button><b id="mV" style="min-width:90px;text-align:center">0,42 mm</b><button type="button" id="mP" aria-label="Più">+</button></div>
+      <div class="sub" id="fRes" style="margin:6px 0 14px">Nuovo flusso: ${calc()}% (prima ${c.flow || 100}%)</div><button class="act blue" id="sApply" type="button" style="width:100%">Salva nel profilo</button>`);
+    const up = d => { mm = Math.max(0.2, Math.min(0.8, +(mm + d).toFixed(2))); $('mV').textContent = mm.toFixed(2).replace('.', ',') + ' mm'; $('fRes').textContent = 'Nuovo flusso: ' + calc() + '% (prima ' + (c.flow || 100) + '%)'; };
+    $('mM').onclick = () => up(-0.01); $('mP').onclick = () => up(0.01);
+    $('sApply').onclick = () => save({ flow: calc() }, 'Flusso ' + calc() + '% salvato in ' + pf.name);
+  } else {
+    openSheet(`<h2>Quale tratto ha meno fili?</h2><p>${esc(pf.name)}: ogni tratto è alto 5 mm, il primo è in basso</p><div id="sx">` + optList(c.rs.map((r, i) => [r, 'Tratto ' + (i + 1) + ' · ' + String(r).replace('.', ',') + ' mm', '']), '', 'c2') + `</div><button class="act blue" id="sApply" type="button" style="width:100%">Salva nel profilo</button>`);
+    let v = null; bindOpts('#sx', x => v = +x); $('sApply').onclick = () => { if (v == null) return; save({ retract: v }, 'Retrazione ' + String(v).replace('.', ',') + ' mm salvata in ' + pf.name); };
+  }
+}
+function renderCalibCard(){ const c = prefs().lastCalib; if ($('calibSub')) $('calibSub').textContent = c ? 'Da completare: ' + CALIB[c.type].title.toLowerCase() + ' · tocca per il risultato' : 'Temperatura, flusso e retrazione per ogni filamento'; }
+$('calibToggle').onclick = () => {
+  const c = prefs().lastCalib;
+  openSheet(`<h2>Calibrazioni</h2><p>Tara un filamento: il risultato va nel suo profilo</p>
+    ${c ? `<button class="opt on" id="cRes" type="button" style="width:100%;margin-top:12px"><span class="rec">da completare</span><b>Inserisci il risultato</b><small>${CALIB[c.type].title}</small></button>` : ''}
+    <div class="opts">${Object.entries(CALIB).map(([k, x]) => `<button class="opt" data-c="${k}" type="button"><b>${x.title}</b><small>${x.what}</small></button>`).join('')}</div>`);
+  if ($('cRes')) $('cRes').onclick = calibResult;
+  document.querySelectorAll('.opt[data-c]').forEach(b => b.onclick = () => startCalib(b.dataset.c));
+};
+renderCalibCard();
+
+// ---- modalità guidata (passo passo) ----
+const W = { on: false, step: 'model', q: 'normal', r: 'normal', checks: {} };
+const WQ = { fast: { quality: 'draft', speed: 'standard' }, normal: { quality: 'standard', speed: 'standard' }, fine: { quality: 'quality', speed: 'medium' } };
+const WR = { light: { infill: 10, walls: 2, pattern: 'grid' }, normal: { infill: 15, walls: 2, pattern: 'grid' }, strong: { infill: 30, walls: 3, pattern: 'gyroid' } };
+function wizSteps(){ return P.readyGcode ? ['model', 'fil', 'check'] : ['model', 'fil', 'how', 'det', 'ready', 'check']; }
+function wizStart(step){ W.on = true; W.q = W.q || 'normal'; W.r = W.r || 'normal'; W.checks = {}; $('pp').classList.add('wiz-on'); wizGo(typeof step === 'string' ? step : 'model'); paintModeSw(); }
+function wizOff(){ W.on = false; $('pp').classList.remove('wiz-on'); $('pp').removeAttribute('data-step'); $('wizBody').innerHTML = ''; paintModeSw(); }
+function wizApply(){ Object.assign(P, WQ[W.q], WR[W.r]); invalidate(); }
+function seg3(id, items, cur){ return `<div class="wseg" id="${id}">` + items.map(([v, t, d]) => `<button type="button" data-v="${v}" class="${v === cur ? 'on' : ''}"><b>${t}</b><small>${d}</small></button>`).join('') + '</div>'; }
+async function wizGo(step){
+  W.step = step; const steps = wizSteps(), i = steps.indexOf(step);
+  $('pp').setAttribute('data-step', step);
+  $('wDots').innerHTML = steps.map((s, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('');
+  const T = {
+    model: ['Il tuo modello', P.readyGcode ? 'File già preparato: va in stampa così com\'è.' : (P.placed && !P.placed.fits ? 'È troppo grande per il piano: rimpiccioliscilo.' : 'Ruotalo col dito per guardarlo. Se vuoi, cambia la grandezza.')],
+    fil: [P.multicolor ? 'I colori' : 'Il filamento', P.multicolor ? `Il modello ha ${(P.tools || []).length} colori: per ognuno tocca la bobina dell'ACE da usare.` : (F.slots || []).length ? 'Scegli la bobina dell\'ACE: il pezzo avrà quel colore.' : 'Userò il filamento caricato nella stampante.'],
+    how: ['Come lo vuoi?', 'Scegli tu queste due cose, al resto penso io.'],
+    det: ['Le impostazioni', 'Ecco cosa ho scelto e perché. Tocca una riga per cambiarla.'],
+    ready: ['Pronto da stampare', 'Ecco quanto ci vorrà e quanto costa.'],
+    check: ['Prima di partire', 'Due controlli veloci e si parte.'],
+  }[step];
+  $('wTitle').textContent = (i + 1) + '. ' + T[0]; $('wText').textContent = T[1];
+  $('wBack').style.visibility = i ? 'visible' : 'hidden';
+  $('wNext').hidden = step === 'check';
+  $('wNext').textContent = step === 'det' ? 'Prepara la stampa' : 'Avanti';
+  $('wNext').disabled = step === 'model' && P.placed && !P.placed.fits && !P.readyGcode;
+  const b = $('wizBody'); b.innerHTML = '';
+  if (step === 'how') {
+    const {p} = await loadLibs(); P.auto = true; $('autoSw').classList.add('on'); await applyAuto(); wizApply(); renderTiles(p);
+    const r = P.rec || {}; const sup = SUP_LBL(r), adh = ADH_LBL[r.adhesion];
+    b.innerHTML = `<span class="lbl">Aspetto</span>` + seg3('wq', [['fast', 'Veloce', 'strati 0,28'], ['normal', 'Normale', 'strati 0,20'], ['fine', 'Dettagliato', 'strati 0,16']], W.q) +
+      `<span class="lbl">Robustezza</span>` + seg3('wr', [['light', 'Leggero', '10%'], ['normal', 'Normale', '15%'], ['strong', 'Robusto', '30% + 3 pareti']], W.r) +
+      `<div class="winfo"><div><b>Supporti: ${sup}</b><span>${esc(r.why ? r.why[0] : '')}</span></div><div><b>Aderenza: ${adh}</b><span>${esc(r.why ? r.why[1] : '')}</span></div></div>
+       <button class="tg${P.wet ? ' on' : ''}" id="wWet" type="button" style="align-self:flex-start">Il filo è umido</button>`;
+    const bind = (id, key) => document.querySelectorAll('#' + id + ' button').forEach(x => x.onclick = () => { W[key] = x.dataset.v; document.querySelectorAll('#' + id + ' button').forEach(y => y.classList.toggle('on', y === x)); wizApply(); });
+    bind('wq', 'q'); bind('wr', 'r');
+    $('wWet').onclick = () => { P.wet = !P.wet; $('wWet').classList.toggle('on', P.wet); $('wetSw').classList.toggle('on', P.wet); invalidate(); };
+  } else if (step === 'det') {
+    const {p} = await loadLibs(); const r = P.rec || {}; const pf = curProf();
+    const m = p.MATERIALS[P.material] || p.MATERIALS.PLA, q = p.QUALITIES[P.quality] || p.QUALITIES.standard;
+    const n = P.nozzle + (P.wet ? 5 : 0), n0 = Math.min(260, n + (m.nozzle0 - m.nozzle));
+    const lay = q.layer.toFixed(2).replace('.', ',');
+    const rows = [
+      ['layer', 'Altezza strato', lay + ' mm', q.layer <= 0.16 ? 'Strati sottili: superficie più liscia, ma ci mette di più.' : q.layer >= 0.28 ? 'Strati spessi: molto più veloce, le righe si vedono.' : 'Il giusto equilibrio tra bellezza e tempo.'],
+      ['speed', 'Velocità', (p.SPEEDS[P.speed] || p.SPEEDS.standard).label, P.speed === 'standard' ? 'Piena velocità, già limitata da quanto filo riesce a sciogliere l\'ugello.' : 'Più lenta: più precisa e silenziosa.'],
+      ['infill', 'Riempimento', P.infill + '% ' + (p.PATTERNS[P.pattern] || ''), P.infill <= 12 ? 'Dentro quasi vuoto: leggero e veloce, per oggetti da guardare.' : P.infill >= 30 ? 'Dentro bello pieno: per pezzi che devono reggere peso.' : 'Abbastanza per oggetti di tutti i giorni.'],
+      ['walls', 'Pareti', P.walls + (P.walls === 1 ? ' linea' : ' linee'), P.walls >= 3 ? 'Bordo spesso: il pezzo resiste meglio a urti e viti.' : 'Bordo normale: robusto quanto basta.'],
+      ['sup', 'Supporti', SUP_LBL(P), r.why ? r.why[0].replace(/^./, c => c.toUpperCase()) + '.' : ''],
+      ['adh', 'Aderenza al piano', ADH_LBL[P.adhesion], P.adhesion === 'brim' ? 'Un bordo attaccato alla base che tiene il pezzo fermo; poi si stacca a mano.' : P.adhesion === 'skirt' ? 'Un giro attorno al pezzo per far uscire bene il filo prima di iniziare.' : 'Parte subito sul pezzo.'],
+      ['temp', 'Ugello', n + '°', `Temperatura per ${P.material}${pf ? ' dal profilo ' + pf.name : ''}${P.wet ? ' (+5° perché il filo è umido)' : ''}. Il primo strato a ${n0}° per attaccarsi meglio.`],
+      ['temp', 'Piatto', P.bed + '°', 'Il piatto caldo tiene il pezzo incollato fino alla fine.'],
+      [null, 'Retrazione', String(pf && pf.retract != null ? pf.retract : m.retract).replace('.', ',') + ' mm', 'Il filo torna indietro negli spostamenti: evita i "capelli" tra le parti.' + (pf ? '' : ' Si tara con le calibrazioni.')],
+      [null, 'Ventola', m.fanMax + '%', P.material.startsWith('PLA') ? 'Il PLA va raffreddato bene: angoli netti e ponti puliti.' : 'Raffreddamento adatto al ' + P.material + '.'],
+    ];
+    b.innerHTML = '<div class="wdet">' + rows.map(([k, l, v, d]) => `<button type="button" class="wrow"${k ? ` data-k="${k}"` : ' disabled'}><div><span>${l}</span><b>${esc(v)}</b></div><small>${esc(d)}</small>${k ? '<em>›</em>' : ''}</button>`).join('') + '</div>';
+    b.querySelectorAll('.wrow[data-k]').forEach(x => x.onclick = () => settingSheet(x.dataset.k));
+  } else if (step === 'ready') {
+    const end = new Date(Date.now() + (P.minutes || 0) * 60000);
+    b.innerHTML = `<div class="winfo wbig"><div><b>Finisce verso le ${hhmm(end)}</b><span>se la avvii adesso</span></div></div>`;
+  } else if (step === 'check') {
+    const sl = (F.slots || [])[P.slot];
+    const items = [['bed', 'Il piano è pulito e vuoto', 'niente pezzi o residui della stampa prima'], ['fil', P.multicolor && P.cmap ? `C'è filo negli slot ${[...new Set(P.cmap.map(x => x + 1))].join(', ')}` : sl ? `C'è filo nello slot ${P.slot + 1} (${sl.type || ''})` : 'Il filamento è caricato', 'abbastanza per tutta la stampa']];
+    b.innerHTML = items.map(([k, t, d]) => `<button class="wcheck${W.checks[k] ? ' on' : ''}" data-k="${k}" type="button"><em></em><div><b>${t}</b><span>${d}</span></div></button>`).join('');
+    const upd = () => { const ok = items.every(([k]) => W.checks[k]); $('printBtn').disabled = !ok; $('printBtn').textContent = ok ? 'Avvia stampa' : 'Conferma i controlli'; };
+    document.querySelectorAll('.wcheck').forEach(x => x.onclick = () => { W.checks[x.dataset.k] = !W.checks[x.dataset.k]; x.classList.toggle('on', W.checks[x.dataset.k]); upd(); });
+    $('printBtn').hidden = false; upd();
+  }
+  if (step !== 'check') $('printBtn').textContent = 'Avvia stampa';
+  if (viewer && step === 'model') requestAnimationFrame(() => viewer.resize());
+}
+$('wNext').onclick = () => {
+  const steps = wizSteps(), i = steps.indexOf(W.step);
+  if (W.step === 'det') { $('sliceBtn').hidden = false; $('sliceBtn').disabled = false; $('sliceBtn').click(); return; }
+  wizGo(steps[Math.min(steps.length - 1, i + 1)]);
+};
+$('wBack').onclick = () => { const steps = wizSteps(), i = steps.indexOf(W.step); let prev = steps[Math.max(0, i - 1)]; if (prev === 'ready' && !P.gcode) prev = 'det'; wizGo(prev); };
+
+
+// ---- ricerca MakerWorld e preferiti ----
+const MW_CAT = ['Portachiavi', 'Supporto telefono', 'Organizer', 'Giochi', 'Vasi', 'Auto', 'Cucina', 'Utensili'];
+function mwOpen(url){ if (window.KobraAndroid && KobraAndroid.openMakerWorldUrl) KobraAndroid.openMakerWorldUrl(url); else window.open(url, '_blank'); }
+function mwSearch(q){ q = (q || '').trim(); if (!q) return; const r = prefs().mwRecent || []; savePrefs({ mwRecent: [q, ...r.filter(x => x !== q)].slice(0, 6) }); mwOpen('https://makerworld.com/it/search/models?keyword=' + encodeURIComponent(q)); renderChips(); }
+function favs(){ return prefs().favs || []; }
+function isFav(page){ return favs().some(x => x.page === page); }
+function toggleFav(page, name){ const f = favs(); savePrefs({ favs: isFav(page) ? f.filter(x => x.page !== page) : [{ page, name: String(name).replace(/\.(3mf|stl|gcode|gco)$/i, ''), t: Date.now() }, ...f].slice(0, 30) }); toast(isFav(page) ? 'Aggiunto ai preferiti' : 'Tolto dai preferiti'); }
+function pageOf(name){ const h = hist().find(x => x.name === name && x.page); return h ? h.page : null; }
+function renderChips(){
+  const f = favs(), r = prefs().mwRecent || [];
+  const chip = (cls, data, label) => `<button type="button" class="mwchip ${cls}" ${data}>${label}</button>`;
+  $('mwChips').innerHTML = f.slice(0, 4).map(x => chip('fav', `data-page="${esc(x.page)}"`, '★ ' + esc(x.name))).join('') +
+    r.slice(0, 3).map(q => chip('rec', `data-q="${esc(q)}"`, esc(q))).join('') +
+    MW_CAT.filter(c => !r.includes(c)).slice(0, 8 - Math.min(4, f.length) - Math.min(3, r.length)).map(c => chip('', `data-q="${esc(c)}"`, esc(c))).join('');
+  $('mwChips').querySelectorAll('.mwchip').forEach(b => b.onclick = () => b.dataset.page ? mwOpen(b.dataset.page) : mwSearch(b.dataset.q));
+}
+$('mwForm').onsubmit = e => { e.preventDefault(); mwSearch($('mwQ').value); $('mwQ').blur(); };
+renderChips();
+
+connect();
+}
+</script>
+</body>
+</html>

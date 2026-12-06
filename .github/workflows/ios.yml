@@ -1,0 +1,65 @@
+name: iOS build
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Certificato client Anycubic (dal segreto del repository)
+        env:
+          P12: ${{ secrets.ANYCUBIC_CLIENT_P12 }}
+        run: |
+          # senza il segreto l'app funziona lo stesso, ma senza aggiornamenti in tempo reale (MQTT)
+          if [ -n "$P12" ]; then echo "$P12" | base64 --decode > ios/KobraX/Resources/anycubic-client.p12; else echo "::warning::Segreto ANYCUBIC_CLIENT_P12 assente: niente tempo reale"; fi
+
+      - name: Genera il progetto Xcode
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      - name: Compila (senza firma: la firma la fa Sideloadly)
+        run: |
+          cd ios
+          set -o pipefail
+          xcodebuild -project KobraX.xcodeproj -scheme KobraX -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SYMROOT="$PWD/build" build 2>&1 | tee build.log | grep -E "error:|warning: unre|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/Release-iphoneos/KobraX.app
+
+      - name: Crea KobraX.ipa
+        run: |
+          cd ios
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/KobraX.app Payload/
+          zip -qry KobraX.ipa Payload
+          ls -la KobraX.ipa
+
+      - name: Pubblica nella release "ios-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep MARKETING_VERSION ios/project.yml | head -1 | sed 's/.*"\(.*\)"/\1/')
+          gh release delete ios-latest --yes --cleanup-tag || true
+          gh release create ios-latest ios/KobraX.ipa --title "Kobra X per iPhone $VER" \
+            --notes "Installa KobraX.ipa con Sideloadly dal PC. Build ${GITHUB_SHA::7}."
+
+      - name: Salva il registro dell'errore (per la diagnosi)
+        if: failure()
+        run: |
+          cd ios
+          git config user.name "ios-ci"; git config user.email "ios-ci@users.noreply.github.com"
+          mkdir -p /tmp/log && cp build.log /tmp/log/ 2>/dev/null || echo "nessun build.log" > /tmp/log/build.log
+          grep -nE "error:" build.log | head -80 > /tmp/log/errors.txt 2>/dev/null || true
+          cd /tmp/log && git init -q && git checkout -q -b ci-logs && git add -A && git commit -qm "log ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-logs
