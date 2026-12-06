@@ -1160,7 +1160,7 @@ function demoCmd(c){
 }
 
 /* ---------- stampa di un modello (slicing nel telefono) ---------- */
-const P = {prof:null, calib:null, pattern:'grid', walls:2, speed:'standard', nozzle:null, bed:null, supportTree:false, rec:null, model:null, plate:0, gcode:null, ready:false, name:'', slot:null, material:'PLA', quality:'standard', infill:15, supports:'none', adhesion:'skirt', placed:null, readyGcode:null, auto:true, wet:false};
+const P = {prof:null, calib:null, ironing:false, pattern:'grid', walls:2, speed:'standard', nozzle:null, bed:null, supportTree:false, rec:null, model:null, plate:0, gcode:null, ready:false, name:'', slot:null, material:'PLA', quality:'standard', infill:15, supports:'none', adhesion:'skirt', placed:null, readyGcode:null, auto:true, wet:false};
 window.__kxP = () => P; // solo per i test in demo
 let libs = null, viewer = null;
 async function ensureViewer(){
@@ -1201,7 +1201,7 @@ async function openModel(buf, name, calib){
   $('pp').classList.add('show'); $('ppTitle').textContent = name.replace(/\.(3mf|stl|gcode|gco)$/i, '');
   ppStatus('Apro il modello…'); P.name = name; P.gcode = null; P.readyGcode = null; P.model = null;
   if (P.spec && !P.spec.done) P.spec.ctl.abort(); P.spec = null;
-  { const pr = prefs(); P.material = pr.mat || 'PLA'; P.quality = pr.q || 'standard'; P.infill = (pr.inf != null ? pr.inf : 15); P.auto = pr.auto !== false; P.nozzle = null; P.bed = null; P.pattern = 'grid'; P.walls = 2; P.speed = 'standard'; P.supportTree = false; if ($('autoSw')) $('autoSw').classList.toggle('on', P.auto); if ($('wetSw')) $('wetSw').classList.remove('on'); P.wet = false; }
+  { const pr = prefs(); P.material = pr.mat || 'PLA'; P.quality = pr.q || 'standard'; P.infill = (pr.inf != null ? pr.inf : 15); P.auto = pr.auto !== false; P.nozzle = null; P.bed = null; P.pattern = 'grid'; P.walls = 2; P.speed = 'standard'; P.supportTree = false; P.ironing = false; if ($('autoSw')) $('autoSw').classList.toggle('on', P.auto); if ($('wetSw')) $('wetSw').classList.remove('on'); P.wet = false; }
   $('printBtn').hidden = true; $('sliceRes').hidden = true; $('sliceBtn').hidden = false; $('sliceBtn').disabled = true; $('pbarBox').hidden = true;
   $('plates').innerHTML = ''; $('ppNote').textContent = ''; $('setBox').hidden = false; $('warn').hidden = true; $('dims').textContent = '';
   showViewer(true); $('vmsg').hidden = true;
@@ -1425,6 +1425,11 @@ function recommend(p){
     walls: 2, supports: sup ? 'buildplate' : 'none', supportTree: sup && !(oh.area > 400 && oh.flat > 0.6), adhesion: adh,
     nozzle: m.nozzle, bed: m.bed, why };
 }
+// stiratura: l'ugello ripassa l'ultimo strato e lo rende liscio
+const IRON_OPTS = [
+  ['off', 'Normale', 'Si vedono le righe dell\'ultimo strato'],
+  ['on', 'Liscia (stiratura)', 'L\'ugello ripassa la faccia sopra: quasi lucida, un po\' più lunga'],
+];
 const SUP_LBL = s => s.supports === 'none' ? 'No' : (s.supportTree ? 'Albero' : (s.supports === 'everywhere' ? 'Ovunque' : 'Dal piano'));
 const ADH_LBL = { skirt: 'Gonna', brim: 'Tesa', none: 'Nessuna' };
 async function applyAuto(){
@@ -1441,7 +1446,7 @@ function renderTiles(p){
   const same = (a, b) => a === b;
   const T = [
     ['mat', 'Materiale', P.material, curProf() ? curProf().name : ((F.slots || [])[P.slot] ? 'dall\'ACE' : 'scelto'), null],
-    ['layer', 'Strati', q.layer.toFixed(2).replace('.', ',') + ' mm', q.label.split(' ')[0], same(P.quality, r.quality)],
+    ['layer', 'Strati', q.layer.toFixed(2).replace('.', ',') + ' mm', P.ironing ? 'sopra liscio' : q.label.split(' ')[0], same(P.quality, r.quality)],
     ['speed', 'Velocità', (p.SPEEDS[P.speed] || p.SPEEDS.standard).label, Math.round((p.SPEEDS[P.speed] || p.SPEEDS.standard).f * 100) + '%', same(P.speed, r.speed)],
     ['infill', 'Riempim.', P.infill + '%', p.PATTERNS[P.pattern] || '', same(P.infill, r.infill) && same(P.pattern, r.pattern)],
     ['walls', 'Pareti', String(P.walls), P.walls === 1 ? 'linea' : 'linee', same(P.walls, r.walls)],
@@ -1519,8 +1524,14 @@ async function settingSheet(k){
     $('sApply').onclick = () => { P.material = v; const m = p.MATERIALS[v]; P.nozzle = m.nozzle; P.bed = m.bed; closeSheet(); invalidate(); applyAuto(); updateColor(); };
   } else if (k === 'layer') {
     const D = { fine: 'Dettagli finissimi, molto lenta', quality: 'Superfici più lisce', standard: 'Il giusto per quasi tutto', draft: 'Veloce, strati visibili' };
-    openSheet('<h2>Altezza strato</h2><p>Più è bassa, più è liscio ma più lungo</p><div id="sx">' + optList(Object.entries(p.QUALITIES).map(([x, q]) => [x, q.layer.toFixed(2).replace('.', ',') + ' mm', D[x], x === r.quality]), P.quality, 'c2') + '</div>' + apply);
-    let v = P.quality; bindOpts('#sx', x => v = x); $('sApply').onclick = () => { P.quality = v; done(); };
+    openSheet('<h2>Altezza strato</h2><p>Più è bassa, più è liscio ma più lungo</p><div id="sx">' + optList(Object.entries(p.QUALITIES).map(([x, q]) => [x, q.layer.toFixed(2).replace('.', ',') + ' mm', D[x], x === r.quality]), P.quality, 'c2') + '</div>'
+      + '<p style="margin-top:14px">Faccia sopra</p><div id="sy">' + optList(IRON_OPTS, P.ironing ? 'on' : 'off', 'c2') + '</div>' + apply);
+    let v = P.quality, ir = P.ironing; bindOpts('#sx', x => v = x); bindOpts('#sy', x => ir = x === 'on');
+    $('sApply').onclick = () => { P.quality = v; P.ironing = ir; done(); };
+  } else if (k === 'iron') {
+    openSheet('<h2>Superficie sopra</h2><p>Come viene la faccia in alto del pezzo</p><div id="sy">' + optList(IRON_OPTS, P.ironing ? 'on' : 'off', 'c2') + '</div>' + apply);
+    let ir = P.ironing; bindOpts('#sy', x => ir = x === 'on');
+    $('sApply').onclick = () => { P.ironing = ir; done(); };
   } else if (k === 'speed') {
     const D = { slow: 'Metà velocità: per pezzi delicati o alti', medium: 'Più silenziosa, qualità un po\' migliore', standard: 'Velocità piena del profilo Kobra X' };
     openSheet('<h2>Velocità</h2><p>Già limitata dal flusso massimo del materiale</p><div id="sx">' + optList(Object.entries(p.SPEEDS).map(([x, q]) => [x, q.label + ' · ' + Math.round(q.f * 100) + '%', D[x], x === r.speed]), P.speed) + '</div>' + apply);
@@ -1574,7 +1585,7 @@ $('wetSw').onclick = () => { P.wet = !P.wet; $('wetSw').classList.toggle('on', P
 function sliceJob(){
   const sl = (F.slots || [])[P.multicolor ? (P.cmap || [0])[0] : P.slot];
   const multi = mcOn();
-  const o = {material: P.material, quality: P.quality, infill: P.infill, pattern: P.pattern, walls: P.walls, speed: P.speed, nozzle: P.nozzle, bed: P.bed, supports: P.supports, supportTree: P.supportTree, adhesion: P.adhesion, wet: P.wet, flow: curProf() ? curProf().flow : 100, retract: curProf() && curProf().retract != null ? curProf().retract : undefined, calib: P.calib ? P.calib.type : undefined};
+  const o = {material: P.material, quality: P.quality, infill: P.infill, pattern: P.pattern, walls: P.walls, speed: P.speed, nozzle: P.nozzle, bed: P.bed, supports: P.supports, supportTree: P.supportTree, ironing: P.ironing, adhesion: P.adhesion, wet: P.wet, flow: curProf() ? curProf().flow : 100, retract: curProf() && curProf().retract != null ? curProf().retract : undefined, calib: P.calib ? P.calib.type : undefined};
   const key = JSON.stringify([o, multi, P.scale, P.plate, P.name, P.placed && P.placed.tris.length]);
   o.colorRgb = hexRgb(sl && sl.color);
   if (multi) {
@@ -2267,6 +2278,7 @@ async function wizGo(step){
     const lay = q.layer.toFixed(2).replace('.', ',');
     const rows = [
       ['layer', 'Altezza strato', lay + ' mm', q.layer <= 0.16 ? 'Strati sottili: superficie più liscia, ma ci mette di più.' : q.layer >= 0.28 ? 'Strati spessi: molto più veloce, le righe si vedono.' : 'Il giusto equilibrio tra bellezza e tempo.'],
+      ['iron', 'Superficie sopra', P.ironing ? 'Liscia' : 'Normale', P.ironing ? 'L\'ugello ripassa la faccia sopra (stiratura): quasi lucida, qualche minuto in più.' : 'Si vedono le righe dell\'ultimo strato. Attiva "Liscia" per targhette e portachiavi.'],
       ['speed', 'Velocità', (p.SPEEDS[P.speed] || p.SPEEDS.standard).label, P.speed === 'standard' ? 'Piena velocità, già limitata da quanto filo riesce a sciogliere l\'ugello.' : 'Più lenta: più precisa e silenziosa.'],
       ['infill', 'Riempimento', P.infill + '% ' + (p.PATTERNS[P.pattern] || ''), P.infill <= 12 ? 'Dentro quasi vuoto: leggero e veloce, per oggetti da guardare.' : P.infill >= 30 ? 'Dentro bello pieno: per pezzi che devono reggere peso.' : 'Abbastanza per oggetti di tutti i giorni.'],
       ['walls', 'Pareti', P.walls + (P.walls === 1 ? ' linea' : ' linee'), P.walls >= 3 ? 'Bordo spesso: il pezzo resiste meglio a urti e viti.' : 'Bordo normale: robusto quanto basta.'],

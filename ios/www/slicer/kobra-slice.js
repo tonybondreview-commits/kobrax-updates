@@ -140,7 +140,7 @@ export async function sliceModel(tris, opts, onProgress) {
   const m = MATERIALS[opts.material] || MATERIALS.PLA;
   const g = mm => Math.PI * 0.875 * 0.875 * mm / 1000 * (m.density || 1.24);
   const settings = { layer: (QUALITIES[opts.quality] || QUALITIES.standard).layer, infill: opts.infill ?? 15, pattern: opts.pattern || 'grid',
-    walls: opts.walls ?? 2, supports: opts.supports || 'none', tree: !!opts.supportTree, adhesion: opts.adhesion || 'skirt',
+    walls: opts.walls ?? 2, supports: opts.supports || 'none', tree: !!opts.supportTree, adhesion: opts.adhesion || 'skirt', ironing: !!opts.ironing,
     nozzle: Math.round(opts.nozzle ?? m.nozzle) + (opts.wet ? 5 : 0), bed: Math.round(opts.bed ?? m.bed) };
   gcode += slicerFooter({ material: opts.material, colorRgb: opts.colorRgb || [255, 255, 255], filamentMm, seconds, settings,
     colors: n > 1 ? (opts.colors || []).slice(0, n) : null, toolMm: n > 1 ? toolMm : null });

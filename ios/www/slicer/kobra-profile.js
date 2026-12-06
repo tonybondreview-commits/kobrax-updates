@@ -143,6 +143,13 @@ export function buildDefinition(opts) {
     support_enable: opts.supports && opts.supports !== 'none',
     support_type: opts.supports === 'everywhere' ? 'everywhere' : 'buildplate',
     ...(opts.supportTree ? { support_structure: 'tree', support_tree_enable: true } : {}),
+    // superficie liscia: stiratura delle facce superiori + ultimo strato lento con linee tutte nello stesso verso
+    ...(opts.ironing ? {
+      ironing_enabled: true, ironing_only_highest_layer: false, ironing_pattern: 'zigzag', ironing_monotonic: true,
+      ironing_flow: 12, ironing_line_spacing: 0.12, ironing_inset: 0.3, speed_ironing: 40,
+      roofing_layer_count: 1, roofing_monotonic: true, roofing_pattern: 'lines', speed_roofing: 60,
+      top_layers: Math.max(5, Math.ceil(1.0 / lh)),
+    } : {}),
     support_angle: 50, support_pattern: 'zigzag', support_infill_rate: 15,
     support_line_distance: +(lw * 100 / 15).toFixed(3),
     support_z_distance: lh, support_top_distance: lh, support_bottom_distance: lh,
@@ -222,6 +229,7 @@ export function slicerFooter({ material, colorRgb, filamentMm, seconds, settings
       '; support_type = ' + (settings.supports === 'none' ? 'none' : (settings.tree ? 'tree(auto)' : 'normal(auto)')),
       '; brim_type = ' + (settings.adhesion === 'brim' ? 'outer_only' : 'no_brim'),
       '; skirt_loops = ' + (settings.adhesion === 'skirt' ? 1 : 0),
+      '; ironing_type = ' + (settings.ironing ? 'top' : 'no ironing'),
       '; nozzle_temperature = ' + settings.nozzle,
       '; hot_plate_temp = ' + settings.bed,
       '; filament_type = ' + (multi ? colors.map(() => material).join(';') : material),
