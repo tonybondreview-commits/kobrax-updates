@@ -15,7 +15,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private lazy var mqtt = CloudMqtt(
         cloud: cloud,
         onMessage: { [weak self] topic, payload in self?.emit(["kind": "mqtt", "topic": topic, "payload": payload]) },
-        onStatus: { [weak self] ok, err in self?.emit(["kind": "status", "mqtt": ok, "error": err ?? NSNull()]) })
+        onStatus: { [weak self] ok, err in self?.mqttOk = ok; self?.emit(["kind": "status", "mqtt": ok, "error": err ?? NSNull()]) })
+    private var mqttOk = false
+    /// dopo un "Requests are too frequent" sto fermo un po'
+    private var pauseUntil = Date.distantPast
 
     private let io = DispatchQueue(label: "kobra.io")
     private let printIo = DispatchQueue(label: "kobra.print")
@@ -108,7 +111,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private func startPoll(after: TimeInterval) {
         DispatchQueue.main.async {
             self.pollTimer?.invalidate()
-            let interval: TimeInterval = Date() < self.fastUntil ? 6 : 30
+            // con il tempo reale attivo i dati arrivano già da MQTT: chiedo al cloud molto meno spesso
+            let fast = Date() < self.fastUntil
+            let interval: TimeInterval = self.mqttOk ? (fast ? 20 : 90) : (fast ? 8 : 30)
             self.pollTimer = Timer.scheduledTimer(withTimeInterval: after > 0 ? after : interval, repeats: false) { [weak self] _ in
                 guard let self = self, self.active else { return }
                 self.io.async { self.refresh() }
@@ -130,6 +135,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     }
 
     private func emitError(_ e: Error) {
+        if e is AnycubicCloud.RateLimitError {
+            pauseUntil = Date().addingTimeInterval(75)
+            emit(["kind": "status", "error": e.localizedDescription])
+            // riprovo da solo (anche il collegamento iniziale)
+            io.asyncAfter(deadline: .now() + 80) { if self.started { self.refresh() } else if !(self.cloud.accessToken ?? "").isEmpty { self.start() } }
+            return
+        }
         if e is AnycubicCloud.AuthError { emit(["kind": "needToken", "error": e.localizedDescription]) }
         else { emit(["kind": "status", "error": e.localizedDescription]) }
     }
@@ -166,7 +178,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     }
 
     private func refresh() {
-        guard started else { return }
+        guard started, Date() >= pauseUntil else { return }
         do {
             if let info = try cloud.printerInfo(printerId) { emit(["kind": "printer", "data": info]) }
             let proj = try cloud.latestProject(printerId)
@@ -257,8 +269,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             if let h = uploadHandle { h.write(Data(s(0).utf8)) }
         case "printEnd": printEnd(id: s(0), json: s(1))
         case "setToken":
-            cloud.logout()
-            cloud.accessToken = s(0).trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+            let t = s(0).trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+            // stesso token di prima: tengo la sessione (rifare il login a ripetizione fa scattare il limite del cloud)
+            if t != cloud.accessToken { cloud.logout(); cloud.accessToken = t }
             io.async { self.start() }
         case "logout":
             started = false
@@ -428,6 +441,12 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             if let e = error { self.error = e }
             onFinish?()
         }
+    }
+
+    // se iOS chiude la pagina per memoria (succede con modelli grossi), la ricarico
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        pageReady = false
+        webView.load(URLRequest(url: URL(string: Self.base + "index.html")!))
     }
 
     // MARK: WKUIDelegate (alert/confirm della pagina, link esterni)

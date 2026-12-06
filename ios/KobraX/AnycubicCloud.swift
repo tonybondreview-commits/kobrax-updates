@@ -26,6 +26,8 @@ final class AnycubicCloud {
 
     struct AuthError: LocalizedError { let message: String; var errorDescription: String? { message } }
     struct CloudError: LocalizedError { let message: String; var errorDescription: String? { message } }
+    /// Il cloud risponde "Requests are too frequent": non è un problema di token, bisogna solo rallentare.
+    struct RateLimitError: LocalizedError { var errorDescription: String? { "Il cloud Anycubic chiede di rallentare: riprovo da solo tra un minuto" } }
 
     static func md5(_ s: String) -> String {
         Insecure.MD5.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined()
@@ -44,6 +46,8 @@ final class AnycubicCloud {
         get { defaults.string(forKey: "user_token") }
         set { defaults.set(newValue, forKey: "user_token") }
     }
+    private var infoId: Int64 = 0
+    private var infoCache: [String: Any]?
     private(set) var userId: Int64 = 0
     private(set) var email: String?
     private(set) var mobile: String?
@@ -89,6 +93,8 @@ final class AnycubicCloud {
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw CloudError(message: "Risposta non valida (\(code))")
         }
+        let msg = (obj["msg"] as? String ?? "").lowercased()
+        if msg.contains("frequent") || msg.contains("频繁") || code == 429 { throw RateLimitError() }
         return obj
     }
 
@@ -143,9 +149,15 @@ final class AnycubicCloud {
     func latestProject(_ printerId: Int64) throws -> [String: Any]? {
         guard let list = try authed({ try call("GET", "/work/project/getProjects", query: ["page": "1", "limit": "20"]) })["data"] as? [[String: Any]] else { return nil }
         guard var proj = list.first(where: { J.int64($0["printer_id"]) == printerId }) else { return nil }
-        if let pid = J.int64(proj["id"]),
-           let info = try? authed({ try call("GET", "/v2/project/info", query: ["id": String(pid)]) })["data"] as? [String: Any] {
-            for (k, v) in info where proj[k] == nil || proj[k] is NSNull { proj[k] = v }
+        if let pid = J.int64(proj["id"]) {
+            // i dettagli di un lavoro finito non cambiano più: non li richiedo a ogni giro (meno richieste al cloud)
+            let st = J.int(proj["print_status"]) ?? 0
+            var info: [String: Any]? = (pid == infoId && (st == 2 || st == 3)) ? infoCache : nil
+            if info == nil {
+                info = try? authed({ try call("GET", "/v2/project/info", query: ["id": String(pid)]) })["data"] as? [String: Any]
+                if info != nil { infoId = pid; infoCache = info }
+            }
+            for (k, v) in info ?? [:] where proj[k] == nil || proj[k] is NSNull { proj[k] = v }
         }
         return proj
     }

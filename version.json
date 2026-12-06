@@ -1,6 +1,6 @@
 {
-  "versionCode": 26,
-  "versionName": "2.4.5",
+  "versionCode": 27,
+  "versionName": "2.4.8",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Passando tra Guidata e Pro resti al punto in cui eri, senza ricominciare"
+  "notes": "Meno richieste al cloud Anycubic e niente più richiesta del token quando il cloud dice di rallentare"
 }
