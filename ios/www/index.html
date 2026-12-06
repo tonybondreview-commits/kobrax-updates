@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F2F2F7">
@@ -1459,6 +1459,8 @@ function renderTiles(p){
 // iPhone: certificato per il tempo reale caricabile dall'app; avvisi e aggiornamenti in-app non disponibili
 const IS_IOS = !!(window.KobraAndroid && KobraAndroid.isIOS);
 if (IS_IOS) {
+  // niente zoom della pagina col pizzico o il doppio tocco: si zooma solo il modello 3D
+  ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
   $('certCard').hidden = false; $('notifyCard').hidden = true; $('avvLbl').hidden = true;
   $('updBtn').closest('.card').hidden = true;
   $('certIn').onchange = async e => {

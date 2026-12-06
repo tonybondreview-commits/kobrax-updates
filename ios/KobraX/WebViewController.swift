@@ -6,7 +6,7 @@ import Photos
 /// Questo controller fa da "ponte" come MainActivity.kt: parla col cloud Anycubic e
 /// passa gli eventi alla pagina con window.kobraEvent(...). La pagina chiama
 /// window.KobraAndroid.* (stesso nome di Android), che qui diventa un messaggio WebKit.
-final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
+final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate, UIScrollViewDelegate {
     static let scheme = "kobra"
     static let base = "kobra://app/"
 
@@ -75,6 +75,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         web.scrollView.backgroundColor = view.backgroundColor
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.bounces = false
+        // l'app non è una pagina web: niente zoom della pagina (il modello 3D gestisce i suoi gesti da solo)
+        web.scrollView.delegate = self
+        web.scrollView.minimumZoomScale = 1
+        web.scrollView.maximumZoomScale = 1
+        web.scrollView.pinchGestureRecognizer?.isEnabled = false
         web.navigationDelegate = self
         web.uiDelegate = self
         if #available(iOS 16.4, *) { web.isInspectable = true }
@@ -85,6 +90,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         nc.addObserver(self, selector: #selector(appActive), name: UIApplication.didBecomeActiveNotification, object: nil)
         nc.addObserver(self, selector: #selector(appInactive), name: UIApplication.willResignActiveNotification, object: nil)
     }
+
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { nil }
+    func scrollViewDidZoom(_ scrollView: UIScrollView) { if scrollView.zoomScale != 1 { scrollView.setZoomScale(1, animated: false) } }
 
     // MARK: ciclo di vita
     @objc private func appActive() {
