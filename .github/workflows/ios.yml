@@ -27,7 +27,7 @@ jobs:
           brew install xcodegen
           cd ios && xcodegen generate
 
-      - name: Compila (senza firma: la firma la fa Sideloadly)
+      - name: Compila senza firma (la firma la fa Sideloadly)
         run: |
           cd ios
           set -o pipefail
@@ -45,7 +45,7 @@ jobs:
           zip -qry KobraX.ipa Payload
           ls -la KobraX.ipa
 
-      - name: Pubblica nella release "ios-latest"
+      - name: Pubblica nella release ios-latest
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
