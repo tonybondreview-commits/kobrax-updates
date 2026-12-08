@@ -181,6 +181,15 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .vmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--ink2);font-size:14px}
 @media (prefers-color-scheme:dark){.stage{background:linear-gradient(180deg,#1f1f24,#151518)}.vhint{background:rgba(40,40,46,.85);color:#c9d2ff}.note-chip{background:rgba(0,0,0,.6)}}
 .ctrls{flex:none;background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.xfgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.xfgrid button,.xfbtn{border:0;border-radius:12px;background:var(--fill);color:var(--ink);font-size:13px;font-weight:600;padding:10px 8px;text-align:center}
+.xfgrid button.on{background:var(--blue);color:#fff}
+.xfgrid #xfReset{grid-column:span 2;background:none;color:var(--blueT);padding:6px}
+.xfbtn{flex:1;padding:9px 6px;font-size:12.5px}
+.cpb{width:40px;height:40px;padding:0;justify-content:center;font-size:20px;background:var(--fill);border-radius:12px;align-self:center}
+.exrow{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;background:var(--fill);border-radius:12px;padding:6px 8px}
+.exrow b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exrow button{border:0;background:#3A3A3C;color:var(--ink);border-radius:9px;width:30px;height:30px;font-size:16px;font-weight:700}
 .segrow{display:flex;flex-direction:column;gap:6px}
 .lbl{font-size:12px;font-weight:600;color:var(--ink2);margin:0;display:flex;justify-content:space-between;align-items:center}
 .lbl b{color:var(--ink);font-size:14px}
@@ -715,6 +724,24 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
         <button class="advtoggle" id="scalePlus" type="button" style="width:44px;padding:0;justify-content:center;font-size:20px">+</button>
        </div>
       </div>
+      <div class="segrow" style="margin-top:10px"><span class="lbl">Posizione sul piatto</span>
+       <div class="xfgrid">
+        <button type="button" id="xfAuto">✨ Orienta da sola</button>
+        <button type="button" id="xfFace">👆 Appoggia su faccia</button>
+        <button type="button" id="xfRot">↻ Ruota 90°</button>
+        <button type="button" id="xfFlip">⤵ Ribalta</button>
+        <button type="button" id="xfReset">Com'era</button>
+       </div>
+      </div>
+      <div class="segrow" style="margin-top:10px"><span class="lbl">Copie <b id="cpV">1</b></span>
+       <div style="display:flex;align-items:center;gap:8px">
+        <button class="advtoggle cpb" id="cpMinus" type="button" aria-label="Una copia in meno">−</button>
+        <button class="advtoggle cpb" id="cpPlus" type="button" aria-label="Una copia in più">+</button>
+        <button class="xfbtn" id="cpFill" type="button">Riempi il piatto</button>
+        <button class="xfbtn" id="exAdd" type="button">＋ Altro modello</button>
+       </div>
+       <div id="exList"></div>
+      </div>
      </div>
      <div id="wizBody"></div>
      <div id="filamentBox">
@@ -995,7 +1022,15 @@ function onMqtt(topic, raw){
 /* ---------- controllo AI della stampante (spaghetti, pezzo staccato, oggetto estraneo) ---------- */
 const AI_CODES = { 11801: ['Possibili “spaghetti”', 'La telecamera vede fili aggrovigliati: di solito il pezzo si è staccato dal piatto o un supporto è caduto.'],
   11802: ['Oggetto sul piano', 'La telecamera vede qualcosa sul piatto che non dovrebbe esserci.'],
-  11803: ['Pezzo staccato dal piatto', 'Sembra che la stampa si sia mossa o staccata dal piatto.'] };
+  11803: ['Pezzo staccato dal piatto', 'Sembra che la stampa si sia mossa o staccata dal piatto.'],
+  // filo: aggrovigliato sulla bobina o bloccato in un canale dell'ACE
+  11519: ['Filo aggrovigliato', 'Il filo non riesce a srotolarsi: di solito si è incrociato o annodato sulla bobina.'],
+  11842: ['Filo aggrovigliato o bloccato', 'Il filo non scorre: può essere annodato sulla bobina o incastrato nel tubo.'],
+  11847: ['Il filo non arriva (canale 1)', 'Il filo dello slot 1 non scorre verso la testina: controlla bobina e tubo.'],
+  11848: ['Il filo non arriva (canale 2)', 'Il filo dello slot 2 non scorre verso la testina: controlla bobina e tubo.'],
+  11849: ['Il filo non arriva (canale 3)', 'Il filo dello slot 3 non scorre verso la testina: controlla bobina e tubo.'],
+  11850: ['Il filo non arriva (canale 4)', 'Il filo dello slot 4 non scorre verso la testina: controlla bobina e tubo.'] };
+const FIL_CODES = new Set([11519, 11842, 11847, 11848, 11849, 11850]);
 let aiLast = { code: 0, t: 0 };
 function aiCheck(...vals){
   for (const v of vals) { const c = num(v); if (c && AI_CODES[c]) { aiAlert(c); return true; } }
@@ -1009,7 +1044,7 @@ function aiAlert(code){
   try { if (window.KobraAndroid && KobraAndroid.notify) KobraAndroid.notify('Kobra X: ' + title, paused ? 'Stampa in pausa: guarda la camera e decidi.' : 'Guarda la camera.'); } catch (e) {}
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   openSheet(`<h2>⚠️ ${esc(title)}</h2><p>${esc(why)} ${paused ? 'La stampante si è messa in pausa.' : 'La stampa sta continuando.'}</p>
-    <div class="sub" style="margin:6px 0 12px">Il controllo può sbagliare: guarda la camera prima di decidere.</div>
+    <div class="sub" style="margin:6px 0 12px">${FIL_CODES.has(code) ? 'Sistema il filo (srotola qualche giro, togli il nodo e reinseriscilo), poi riprendi.' : 'Il controllo può sbagliare: guarda la camera prima di decidere.'}</div>
     <button class="act" type="button" id="aiCam" style="width:100%;margin-bottom:8px">Guarda la camera</button>
     <div style="display:flex;gap:8px"><button class="act" type="button" id="aiStop" style="flex:1;color:var(--red)">Annulla stampa</button>
     <button class="act blue" type="button" id="aiGo" style="flex:1">${paused ? 'Riprendi' : 'Metti in pausa'}</button></div>`);
@@ -1254,14 +1289,14 @@ function segment(el, items, cur, onPick){
 function invalidate(){ if (!P.readyGcode) { P.gcode = null; layBtn(false); $('printBtn').hidden = true; $('sliceRes').hidden = true; $('sliceBtn').hidden = false; if ($('sliceBtn').dataset.busy !== '1') $('sliceBtn').disabled = !(P.placed && P.placed.fits); } }
 function ppStatus(t, err){ $('ppStatus').textContent = t || ''; $('ppStatus').style.color = err ? 'var(--red)' : ''; }
 
-async function openModel(buf, name, calib){
+async function openModel(buf, name, calib, opt){
   P.calib = calib || null;
   showLoad('Apro il modello', name, null);
-  cacheFile(name, buf);
+  if (!(opt && opt.noCache)) cacheFile(name, buf);
   $('pp').classList.add('show'); $('ppTitle').textContent = name.replace(/\.(3mf|stl|gcode|gco)$/i, '');
   ppStatus('Apro il modello…'); layBtn(false); LAY.key = null; LAY.tp = null; P.name = name; P.gcode = null; P.readyGcode = null; P.model = null;
   if (P.spec && !P.spec.done) P.spec.ctl.abort(); P.spec = null;
-  { const pr = prefs(); P.material = pr.mat || 'PLA'; P.quality = pr.q || 'standard'; P.infill = (pr.inf != null ? pr.inf : 15); P.auto = pr.auto !== false; P.nozzle = null; P.bed = null; P.pattern = 'grid'; P.walls = 2; P.speed = 'standard'; P.supportTree = false; P.ironing = false; if ($('autoSw')) $('autoSw').classList.toggle('on', P.auto); if ($('wetSw')) $('wetSw').classList.remove('on'); P.wet = false; }
+  { const pr = prefs(); P.material = pr.mat || 'PLA'; P.quality = pr.q || 'standard'; P.infill = (pr.inf != null ? pr.inf : 15); P.auto = pr.auto !== false; P.nozzle = null; P.bed = null; P.pattern = 'grid'; P.walls = 2; P.speed = 'standard'; P.supportTree = false; P.ironing = false; P.adaptive = false; if ($('autoSw')) $('autoSw').classList.toggle('on', P.auto); if ($('wetSw')) $('wetSw').classList.remove('on'); P.wet = false; }
   $('printBtn').hidden = true; $('sliceRes').hidden = true; $('sliceBtn').hidden = false; $('sliceBtn').disabled = true; $('pbarBox').hidden = true;
   $('plates').innerHTML = ''; $('ppNote').textContent = ''; $('setBox').hidden = false; $('warn').hidden = true; $('dims').textContent = '';
   showViewer(true); $('vmsg').hidden = true;
@@ -1305,13 +1340,10 @@ async function selectPlate(i){
   if ($('scaleBox')) $('scaleBox').hidden = false;
   if ($('scaleR')) { $('scaleR').value = 100; rangeFill($('scaleR')); }
   if ($('scaleV')) $('scaleV').textContent = '100%';
-  P.placed = m.placeOnBed(scaleTris(pl.tris, 1));
-  $('dims').textContent = P.placed.size.map(v => v.toFixed(0)).join(' × ') + ' mm';
-  $('warn').hidden = P.placed.fits;
+  P.rot = null; P.copies = 1; P.extras = []; xfFaceOff();
+  await rebuildPlaced(true);
   drawModel();
   invalidate();
-  $('sliceBtn').disabled = !P.placed.fits;
-  ppStatus(P.placed.fits ? '' : 'Il modello è più grande del piano della Kobra X (260 × 260 × 260 mm).', !P.placed.fits);
 }
 const MC_DEF = ['#E53935', '#F5F5F5', '#1E88E5', '#FDD835', '#43A047', '#8E24AA', '#FB8C00', '#212121'];
 const mcOn = () => !!(P.mc && !P.mcOff && !P.readyGcode && (F.slots || []).length > 1);
@@ -1359,7 +1391,11 @@ async function updateColor(){
   if (!viewer || !P.placed) return;
   if (mcOn() && P.cmap) {
     const slots = F.slots || [];
-    viewer.setGroups(P.mc.groups.map(g => { const t = P.mc.tool(g), sl = slots[P.cmap[t]]; return { count: g.count, color: sl && /^#/.test(sl.color) ? sl.color : P._cols[t] }; }));
+    const one = P.mc.groups.map(g => { const t = P.mc.tool(g), sl = slots[P.cmap[t]]; return { count: g.count, color: sl && /^#/.test(sl.color) ? sl.color : P._cols[t] }; });
+    let all = []; for (let k = 0; k < (P.copies || 1); k++) all = all.concat(one);
+    const rest = P.placed.tris.length / 9 - (P.copies || 1) * P.placed.mainT;
+    if (rest > 0) { const s0 = slots[P.cmap[0]]; all.push({ count: rest, color: s0 && /^#/.test(s0.color) ? s0.color : P._cols[0] }); }
+    viewer.setGroups(all);
     return;
   }
   viewer.setGroups(null); updTabs();
@@ -1493,6 +1529,11 @@ const IRON_OPTS = [
   ['off', 'Normale', 'Si vedono le righe dell\'ultimo strato'],
   ['on', 'Liscia (stiratura)', 'L\'ugello ripassa la faccia sopra: quasi lucida, un po\' più lunga'],
 ];
+// strati variabili: più sottili dove la superficie è curva o inclinata, più spessi dove è dritta
+const ADAPT_OPTS = [
+  ['off', 'Tutti uguali', 'Lo spessore scelto sopra, dal primo all\'ultimo strato'],
+  ['on', 'Variabili', 'Più sottili su curve e dettagli, più spessi dove è dritto: più liscio senza allungare troppo'],
+];
 const SUP_LBL = s => s.supports === 'none' ? 'No' : (s.supportTree ? 'Albero' : (s.supports === 'everywhere' ? 'Ovunque' : 'Dal piano'));
 const ADH_LBL = { skirt: 'Gonna', brim: 'Tesa', none: 'Nessuna' };
 async function applyAuto(){
@@ -1509,7 +1550,7 @@ function renderTiles(p){
   const same = (a, b) => a === b;
   const T = [
     ['mat', 'Materiale', P.material, curProf() ? curProf().name : ((F.slots || [])[P.slot] ? 'dall\'ACE' : 'scelto'), null],
-    ['layer', 'Strati', q.layer.toFixed(2).replace('.', ',') + ' mm', P.ironing ? 'sopra liscio' : q.label.split(' ')[0], same(P.quality, r.quality)],
+    ['layer', 'Strati', q.layer.toFixed(2).replace('.', ',') + ' mm', P.adaptive ? 'variabili' : P.ironing ? 'sopra liscio' : q.label.split(' ')[0], same(P.quality, r.quality)],
     ['speed', 'Velocità', (p.SPEEDS[P.speed] || p.SPEEDS.standard).label, Math.round((p.SPEEDS[P.speed] || p.SPEEDS.standard).f * 100) + '%', same(P.speed, r.speed)],
     ['infill', 'Riempim.', P.infill + '%', p.PATTERNS[P.pattern] || '', same(P.infill, r.infill) && same(P.pattern, r.pattern)],
     ['walls', 'Pareti', String(P.walls), P.walls === 1 ? 'linea' : 'linee', same(P.walls, r.walls)],
@@ -1588,9 +1629,10 @@ async function settingSheet(k){
   } else if (k === 'layer') {
     const D = { fine: 'Dettagli finissimi, molto lenta', quality: 'Superfici più lisce', standard: 'Il giusto per quasi tutto', draft: 'Veloce, strati visibili' };
     openSheet('<h2>Altezza strato</h2><p>Più è bassa, più è liscio ma più lungo</p><div id="sx">' + optList(Object.entries(p.QUALITIES).map(([x, q]) => [x, q.layer.toFixed(2).replace('.', ',') + ' mm', D[x], x === r.quality]), P.quality, 'c2') + '</div>'
+      + '<p style="margin-top:14px">Spessore degli strati</p><div id="sz">' + optList(ADAPT_OPTS, P.adaptive ? 'on' : 'off', 'c2') + '</div>'
       + '<p style="margin-top:14px">Faccia sopra</p><div id="sy">' + optList(IRON_OPTS, P.ironing ? 'on' : 'off', 'c2') + '</div>' + apply);
-    let v = P.quality, ir = P.ironing; bindOpts('#sx', x => v = x); bindOpts('#sy', x => ir = x === 'on');
-    $('sApply').onclick = () => { P.quality = v; P.ironing = ir; done(); };
+    let v = P.quality, ir = P.ironing, ad = P.adaptive; bindOpts('#sx', x => v = x); bindOpts('#sy', x => ir = x === 'on'); bindOpts('#sz', x => ad = x === 'on');
+    $('sApply').onclick = () => { P.quality = v; P.ironing = ir; P.adaptive = ad; done(); };
   } else if (k === 'iron') {
     openSheet('<h2>Superficie sopra</h2><p>Come viene la faccia in alto del pezzo</p><div id="sy">' + optList(IRON_OPTS, P.ironing ? 'on' : 'off', 'c2') + '</div>' + apply);
     let ir = P.ironing; bindOpts('#sy', x => ir = x === 'on');
@@ -1649,10 +1691,14 @@ function sliceJob(){
   const sl = (F.slots || [])[P.multicolor ? (P.cmap || [0])[0] : P.slot];
   const multi = mcOn();
   const o = {material: P.material, quality: P.quality, infill: P.infill, pattern: P.pattern, walls: P.walls, speed: P.speed, nozzle: P.nozzle, bed: P.bed, supports: P.supports, supportTree: P.supportTree, ironing: P.ironing, adhesion: P.adhesion, wet: P.wet, flow: curProf() ? curProf().flow : 100, retract: curProf() && curProf().retract != null ? curProf().retract : undefined, calib: P.calib ? P.calib.type : undefined};
-  const key = JSON.stringify([o, multi, P.scale, P.plate, P.name, P.placed && P.placed.tris.length]);
+  o.adaptive = !!P.adaptive;
+  const key = JSON.stringify([o, multi, P.scale, P.plate, P.name, P.placed && P.placed.tris.length, P.xfKey]);
   o.colorRgb = hexRgb(sl && sl.color);
   if (multi) {
-    o.parts = P.mc.groups.map(g => ({ tool: P.mc.tool(g), cut: !!g.cut, tris: P.placed.tris.subarray(g.start * 9, (g.start + g.count) * 9) }));
+    o.parts = [];
+    const T = P.placed.mainT, cp = P.copies || 1;
+    for (let k = 0; k < cp; k++) for (const g of P.mc.groups) o.parts.push({ tool: P.mc.tool(g), cut: !!g.cut, tris: P.placed.tris.subarray((k * T + g.start) * 9, (k * T + g.start + g.count) * 9) });
+    if (P.placed.tris.length > cp * T * 9) o.parts.push({ tool: 0, cut: false, tris: P.placed.tris.subarray(cp * T * 9) });
     o.colors = P.mc.exts.map((e, i) => { const s2 = (F.slots || [])[P.cmap[i]]; return s2 && /^#/.test(s2.color) ? s2.color : P._cols[i]; });
   }
   return { o, key, multi };
@@ -1708,6 +1754,58 @@ $('sliceBtn').onclick = async () => {
   } catch (e) { P.spec = null; ppStatus('Preparazione non riuscita: ' + (e.message || e), true); $('sliceBtn').disabled = false; if (W.on) wizGo('det'); }
   $('sliceBtn').dataset.busy = ''; $('pbarBox').hidden = true;
 };
+
+/* ---------- ristampa dalla cronologia ---------- */
+// salvo il G-code delle ultime 8 stampe: si possono rifare uguali senza riprepararle
+async function jobSave(gcode){
+  try {
+    const id = 'job:' + Date.now();
+    await IDB.put(id, gcode);
+    const jobs = ((await IDB.keys()) || []).map(String).filter(k => k.startsWith('job:')).sort();
+    for (const k of jobs.slice(0, Math.max(0, jobs.length - 8))) await IDB.del(k);
+    return id;
+  } catch (e) { return null; }
+}
+function jobSettings(){
+  const k = ['material', 'quality', 'infill', 'pattern', 'walls', 'speed', 'nozzle', 'bed', 'supports', 'supportTree', 'ironing', 'adaptive', 'adhesion', 'wet', 'scale', 'rot', 'copies', 'plate', 'prof', 'slot', 'cmap', 'mcOff'];
+  const o = {}; for (const x of k) if (P[x] !== undefined) o[x] = P[x];
+  return o;
+}
+async function reprint(x){
+  let g = null, file = null;
+  try { if (x.job) g = await IDB.get(x.job); } catch (e) {}
+  try { file = await IDB.get(x.name); } catch (e) {}
+  if (!g && !file) { toast('Questa stampa non è più salvata sul telefono: riapri il file da MakerWorld o dai file', true); return; }
+  const base = x.name.replace(/\.(3mf|stl|gcode|gco)$/i, '');
+  openSheet(`<h2>Ristampa</h2><p>${esc(base)}${x.g ? ' · ' + x.g + ' g' : ''}${x.min ? ' · ' + fmtMin(x.min) : ''}</p><div class="opts">
+    ${g ? `<button class="opt on" id="rpSame" type="button"><span class="rec">più veloce</span><b>Stampa uguale</b><small>Stesso file già preparato: scegli le bobine e parti</small></button>` : ''}
+    ${file && x.set ? `<button class="opt" id="rpSet" type="button"><b>Riapri con le stesse impostazioni</b><small>Puoi cambiare qualcosa prima di preparare la stampa</small></button>` : ''}
+    ${file ? `<button class="opt" id="rpNew" type="button"><b>Riapri da capo</b><small>Impostazioni consigliate, come un file nuovo</small></button>` : ''}</div>`);
+  if ($('rpSame')) $('rpSame').onclick = async () => {
+    closeSheet(); showView('vPrint');
+    await openModel(new TextEncoder().encode(g).buffer, base + '.gcode', null, { noCache: true });
+    P.name = x.name; $('ppTitle').textContent = base;
+  };
+  if ($('rpSet')) $('rpSet').onclick = async () => { closeSheet(); showView('vPrint'); await openModel(file, x.name); await applyJobSettings(x.set); };
+  if ($('rpNew')) $('rpNew').onclick = () => { closeSheet(); showView('vPrint'); openModel(file, x.name); };
+}
+async function applyJobSettings(st){
+  if (!st || !P.model) return;
+  wizOff(); paintModeSw && paintModeSw();
+  if (st.plate && st.plate !== P.plate && P.model.plates[st.plate]) { await selectPlate(st.plate); $('plates').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.i === st.plate)); }
+  P.auto = false; $('autoSw').classList.remove('on');
+  for (const k of ['material', 'quality', 'infill', 'pattern', 'walls', 'speed', 'nozzle', 'bed', 'supports', 'supportTree', 'ironing', 'adaptive', 'adhesion', 'wet', 'prof']) if (st[k] !== undefined) P[k] = st[k];
+  if ($('wetSw')) $('wetSw').classList.toggle('on', !!P.wet);
+  // le bobine: solo se c'è ancora lo stesso slot
+  if (st.slot != null && (F.slots || [])[st.slot]) { P.slot = st.slot; renderSlotPick(); }
+  if (st.cmap && P.mc && st.cmap.length === P.mc.n && st.cmap.every(i => (F.slots || [])[i])) { P.cmap = st.cmap.slice(); P.mcOff = !!st.mcOff; mcPanel(); }
+  P.rot = st.rot || null; P.copies = st.copies || 1; P.scale = st.scale || 100;
+  if ($('scaleR')) { $('scaleR').value = P.scale; rangeFill($('scaleR')); } if ($('scaleV')) $('scaleV').textContent = P.scale + '%';
+  renderProfChip && renderProfChip();
+  await rebuildPlaced();
+  updTabs(); setTab('set');
+  if (P.placed.fits) ppStatus('Impostazioni dell\'ultima stampa ripristinate: premi "Prepara la stampa".');
+}
 
 /* ---------- controllo filamento prima di stampare ---------- */
 const SPOOL_G = 1000;
@@ -1854,7 +1952,8 @@ $('printBtn').onclick = async () => {
     const fil = (ams || []).map(a => ({ mat: a.material_type || P.material, color: '#' + (a.ams_color || [128,128,128]).map(v => (+v).toString(16).padStart(2, '0')).join(''), g: a.filament_used || 0 }));
     const sl0 = (F.slots || [])[P.slot];
     statsAll(); // crea l'archivio dalla cronologia prima di aggiungere questa stampa
-    histAdd('print', P.name, { g: +gU.toFixed(1), min: Math.round(P.minutes || 0), cost: +costOf(gU, P.material).toFixed(2), mat: P.material, col: sl0 && !P.multicolor ? sl0.color : '' });
+    const job = await jobSave(P.gcode);
+    histAdd('print', P.name, { g: +gU.toFixed(1), min: Math.round(P.minutes || 0), cost: +costOf(gU, P.material).toFixed(2), mat: P.material, col: sl0 && !P.multicolor ? sl0.color : '', job, set: P.readyGcode ? null : jobSettings() });
     statsAdd({ g: gU, min: Math.round(P.minutes || 0), cost: costOf(gU, P.material), fil: fil.length ? fil : [{ mat: P.material, color: '', g: gU }] });
     $('pp').classList.remove('show');
   } catch (e) { ppStatus('Non sono riuscito ad avviare la stampa: ' + (e.message || e), true); $('printBtn').disabled = false; }
@@ -1938,7 +2037,7 @@ function renderHistory(){
   const svgP = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>';
   const svgF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>';
   el.innerHTML = a.map(x => x.type === 'photo' ? `<div class="hrow"><img class="hthumb" src="${x.thumb}" alt=""><div class="ht"><b>${esc(x.name)}</b><span>${x.auto ? 'Foto a fine stampa' : 'Foto'} · ${histWhen(x.t)}</span></div><button class="advtoggle hphoto" data-k="${esc(x.key)}" type="button" style="width:auto;padding:0 14px">Vedi</button></div>` : `<div class="hrow"><span class="hic ${x.type}">${x.type === 'print' ? svgP : svgF}</span><div class="ht"><b>${esc(x.name)}</b><span>${x.type === 'print' ? 'Stampa' + (x.g ? ' · ' + x.g + ' g' : '') + (x.cost ? ' · ' + eur(x.cost) : '') : 'File aperto'} · ${histWhen(x.t)}</span></div><button class="advtoggle hreopen" data-n="${encodeURIComponent(x.name)}" type="button" style="width:auto;padding:0 14px">${x.type === 'print' ? 'Ristampa' : 'Apri'}</button></div>`).join('');
-  el.querySelectorAll('.hreopen').forEach(b => b.onclick = () => reopenFile(decodeURIComponent(b.dataset.n)));
+  el.querySelectorAll('.hreopen').forEach((b, i) => b.onclick = () => { const x = a.filter(y => y.type !== 'photo')[i]; if (x && x.type === 'print') reprint(x); else reopenFile(decodeURIComponent(b.dataset.n)); });
   el.querySelectorAll('.hphoto').forEach(b => b.onclick = () => viewPhoto(b.dataset.k));
 }
 if ($('histClear')) $('histClear').onclick = () => { try { localStorage.removeItem('kx_hist'); } catch(e){} renderHistory(); toast('Cronologia svuotata'); };
@@ -1946,17 +2045,101 @@ if ($('histClear')) $('histClear').onclick = () => { try { localStorage.removeIt
 // ---- ridimensionamento modello ----
 function scaleTris(tris, f){ if (f === 1) return tris; const o = new Float32Array(tris.length); for (let i = 0; i < tris.length; i++) o[i] = tris[i] * f; return o; }
 let scaleTmr = 0;
-function applyScale(){
-  if (!P.rawTris || !window.__m) return;
-  const f = (P.scale || 100) / 100;
-  P.placed = window.__m.placeOnBed(scaleTris(P.rawTris, f));
+function applyScale(){ rebuildPlaced(); }
+/* ---------- posizione, copie e altri modelli sul piatto ---------- */
+let ARR = null; const arrLib = async () => ARR || (ARR = await import('./slicer/kobra-arrange.js'));
+// ricalcola P.placed da: modello originale → rotazione → scala → copie + altri modelli disposti sul piano
+async function rebuildPlaced(first){
+  if (!P.rawTris) return;
+  const A = await arrLib(), f = (P.scale || 100) / 100;
+  const main = A.transform(P.rawTris, P.rot || A.IDENT, f);
+  const items = [{ tris: main, n: P.copies || 1 }].concat((P.extras || []).map(x => ({ tris: A.transform(x.tris, x.rot || A.IDENT, 1), n: x.n })));
+  const r = A.arrange(items);
+  P.placed = { tris: r.tris, size: r.size, fits: r.fits, mainT: main.length / 9 };
+  P.xfKey = JSON.stringify([P.rot, P.copies, (P.extras || []).map(x => [x.name, x.n, x.rot])]);
   $('dims').textContent = P.placed.size.map(v => v.toFixed(0)).join(' × ') + ' mm';
   $('warn').hidden = P.placed.fits;
   $('sliceBtn').disabled = !P.placed.fits;
-  ppStatus(P.placed.fits ? '' : 'Ingrandito troppo: non entra nel piano (260 mm).', !P.placed.fits);
-  if (viewer) viewer.setModel(P.placed.tris);
+  const many = (P.copies || 1) > 1 || (P.extras || []).length;
+  ppStatus(P.placed.fits ? '' : many ? 'Troppi pezzi: non entrano tutti nel piano. Togli una copia o rimpicciolisci.' : first ? 'Il modello è più grande del piano della Kobra X (260 × 260 × 260 mm).' : 'Non entra nel piano (260 mm): rimpicciolisci o ruotalo.', !P.placed.fits);
+  renderCopies();
+  if (first) return;
+  if (viewer) { viewer.setModel(P.placed.tris); updateColor(); }
   invalidate();
   applyAuto();
+}
+function renderCopies(){
+  if (!$('cpV')) return;
+  $('cpV').textContent = P.copies || 1;
+  const ex = P.extras || [];
+  $('exList').innerHTML = ex.map((x, i) => `<div class="exrow"><b>${esc(x.name)}</b><button type="button" data-i="${i}" data-d="-1" aria-label="Meno">−</button><span>${x.n}</span><button type="button" data-i="${i}" data-d="1" aria-label="Più">+</button></div>`).join('');
+  $('exList').querySelectorAll('button').forEach(b => b.onclick = () => { const x = ex[+b.dataset.i]; x.n += +b.dataset.d; if (x.n <= 0) ex.splice(+b.dataset.i, 1); rebuildPlaced(); });
+}
+function xfFaceOff(){ if (viewer) viewer.onFacePick = null; if ($('xfFace')) $('xfFace').classList.remove('on'); }
+async function xfRotate(M, extraIdx){
+  const A = await arrLib();
+  if (extraIdx != null) { const x = P.extras[extraIdx]; x.rot = A.mul(M, x.rot || A.IDENT); }
+  else P.rot = A.mul(M, P.rot || A.IDENT);
+  await rebuildPlaced();
+}
+$('xfAuto').onclick = async () => {
+  if (!P.rawTris) return;
+  ppStatus('Cerco il lato migliore da appoggiare…');
+  const A = await arrLib();
+  await new Promise(r => setTimeout(r, 30));
+  P.rot = A.autoOrient(A.transform(P.rawTris, A.IDENT, 1));
+  await rebuildPlaced();
+  if (P.placed.fits) ppStatus('Girato sul lato con più appoggio e meno sbalzi.');
+};
+$('xfFace').onclick = async () => {
+  if (!P.rawTris) return;
+  if (viewer && viewer.onFacePick) { xfFaceOff(); ppStatus(''); return; }
+  await ensureViewer();
+  $('xfFace').classList.add('on');
+  ppStatus('Tocca sul modello la faccia che deve stare sul piatto.');
+  viewer.onFacePick = async n => {
+    xfFaceOff();
+    const A = await arrLib(), main = P.placed.mainT * (P.copies || 1);
+    let ei = null;
+    if (n[3] != null && n[3] >= main) { let k = main; for (let i = 0; i < P.extras.length; i++) { k += P.extras[i].tris.length / 9 * P.extras[i].n; if (n[3] < k) { ei = i; break; } } }
+    await xfRotate(A.layFlat(n), ei);
+    if (P.placed.fits) ppStatus('Fatto: quella faccia ora poggia sul piatto.');
+  };
+};
+$('xfRot').onclick = async () => { const A = await arrLib(); xfRotate(A.rotZ(90)); };
+$('xfFlip').onclick = async () => { const A = await arrLib(); xfRotate(A.rotX(90)); };
+$('xfReset').onclick = () => { P.rot = null; xfFaceOff(); rebuildPlaced(); };
+$('cpMinus').onclick = () => { if ((P.copies || 1) > 1) { P.copies--; rebuildPlaced(); } };
+$('cpPlus').onclick = () => { P.copies = (P.copies || 1) + 1; rebuildPlaced(); };
+$('cpFill').onclick = async () => {
+  if (!P.rawTris) return;
+  const A = await arrLib(), t = A.transform(P.rawTris, P.rot || A.IDENT, (P.scale || 100) / 100);
+  let n = Math.min(36, A.maxCopies(t));
+  // con gli altri modelli scendo finché tutto entra
+  P.copies = n; await rebuildPlaced(true);
+  while (!P.placed.fits && P.copies > 1) { P.copies--; await rebuildPlaced(true); }
+  await rebuildPlaced();
+  toast(P.copies > 1 ? P.copies + ' copie sul piatto' : 'Sul piatto ci sta una copia sola');
+};
+$('exAdd').onclick = () => {
+  const names = recentNames(8).filter(n => /\.(stl|3mf)$/i.test(n));
+  openSheet(`<h2>Aggiungi un altro modello</h2><p>Viene stampato insieme a questo, nello stesso colore del primo filamento</p>
+    <label class="act blue" style="width:100%;display:flex;justify-content:center;margin:10px 0">Scegli un file STL o 3MF…<input type="file" id="exFile" accept=".stl,.3mf,model/stl,application/octet-stream" hidden></label>
+    ${names.length ? '<div class="lbl" style="margin:8px 0 4px">Aperti di recente</div>' + names.map(n => `<button class="opt" type="button" data-n="${encodeURIComponent(n)}" style="width:100%;margin-bottom:6px"><b>${esc(n.replace(/\.(3mf|stl)$/i, ''))}</b></button>`).join('') : ''}`);
+  $('exFile').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; closeSheet(); addExtra(await f.arrayBuffer(), f.name); };
+  $('sheet').querySelectorAll('.opt[data-n]').forEach(b => b.onclick = async () => { const n = decodeURIComponent(b.dataset.n); closeSheet(); let buf = null; try { buf = await IDB.get(n); } catch (er) {} if (buf) addExtra(buf, n); else toast('Questo file non è più salvato sul telefono', true); });
+};
+async function addExtra(buf, name){
+  try {
+    const {m} = await loadLibs();
+    let tris;
+    if (/\.stl$/i.test(name)) tris = m.parseSTL(buf);
+    else { const md = m.parse3MF(buf); tris = md.plates[0] && md.plates[0].tris; }
+    if (!tris || !tris.length) throw new Error('nel file non trovo un modello');
+    (P.extras = P.extras || []).push({ name: name.replace(/\.(3mf|stl)$/i, ''), tris, n: 1, rot: null });
+    await rebuildPlaced();
+    toast('Aggiunto: ' + name.replace(/\.(3mf|stl)$/i, ''));
+  } catch (e) { toast('Non riesco ad aggiungerlo: ' + (e.message || e), true); }
 }
 function setScale(v){ P.scale = Math.max(25, Math.min(300, v)); if ($('scaleR')){ $('scaleR').value = P.scale; rangeFill($('scaleR')); } if ($('scaleV')) $('scaleV').textContent = P.scale + '%'; updTabs(); clearTimeout(scaleTmr); scaleTmr = setTimeout(applyScale, 120); }
 if ($('scaleR')) $('scaleR').oninput = e => setScale(+e.target.value);
@@ -2009,7 +2192,7 @@ async function cacheFile(name, buf){
     if (!buf || buf.byteLength > 80e6) return;
     await IDB.put(name, buf.slice(0));
     const keep = new Set(recentNames(6)); keep.add(name);
-    for (const k of (await IDB.keys()) || []) if (!String(k).startsWith('photo:') && !keep.has(k)) await IDB.del(k);
+    for (const k of (await IDB.keys()) || []) if (!/^(photo|job):/.test(String(k)) && !keep.has(k)) await IDB.del(k);
   } catch(e){}
 }
 async function reopenFile(name){
@@ -2481,7 +2664,7 @@ async function wizGo(step){
   $('pp').setAttribute('data-step', step);
   $('wDots').innerHTML = steps.map((s, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('');
   const T = {
-    model: ['Il tuo modello', P.readyGcode ? 'File già preparato: va in stampa così com\'è.' : (P.placed && !P.placed.fits ? 'È troppo grande per il piano: rimpiccioliscilo.' : 'Ruotalo col dito per guardarlo. Se vuoi, cambia la grandezza.')],
+    model: ['Il tuo modello', P.readyGcode ? 'File già preparato: va in stampa così com\'è.' : (P.placed && !P.placed.fits ? 'È troppo grande per il piano: rimpiccioliscilo.' : 'Ruotalo col dito per guardarlo. Se vuoi, cambia grandezza, posizione o numero di copie.')],
     fil: [P.multicolor ? 'I colori' : 'Il filamento', P.multicolor ? `Il modello ha ${(P.tools || []).length} colori: per ognuno tocca la bobina dell'ACE da usare.` : (F.slots || []).length ? 'Scegli la bobina dell\'ACE: il pezzo avrà quel colore.' : 'Userò il filamento caricato nella stampante.'],
     how: ['Come lo vuoi?', 'Scegli tu queste due cose, al resto penso io.'],
     det: ['Le impostazioni', 'Ecco cosa ho scelto e perché. Tocca una riga per cambiarla.'],

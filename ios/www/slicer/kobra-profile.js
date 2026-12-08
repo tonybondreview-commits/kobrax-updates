@@ -63,8 +63,10 @@ export function buildDefinition(opts) {
   // limiti Kobra X: ugello max 300 °C da specifica, qui tenuto a 260; piatto max 100 °C
   const tN = Math.min(260, Math.round(opts.nozzle ?? m.nozzle)), tN0 = Math.min(260, tN + (m.nozzle0 - m.nozzle)), tB = Math.min(100, Math.round(opts.bed ?? m.bed));
 
-  // limite di portata del materiale (mm³/s) → velocità massima per questo strato
-  const vmax = m.maxVol / (lw * lh);
+  // strati variabili: fino a ±0,08 mm attorno all'altezza scelta (mai oltre 0,30 con l'ugello da 0,4)
+  const adVar = opts.adaptive ? +Math.min(0.08, 0.30 - lh, lh - 0.08).toFixed(2) : 0;
+  // limite di portata del materiale (mm³/s) → velocità massima per lo strato più spesso
+  const vmax = m.maxVol / (lw * (lh + adVar));
   const cap = v => Math.round(Math.min(v, vmax) * sf);
 
   const startGcode = `G9111 bedTemp=${tB} extruderTemp=${opts.wet ? Math.min(tN0 + 5, 260) : tN0}\nM117`;
@@ -139,6 +141,9 @@ export function buildDefinition(opts) {
     cool_fan_speed_0: 0, cool_fan_full_at_height: lh0 + 2 * lh, cool_fan_full_layer: 3,
     cool_min_layer_time: 6, cool_min_speed: 20,
 
+    ...(adVar > 0 ? { adaptive_layer_height_enabled: true, adaptive_layer_height_variation: adVar,
+      adaptive_layer_height_variation_step: 0.04, adaptive_layer_height_threshold: 0.2 } : {}),
+
     // supporti
     support_enable: opts.supports && opts.supports !== 'none',
     support_type: opts.supports === 'everywhere' ? 'everywhere' : 'buildplate',
@@ -212,6 +217,7 @@ export function slicerFooter({ material, colorRgb, filamentMm, seconds, settings
     '',
     ...(multi ? ['; filament_colour = ' + colors.map(c => /^#/.test(c) ? c.toUpperCase() : '#FFFFFF').join(';'),
       '; filament used per color [g] = ' + (toolMm || []).map(gOf).join(', ')] : []),
+    '; printer_model = Anycubic Kobra X',
     '; filament used [mm] = ' + filamentMm.toFixed(2),
     '; filament used [cm3] = ' + (Math.PI * 0.875 * 0.875 * filamentMm / 1000).toFixed(2),
     '; filament used [g] = ' + grams,

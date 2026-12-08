@@ -197,11 +197,34 @@ export class Viewer {
     this.render();
   }
 
+  /** Normale (coord. stampante X, Y, Z-alto) della faccia del modello sotto il punto toccato, o null. */
+  pickFace(cx, cy) {
+    const THREE = T();
+    if (!this.model) return null;
+    const r = this.canvas.getBoundingClientRect();
+    const v = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    const rc = new THREE.Raycaster(); rc.setFromCamera(v, this.camera);
+    const hit = rc.intersectObject(this.model, false)[0];
+    if (!hit || !hit.face) return null;
+    const nn = hit.face.normal.clone(); // la geometria non è trasformata: coord. del visore (x, z, -y)
+    if (nn.dot(rc.ray.direction) > 0) nn.negate(); // la faccia vista dalla camera guarda verso di noi
+    return [nn.x, -nn.z, nn.y, hit.faceIndex];
+  }
+
   _bind() {
     const el = this.canvas;
     el.style.touchAction = 'none';
-    const down = e => { el.setPointerCapture?.(e.pointerId); this.pointers.set(e.pointerId, [e.clientX, e.clientY]); this.lastPinch = 0; };
-    const up = e => { this.pointers.delete(e.pointerId); this.lastPinch = 0; };
+    const down = e => { el.setPointerCapture?.(e.pointerId); this.pointers.set(e.pointerId, [e.clientX, e.clientY]); this.lastPinch = 0;
+      if (this.pointers.size === 1) this._tap = { x: e.clientX, y: e.clientY, t: Date.now() }; else this._tap = null; };
+    const up = e => {
+      const tp = this._tap; this._tap = null;
+      this.pointers.delete(e.pointerId); this.lastPinch = 0;
+      // tocco breve senza trascinare: se è attiva la scelta della faccia, la passo a chi l'ha chiesta
+      if (tp && this.onFacePick && Date.now() - tp.t < 500 && Math.hypot(e.clientX - tp.x, e.clientY - tp.y) < 8) {
+        const n = this.pickFace(e.clientX, e.clientY);
+        if (n) { const cb = this.onFacePick; this.onFacePick = null; cb(n); }
+      }
+    };
     const move = e => {
       if (!this.pointers.has(e.pointerId)) return;
       const prev = this.pointers.get(e.pointerId);
