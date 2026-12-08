@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "2.6.1",
-          "buildVersion": "36",
-          "date": "2026-12-08T15:58:29Z",
-          "localizedDescription": "iPhone: aggiornamenti dall'app tramite SideStore. Avviso quando c'è una nuova versione",
+          "version": "2.7.0",
+          "buildVersion": "37",
+          "date": "2026-12-08T23:20:03Z",
+          "localizedDescription": "Orienta da sola e appoggia su faccia, copie e più modelli sul piatto, strati variabili, ristampa dalla cronologia, avviso filo aggrovigliato",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 1923011,
+          "size": 1931293,
           "minOSVersion": "15.0"
         }
       ],
