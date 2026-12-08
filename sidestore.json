@@ -1,0 +1,36 @@
+{
+  "name": "Kobra X",
+  "identifier": "it.alfajed.kobrax.source",
+  "subtitle": "App per la stampante Anycubic Kobra X",
+  "sourceURL": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/sidestore.json",
+  "tintColor": "#FF9F0A",
+  "iconURL": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/ios/KobraX/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+  "apps": [
+    {
+      "name": "Kobra X",
+      "bundleIdentifier": "it.alfajed.kobrax",
+      "developerName": "Alfajed",
+      "subtitle": "Stampa, controlla e prepara i modelli per la Kobra X",
+      "localizedDescription": "Controlla la Anycubic Kobra X dal cloud: stato, camera, ACE, slicing sul telefono e stampa.",
+      "iconURL": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/ios/KobraX/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+      "tintColor": "#FF9F0A",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "2.6.1",
+          "buildVersion": "36",
+          "date": "2026-12-08T15:58:29Z",
+          "localizedDescription": "iPhone: aggiornamenti dall'app tramite SideStore. Avviso quando c'è una nuova versione",
+          "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
+          "size": 1923011,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}
