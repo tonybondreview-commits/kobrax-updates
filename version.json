@@ -1,6 +1,6 @@
 {
-  "versionCode": 28,
-  "versionName": "2.4.9",
+  "versionCode": 29,
+  "versionName": "2.5.0",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Nuova opzione Superficie liscia (stiratura) per una faccia superiore quasi lucida"
+  "notes": "Non chiede più il token quando scade la sessione: rifà l'accesso da sola"
 }

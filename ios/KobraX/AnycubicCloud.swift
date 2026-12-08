@@ -110,7 +110,9 @@ final class AnycubicCloud {
 
     private func loadUserInfo() throws -> Bool {
         guard let t = userToken, !t.isEmpty else { return false }
-        let resp = try call("GET", "/user/profile/userInfo")
+        // sessione scaduta (HTTP 401/403): non è un errore, si rifà il login col token dello slicer
+        let resp: [String: Any]
+        do { resp = try call("GET", "/user/profile/userInfo") } catch is AuthError { userToken = nil; return false }
         guard let data = resp["data"] as? [String: Any], let id = J.int64(data["id"]) else { return false }
         userId = id
         email = J.nonEmpty(data["user_email"])
@@ -126,7 +128,13 @@ final class AnycubicCloud {
     }
 
     private func authed(_ block: () throws -> [String: Any]) throws -> [String: Any] {
-        let r = try block()
+        let r: [String: Any]
+        do { r = try block() } catch is AuthError {
+            // sessione scaduta: nuovo login col token dello slicer e riprovo una volta
+            userToken = nil
+            try ensureAuth()
+            return try block()
+        }
         let noData = r["data"] == nil || r["data"] is NSNull
         let msg = (r["msg"] as? String ?? "").lowercased()
         if noData && (msg.contains("token") || msg.contains("login") || J.int(r["code"]) == 401) {
