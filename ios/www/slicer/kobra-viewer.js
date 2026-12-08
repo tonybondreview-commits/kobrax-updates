@@ -134,6 +134,46 @@ export class Viewer {
     this.apply();
   }
 
+  /** Anteprima strati: tp = risultato di parseToolpath; null = torna al modello. */
+  setToolpath(tp) {
+    const THREE = T();
+    if (this.paths) { this.scene.remove(this.paths); this.paths.geometry.dispose(); this.paths = null; }
+    if (this.cursor) { this.scene.remove(this.cursor); this.cursor.geometry.dispose(); this.cursor = null; }
+    const showModel = !tp;
+    if (this.model) this.model.visible = showModel;
+    if (this.edges) this.edges.visible = showModel;
+    // con la barra degli strati sotto, alzo un po' il modello nell'inquadratura
+    if (tp && !this.tp) { this._tgtY = this.target.y; this.target.y -= this.radius * 0.14; }
+    if (!tp && this.tp && this._tgtY != null) this.target.y = this._tgtY;
+    this.tp = tp || null;
+    if (!tp) { this.apply(); return; }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(tp.pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(tp.col, 3));
+    this.paths = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true }));
+    this.paths.frustumCulled = false;
+    this.scene.add(this.paths);
+    // strato corrente evidenziato: copia bianca semitrasparente sopra
+    const cg = new THREE.BufferGeometry();
+    cg.setAttribute('position', geo.attributes.position);
+    this.cursor = new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthTest: false }));
+    this.cursor.frustumCulled = false; this.cursor.renderOrder = 2;
+    this.scene.add(this.cursor);
+    this.setLayer(tp.layers.length - 1);
+  }
+
+  setLayer(i) {
+    if (!this.tp || !this.paths) return;
+    const L = this.tp.layers;
+    if (!L.length) return;
+    i = Math.max(0, Math.min(L.length - 1, i | 0));
+    const l = L[i];
+    this.paths.geometry.setDrawRange(0, l.end * 2);
+    this.cursor.geometry.setDrawRange(l.start * 2, (l.end - l.start) * 2);
+    this.cursor.visible = i < L.length - 1;
+    this.apply();
+  }
+
   // posiziona la camera dalle coordinate sferiche
   apply() {
     const s = Math.sin(this.phi), p = this.target;

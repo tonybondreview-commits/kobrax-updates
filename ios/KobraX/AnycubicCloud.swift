@@ -248,7 +248,7 @@ final class AnycubicCloud {
 
     func startCloudPrint(_ printerId: Int64, fileId: Int64, ams: [Any]?, keepFile: Bool = true, timelapse: Bool = false, pre: [String: Any]? = nil) throws {
         var task: [String: Any] = ["ai_detect": 0, "camera_timelapse": timelapse ? 1 : 0]
-        if let pre = pre { for k in ["auto_leveling", "flow_calibration"] where pre[k] != nil { task[k] = J.int(pre[k]) == 1 ? 1 : 0 } }
+        if let pre = pre { for k in ["ai_detect", "auto_leveling", "flow_calibration"] where pre[k] != nil { task[k] = J.int(pre[k]) == 1 ? 1 : 0 } }
         let data: [String: Any] = [
             "filetype": 0, "file_key": "", "file_name": "", "task_settings": task, "file_id": fileId,
             "hollow_param": NSNull(), "is_delete_file": keepFile ? 0 : 1, "matrix": "", "project_type": 1,

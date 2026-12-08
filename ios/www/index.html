@@ -68,6 +68,7 @@ button.tile:active{transform:scale(.97)}
 .spool.active{color:var(--blueT)}
 .spool.active .reel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--blue)}
 .spool .s{font-weight:500;color:var(--ink2)}.spool.active .s{color:var(--blueT);font-weight:600}
+.head2 .link{border:0;background:none;color:var(--blue);font-size:13px;font-weight:700;padding:0}
 .head2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--ink2)}
 
 .act{height:64px;border-radius:20px;background:var(--card);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -134,6 +135,24 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .modesw{display:flex;flex:none;margin-left:auto;background:var(--card);border-radius:999px;padding:3px;gap:2px}
 .modesw button{border:0;background:none;color:var(--ink2);font-size:13.5px;font-weight:700;padding:8px 13px;border-radius:999px}
 .modesw button.on{background:#3A3A3C;color:var(--ink)}
+.fcrow{display:flex;gap:10px;align-items:flex-start;background:var(--fill);border-radius:14px;padding:10px 12px;margin-top:8px}
+.fcrow .reel{margin-top:2px}.fcrow>div{flex:1;display:flex;flex-direction:column;gap:3px;font-size:13px}.fcrow>div>span{color:var(--ink2)}
+.fcrow .reel{width:22px;height:22px;flex:none}.fcalt .reel{width:14px;height:14px;flex:none;box-shadow:0 0 0 1.5px #fff}
+.fcalt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fcalt button{display:flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:7px 10px;background:var(--blue);color:#fff;font-size:12.5px;font-weight:700}
+.stage .vlay{position:absolute;top:54px;right:10px;height:38px;padding:0 11px;display:flex;align-items:center;gap:6px;border-radius:12px;border:0;background:rgba(28,28,30,.72);color:var(--ink);font-size:12.5px;font-weight:700;backdrop-filter:blur(8px);z-index:2}
+.stage .vlay.on{background:var(--blue);color:#fff}
+.laybar{position:absolute;left:8px;right:8px;bottom:8px;z-index:3;background:rgba(22,22,26,.86);backdrop-filter:blur(10px);border-radius:16px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.laybar .lrow{display:flex;align-items:center;gap:8px}
+.laybar input{flex:1}
+.laybar button{width:34px;height:34px;border-radius:10px;border:0;background:#3A3A3C;color:var(--ink);font-size:18px;font-weight:700;flex:none}
+.laybar .ltxt{font-size:12px;font-weight:600;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+.laybar .ltxt b{color:var(--ink)}
+.laybar .chg{color:#FFD60A}
+.laybar .lleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--ink2)}
+.laybar .lleg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.laybar .jmp{width:auto;height:28px;padding:0 10px;font-size:11.5px}
+.stage.lay-on .dims,.stage.lay-on .vhint,.stage.lay-on .warn,.stage.lay-on #ppNote{display:none}
 .stage .vreset{position:absolute;top:10px;right:10px;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;border:0;background:rgba(28,28,30,.72);color:var(--ink);backdrop-filter:blur(8px);z-index:2}
 /* Pro: le sezioni in schede, niente pagina da scorrere */
 .ptabs{display:none}
@@ -387,6 +406,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 .sbar i{display:block;height:100%;background:#30D158;border-radius:2px}.sbar.low i{background:#FF453A}
 #sbar0{left:7.8%}#sbar1{left:27.8%}#sbar2{left:58.6%}#sbar3{left:78.1%}
 .rinfo.warn{background:#3A1715;color:#FF6961}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:150px;margin-top:12px;align-items:end}
+.bars button{border:0;background:none;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:0;color:var(--ink2);min-width:0}
+.bars i{display:block;width:70%;border-radius:8px 8px 4px 4px;background:#3A3A3C;transition:height .25s}
+.bars button.on i{background:var(--blue)}.bars button.on{color:var(--ink)}
+.bars em{font-style:normal;font-size:10.5px;font-weight:700;white-space:nowrap}.bars span{font-size:11.5px;font-weight:600;text-transform:capitalize}
+.frow{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}.frow .reel{width:22px;height:22px;flex:none}
+.frow span{width:118px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow i{flex:1;height:8px;background:var(--fill);border-radius:4px;overflow:hidden}
+.frow u{display:block;height:100%;border-radius:4px}.frow b{width:58px;text-align:right;flex:none;font-size:12.5px}
 .stgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .stgrid div{background:var(--fill);border-radius:12px;padding:8px 6px;text-align:center}
 .stgrid b{display:block;font-size:15px;font-weight:800;white-space:nowrap}.stgrid span{font-size:11px;color:var(--ink2)}
@@ -666,6 +693,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
     <div class="stage" id="prevBox">
       <canvas id="prevCv"></canvas>
       <button class="vreset" id="vreset" type="button" aria-label="Reinquadra il modello"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+      <button class="vlay" id="vLay" type="button" hidden aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Strati</button>
+      <div class="laybar" id="layBar" hidden>
+        <div class="ltxt"><span id="layTxt"></span><span id="layInfo"></span></div>
+        <div class="lrow"><button type="button" id="layM" aria-label="Strato precedente">−</button><input type="range" id="layR" min="0" max="0" value="0" aria-label="Strato"><button type="button" id="layP" aria-label="Strato successivo">+</button></div>
+        <div class="lrow" style="justify-content:space-between"><div class="lleg" id="layLeg"></div><button type="button" class="jmp" id="layJ" hidden>Cambio colore ›</button></div>
+      </div>
       <span class="note-chip" id="ppNote"></span>
       <span class="dims" id="dims"></span>
       <span class="warn" id="warn" hidden>Non entra nel piano</span>
@@ -920,7 +953,7 @@ function onProject(p){
   if (!p) { if (!F.mqttPrint && !justSent()) F.state = 'idle'; return; }
   const st = num(p.print_status), set = obj(p.settings);
   const fresh = F.phaseAt && Date.now() - F.phaseAt < 90000;
-  if (st === 1 && num(p.pause)) F.state = 'paused';
+  if (st === 1 && num(p.pause)) { F.state = 'paused'; aiCheck(p.reason, p.error_code, p.err_code, p.code, set.err_code); }
   else if (st === 1 && fresh && F.state === 'preparing') { /* l'MQTT dice ancora preparazione: è più aggiornato */ }
   else if (PRINT_STATUS[st]) {
     // un progetto concluso subito dopo l'invio è quello vecchio: aspetto il nuovo
@@ -948,15 +981,41 @@ function onMqtt(topic, raw){
     case 'print':
       if (MQTT_STATE[m.state]) {
         F.state = MQTT_STATE[m.state]; F.mqttPrint = true; endSent(F.state);
-        if (m.state === 'stoped' && m.code && m.code !== 200) toast('La stampante ha fermato il lavoro (codice ' + m.code + ')', true);
+        if (!aiCheck(m.code, d.code, d.err_code, d.error_code) && m.state === 'stoped' && m.code && m.code !== 200) toast('La stampante ha fermato il lavoro (codice ' + m.code + ')', true);
       } else if (m.state === 'monitoring') { if (F.state === 'preparing') { F.state = 'printing'; endSent('printing'); } }
       else if (typeof m.state === 'string' && m.state && !MQTT_IGNORE.includes(m.state)) { setPhase(m.state, true); F.mqttPrint = true; }
+      if (!MQTT_STATE[m.state]) aiCheck(m.code, d.code, d.err_code, d.error_code);
       setIf('progress', d.progress); setIf('remainMin', d.remain_time); setIf('printMin', d.print_time);
       setIf('layer', d.curr_layer); setIf('totalLayers', d.total_layers);
       if (d.filename) F.filename = d.filename;
       if (d.settings) { const s2 = obj(d.settings); setIf('nozzleTarget', s2.target_nozzle_temp); setIf('bedTarget', s2.target_hotbed_temp); setIf('fan', s2.fan_speed_pct); }
       break;
   }
+}
+/* ---------- controllo AI della stampante (spaghetti, pezzo staccato, oggetto estraneo) ---------- */
+const AI_CODES = { 11801: ['Possibili “spaghetti”', 'La telecamera vede fili aggrovigliati: di solito il pezzo si è staccato dal piatto o un supporto è caduto.'],
+  11802: ['Oggetto sul piano', 'La telecamera vede qualcosa sul piatto che non dovrebbe esserci.'],
+  11803: ['Pezzo staccato dal piatto', 'Sembra che la stampa si sia mossa o staccata dal piatto.'] };
+let aiLast = { code: 0, t: 0 };
+function aiCheck(...vals){
+  for (const v of vals) { const c = num(v); if (c && AI_CODES[c]) { aiAlert(c); return true; } }
+  return false;
+}
+function aiAlert(code){
+  if (aiLast.code === code && Date.now() - aiLast.t < 10 * 60000) return; // stesso avviso: una volta sola
+  aiLast = { code, t: Date.now() };
+  const [title, why] = AI_CODES[code];
+  const paused = F.state === 'paused';
+  try { if (window.KobraAndroid && KobraAndroid.notify) KobraAndroid.notify('Kobra X: ' + title, paused ? 'Stampa in pausa: guarda la camera e decidi.' : 'Guarda la camera.'); } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  openSheet(`<h2>⚠️ ${esc(title)}</h2><p>${esc(why)} ${paused ? 'La stampante si è messa in pausa.' : 'La stampa sta continuando.'}</p>
+    <div class="sub" style="margin:6px 0 12px">Il controllo può sbagliare: guarda la camera prima di decidere.</div>
+    <button class="act" type="button" id="aiCam" style="width:100%;margin-bottom:8px">Guarda la camera</button>
+    <div style="display:flex;gap:8px"><button class="act" type="button" id="aiStop" style="flex:1;color:var(--red)">Annulla stampa</button>
+    <button class="act blue" type="button" id="aiGo" style="flex:1">${paused ? 'Riprendi' : 'Metti in pausa'}</button></div>`);
+  $('aiCam').onclick = () => { closeSheet(); openCamera(); };
+  $('aiGo').onclick = () => { closeSheet(); const p = F.state === 'paused'; cmd({cmd: p ? 'resume' : 'pause'}, p ? 'Stampa ripresa' : 'Stampa in pausa').catch(()=>{}); };
+  $('aiStop').onclick = () => { closeSheet(); $('stopBtn').click(); };
 }
 function markSent(name){
   F.sentAt = Date.now(); F.phaseLog = []; F.phaseAt = 0; F.filename = name; F.progress = 0; F.layer = null; F.remainMin = null;
@@ -1162,6 +1221,7 @@ function demoCmd(c){
 /* ---------- stampa di un modello (slicing nel telefono) ---------- */
 const P = {prof:null, calib:null, ironing:false, pattern:'grid', walls:2, speed:'standard', nozzle:null, bed:null, supportTree:false, rec:null, model:null, plate:0, gcode:null, ready:false, name:'', slot:null, material:'PLA', quality:'standard', infill:15, supports:'none', adhesion:'skirt', placed:null, readyGcode:null, auto:true, wet:false};
 window.__kxP = () => P; // solo per i test in demo
+const LAY = { on:false, tp:null, key:null, flat:false };
 let libs = null, viewer = null;
 async function ensureViewer(){
   if (viewer) return viewer;
@@ -1191,7 +1251,7 @@ function segment(el, items, cur, onPick){
   el.innerHTML = items.map(([v, l]) => `<button data-v="${esc(v)}" class="${v === cur ? 'on' : ''}">${esc(l)}</button>`).join('');
   el.querySelectorAll('button').forEach(b => b.onclick = () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); onPick(b.dataset.v); invalidate(); });
 }
-function invalidate(){ if (!P.readyGcode) { P.gcode = null; $('printBtn').hidden = true; $('sliceRes').hidden = true; $('sliceBtn').hidden = false; if ($('sliceBtn').dataset.busy !== '1') $('sliceBtn').disabled = !(P.placed && P.placed.fits); } }
+function invalidate(){ if (!P.readyGcode) { P.gcode = null; layBtn(false); $('printBtn').hidden = true; $('sliceRes').hidden = true; $('sliceBtn').hidden = false; if ($('sliceBtn').dataset.busy !== '1') $('sliceBtn').disabled = !(P.placed && P.placed.fits); } }
 function ppStatus(t, err){ $('ppStatus').textContent = t || ''; $('ppStatus').style.color = err ? 'var(--red)' : ''; }
 
 async function openModel(buf, name, calib){
@@ -1199,7 +1259,7 @@ async function openModel(buf, name, calib){
   showLoad('Apro il modello', name, null);
   cacheFile(name, buf);
   $('pp').classList.add('show'); $('ppTitle').textContent = name.replace(/\.(3mf|stl|gcode|gco)$/i, '');
-  ppStatus('Apro il modello…'); P.name = name; P.gcode = null; P.readyGcode = null; P.model = null;
+  ppStatus('Apro il modello…'); layBtn(false); LAY.key = null; LAY.tp = null; P.name = name; P.gcode = null; P.readyGcode = null; P.model = null;
   if (P.spec && !P.spec.done) P.spec.ctl.abort(); P.spec = null;
   { const pr = prefs(); P.material = pr.mat || 'PLA'; P.quality = pr.q || 'standard'; P.infill = (pr.inf != null ? pr.inf : 15); P.auto = pr.auto !== false; P.nozzle = null; P.bed = null; P.pattern = 'grid'; P.walls = 2; P.speed = 'standard'; P.supportTree = false; P.ironing = false; if ($('autoSw')) $('autoSw').classList.toggle('on', P.auto); if ($('wetSw')) $('wetSw').classList.remove('on'); P.wet = false; }
   $('printBtn').hidden = true; $('sliceRes').hidden = true; $('sliceBtn').hidden = false; $('sliceBtn').disabled = true; $('pbarBox').hidden = true;
@@ -1228,7 +1288,7 @@ async function openModel(buf, name, calib){
 }
 async function selectPlate(i){
   const {m} = await loadLibs();
-  P.plate = i; P.gcode = null; P.readyGcode = null;
+  P.plate = i; P.gcode = null; P.readyGcode = null; layBtn(false); LAY.tp = null; LAY.key = null;
   const pl = P.model.plates[i];
   if (pl.gcode && /Kobra X/i.test(P.model.printerModel || '')) {
     useReadyGcode(new TextDecoder().decode(pl.gcode), '', P.model.filamentColors, pl.thumb);
@@ -1326,10 +1386,13 @@ function useReadyGcode(text, warn, colors, thumb){
       ? `File multicolore (${tools.length} colori): assegna ogni colore a uno slot dell'ACE.`
       : 'File già preparato: va in stampa così com\'è, con il filamento che scegli.') + (warn ? ' ' + warn : '');
   const info = gcodeInfo(text); P.grams = info.grams || 0; P.minutes = info.minutes;
+  const tg = /filament used \[g\]\s*=\s*([\d.,\s]+)/.exec(text.slice(-80000));
+  P.toolGrams = P.multicolor && tg ? (arr => tools.map(t => arr[t] || 0))(tg[1].split(',').map(Number)) : null;
   $('sliceRes').hidden = !(info.minutes || info.grams);
   $('rTime').textContent = info.minutes ? fmtMin(info.minutes) : '—'; $('rGr').textContent = info.grams ? info.grams.toFixed(1) + ' g' : '—';
   $('rLay').textContent = info.layers || '—'; $('rCost').textContent = info.grams ? eur(costOf(info.grams, info.material || P.material)) : '—';
   showViewer(false, P.multicolor ? 'File multicolore già preparato.' : 'File gi\u00e0 preparato: nessuna anteprima 3D da mostrare.');
+  layBtn(true); setTimeout(filNote, 50);
   if (thumb) $('vmsg').innerHTML = '<img src="' + thumb + '" alt="" style="max-height:130px;max-width:90%;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.15)">';
   ppStatus('');
 }
@@ -1638,16 +1701,133 @@ $('sliceBtn').onclick = async () => {
     const layers = (/;LAYER_COUNT:(\d+)/.exec(r.gcode) || [])[1];
     P.minutes = r.seconds / 60;
     $('rTime').textContent = fmtMin(r.seconds / 60); $('rGr').textContent = r.grams.toFixed(1) + ' g'; $('rLay').textContent = layers || '—'; $('rCost').textContent = eur(costOf(r.grams, P.material));
-    $('sliceRes').hidden = false; $('sliceBtn').hidden = true; $('printBtn').hidden = false; $('printBtn').disabled = false;
+    $('sliceRes').hidden = false; $('sliceBtn').hidden = true; $('printBtn').hidden = false; $('printBtn').disabled = false; layBtn(true);
     ppStatus(multi ? `Pronto: ${P.mc.n} colori, ${(r.gcode.match(/^; FLUSH_START/mg) || []).length} cambi colore. Controlla che sul piano non ci sia niente e avvia.` : 'Pronto. Controlla che sul piano non ci sia niente e avvia.');
+    filNote();
     if (W.on) wizGo('ready');
   } catch (e) { P.spec = null; ppStatus('Preparazione non riuscita: ' + (e.message || e), true); $('sliceBtn').disabled = false; if (W.on) wizGo('det'); }
   $('sliceBtn').dataset.busy = ''; $('pbarBox').hidden = true;
 };
 
+/* ---------- controllo filamento prima di stampare ---------- */
+const SPOOL_G = 1000;
+const slotGrams = sl => sl && sl.left != null && isFinite(sl.left) && sl.left > 0 ? sl.left / 100 * SPOOL_G : (sl && sl.left === 0 ? 0 : null);
+const sameMat = (a, b) => (a || '').toUpperCase().replace(/[^A-Z]/g, '') === (b || '').toUpperCase().replace(/[^A-Z]/g, '');
+// restituisce i problemi: [{ tool (null = colore unico), slot, need, have, alt: [slot] }]
+function filCheck(){
+  const slots = F.slots || []; if (!slots.length || !P.gcode) return [];
+  const need = {}; // slot -> grammi
+  const toolsOf = {};
+  if (P.multicolor && P.cmap) {
+    (P.tools || []).forEach((t, i) => { const si = P.cmap[i] ?? 0, g = P.toolGrams ? +(P.toolGrams[i] || 0) : 0; need[si] = (need[si] || 0) + g; (toolsOf[si] = toolsOf[si] || []).push(i); });
+  } else if (P.slot != null) {
+    const g = P.grams || +(/filament used \[g\]\s*=\s*([\d.]+)/.exec(P.gcode) || [0, 0])[1] || 0;
+    need[P.slot] = g; toolsOf[P.slot] = [null];
+  }
+  const used = new Set(Object.keys(need).map(Number)), out = [];
+  for (const k of Object.keys(need)) {
+    const si = +k, sl = slots[si], have = slotGrams(sl), g = need[si] * 1.1 + 5; // 10% + 5 g di margine (spurgo, gonna)
+    if (have == null || need[si] <= 0 || have >= g) continue;
+    const alt = slots.map((x, j) => j).filter(j => !used.has(j) && sameMat(slots[j].type, sl.type) && (slotGrams(slots[j]) ?? 0) >= g);
+    out.push({ tools: toolsOf[si], slot: si, need: need[si], have, alt });
+  }
+  return out;
+}
+const reelSw = sl => `<span class="reel" style="background:${sl && /^#[0-9a-f]{6}$/i.test(sl.color) ? sl.color : '#8e8e93'}"></span>`;
+function filWarnText(iss){
+  const slots = F.slots || [];
+  return iss.map(x => `Slot ${x.slot + 1} (${esc(slots[x.slot].type || '?')}): servono ~${Math.round(x.need)} g, ne restano ~${Math.round(x.have)} g`).join(' · ');
+}
+// mostra il foglio; risolve true se si può stampare
+function filAsk(iss){
+  return new Promise(res => {
+    const slots = F.slots || [];
+    let done = false; const fin = v => { if (done) return; done = true; closeSheet(); $('scrim').removeEventListener('click', onScrim); res(v); };
+    const onScrim = () => fin(false);
+    openSheet(`<h2>Filamento forse non basta</h2><p>La bobina potrebbe finire a metà stampa. La percentuale dell'ACE è una stima, quindi controlla a occhio.</p>
+      ${iss.map((x, n) => `<div class="fcrow">${reelSw(slots[x.slot])}<div><b>Slot ${x.slot + 1} · ${esc(slots[x.slot].type || '?')}${x.tools[0] != null ? ` · colore ${x.tools.map(t => t + 1).join(', ')}` : ''}</b><span>servono ~${Math.round(x.need)} g, ne restano ~${Math.round(x.have)} g</span>
+        ${x.alt.length ? `<div class="fcalt">${x.alt.map(j => `<button type="button" data-n="${n}" data-j="${j}">${reelSw(slots[j])}Usa slot ${j + 1} · ~${Math.round(slotGrams(slots[j]))} g</button>`).join('')}</div>` : '<span class="sub">Nessun altro slot con lo stesso materiale e abbastanza filo.</span>'}</div></div>`).join('')}
+      <div style="display:flex;gap:8px;margin-top:14px"><button class="act" type="button" id="fcNo" style="flex:1">Annulla</button><button class="act blue" type="button" id="fcGo" style="flex:1">Stampa comunque</button></div>`);
+    $('scrim').addEventListener('click', onScrim);
+    $('fcNo').onclick = () => fin(false);
+    $('fcGo').onclick = () => fin(true);
+    $('sheet').querySelectorAll('.fcalt button').forEach(b => b.onclick = () => {
+      const x = iss[+b.dataset.n], j = +b.dataset.j;
+      if (x.tools[0] == null) { P.slot = j; renderSlotPick(); }
+      else { x.tools.forEach(t => P.cmap[t] = j); renderColorMap(P.tools, P._cols); }
+      if (!P.readyGcode) updateColor();
+      if (LAY.on) layOff();
+      const left = filCheck();
+      if (!left.length) { toast('Slot cambiato: ora il filamento basta'); fin(true); }
+      else { closeSheet(); done = true; $('scrim').removeEventListener('click', onScrim); filAsk(left).then(res); }
+    });
+  });
+}
+function filNote(){
+  const iss = filCheck();
+  if (iss.length) ppStatus('Attenzione, il filamento potrebbe non bastare. ' + filWarnText(iss), true);
+  return iss;
+}
+
+/* ---------- anteprima strati ---------- */
+function layBtn(show){ $('vLay').hidden = !show; if (!show) layOff(); }
+function layOff(){
+  if (!LAY.on) return;
+  LAY.on = false; $('vLay').classList.remove('on'); $('vLay').setAttribute('aria-pressed','false');
+  $('layBar').hidden = true; $('prevBox').classList.remove('lay-on');
+  if (viewer) viewer.setToolpath(null);
+  if (LAY.flat) { showViewer(false); $('vmsg').innerHTML = LAY.msg || ''; }
+}
+function layColors(){
+  if (!(P.tools && P.tools.length > 1)) return null;
+  const slots = F.slots || [];
+  return P.tools.map((t, i) => { const sl = slots[(P.cmap || [])[i] ?? -1]; return sl && /^#[0-9a-f]{6}$/i.test(sl.color) ? sl.color : ((P._cols || [])[i] || '#9aa0b0'); });
+}
+async function layOn(){
+  if (!P.gcode) return;
+  $('vLay').disabled = true; ppStatus('Leggo i percorsi dell\'ugello…');
+  try {
+    const [{ parseToolpath, TYPE_COLORS, TYPE_NAMES }] = await Promise.all([import('./slicer/kobra-toolpath.js'), ensureViewer()]);
+    const cols = layColors(), key = P.gcode.length + '|' + (cols || []).join(',');
+    await new Promise(r => setTimeout(r, 30));
+    if (LAY.key !== key) { LAY.tp = parseToolpath(P.gcode, cols); LAY.key = key; }
+    const tp = LAY.tp;
+    if (!tp.layers.length) { ppStatus('In questo file non trovo gli strati da mostrare.', true); return; }
+    LAY.flat = $('prevBox').classList.contains('flat');
+    if (LAY.flat) { LAY.msg = $('vmsg').innerHTML; showViewer(true); }
+    LAY.on = true; $('vLay').classList.add('on'); $('vLay').setAttribute('aria-pressed','true');
+    $('prevBox').classList.add('lay-on'); $('layBar').hidden = false;
+    viewer.resize(); viewer.setToolpath(tp);
+    const r = $('layR'); r.max = tp.layers.length - 1; r.value = r.max; rangeFill && rangeFill(r);
+    const chg = tp.layers.filter(l => l.change).length;
+    $('layJ').hidden = !chg;
+    $('layLeg').innerHTML = cols
+      ? cols.map((c, i) => `<span><i style="background:${c}"></i>Colore ${i + 1}</span>`).join('')
+      : [...new Set(tp.types.map(t => TYPE_NAMES[t]).filter(Boolean))].map(n => { const t = tp.types.find(x => TYPE_NAMES[x] === n); return `<span><i style="background:${TYPE_COLORS[t]}"></i>${n}</span>`; }).join('');
+    layShow(+r.value);
+    ppStatus(chg ? `Scorri gli strati: ${chg} cambi colore, segnati in giallo.` : 'Scorri gli strati per vedere il percorso dell\'ugello.');
+  } catch (e) { ppStatus('Anteprima strati non riuscita: ' + (e.message || e), true); }
+  finally { $('vLay').disabled = false; }
+}
+function layShow(i){
+  const L = LAY.tp && LAY.tp.layers; if (!L) return;
+  i = Math.max(0, Math.min(L.length - 1, i)); $('layR').value = i; if (window.rangeFill) rangeFill($('layR'));
+  viewer.setLayer(i);
+  const l = L[i];
+  $('layTxt').innerHTML = `Strato <b>${i + 1}</b> di ${L.length}`;
+  $('layInfo').innerHTML = (l.change ? '<span class="chg">● cambio colore · </span>' : '') + l.z.toFixed(2).replace('.', ',') + ' mm';
+}
+$('vLay').onclick = () => LAY.on ? layOff() : layOn();
+$('layR').oninput = e => layShow(+e.target.value);
+$('layM').onclick = () => layShow(+$('layR').value - 1);
+$('layP').onclick = () => layShow(+$('layR').value + 1);
+$('layJ').onclick = () => { const L = LAY.tp.layers, c = +$('layR').value; let j = L.findIndex((l, k) => k > c && l.change); if (j < 0) j = L.findIndex(l => l.change); if (j >= 0) layShow(j); };
+
 $('printBtn').onclick = async () => {
   if (!P.gcode) return;
   if (ACTIVE.includes(F.state)) { ppStatus('La stampante sta già lavorando: aspetta che finisca.', true); return; }
+  const iss = filCheck();
+  if (iss.length && !(await filAsk(iss))) { ppStatus('Stampa non avviata: cambia bobina o slot e riprova.'); return; }
   const slots = F.slots || [];
   let ams = null;
   if (P.multicolor) {
@@ -1671,7 +1851,11 @@ $('printBtn').onclick = async () => {
     markSent(P.name);
     const gU = P.grams || +(/filament used \[g\]\s*=\s*([\d.]+)/.exec(P.gcode) || [0, 0])[1] || 0;
     if (P.calib) savePrefs({ lastCalib: Object.assign({}, P.calib, { t: Date.now() }) });
-    histAdd('print', P.name, { g: +gU.toFixed(1), min: Math.round(P.minutes || 0), cost: +costOf(gU, P.material).toFixed(2), mat: P.material });
+    const fil = (ams || []).map(a => ({ mat: a.material_type || P.material, color: '#' + (a.ams_color || [128,128,128]).map(v => (+v).toString(16).padStart(2, '0')).join(''), g: a.filament_used || 0 }));
+    const sl0 = (F.slots || [])[P.slot];
+    statsAll(); // crea l'archivio dalla cronologia prima di aggiungere questa stampa
+    histAdd('print', P.name, { g: +gU.toFixed(1), min: Math.round(P.minutes || 0), cost: +costOf(gU, P.material).toFixed(2), mat: P.material, col: sl0 && !P.multicolor ? sl0.color : '' });
+    statsAdd({ g: gU, min: Math.round(P.minutes || 0), cost: costOf(gU, P.material), fil: fil.length ? fil : [{ mat: P.material, color: '', g: gU }] });
     $('pp').classList.remove('show');
   } catch (e) { ppStatus('Non sono riuscito ad avviare la stampa: ' + (e.message || e), true); $('printBtn').disabled = false; }
   $('pbarBox').hidden = true;
@@ -1684,7 +1868,7 @@ $('prevCv').addEventListener('pointerdown', () => { $('vhint').style.opacity = '
 $('vhint').style.transition = 'opacity .3s';
 function fadeHint(){ setTimeout(() => { if ($('vhint')) $('vhint').style.opacity = '0'; }, 4000); }
 $('vreset').onclick = () => viewer && viewer.resetView();
-$('ppClose').onclick = () => { $('pp').classList.remove('show'); wizOff(); if (P.spec && !P.spec.done) P.spec.ctl.abort(); P.spec = null; };
+$('ppClose').onclick = () => { layOff(); $('pp').classList.remove('show'); wizOff(); if (P.spec && !P.spec.done) P.spec.ctl.abort(); P.spec = null; };
 $('fileIn').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) { histAdd('file', f.name); openModel(await f.arrayBuffer(), f.name); } };
 $('mwBtn').onclick = () => { if (window.KobraAndroid) KobraAndroid.openMakerWorld(); else window.open('https://makerworld.com/it', '_blank'); };
 window.onOpenFile = async e => {
@@ -1872,15 +2056,62 @@ function gcodeInfo(text){
   const mt = /;\s*filament_type\s*=\s*([A-Za-z+\- ]+)/.exec(tail);
   return { grams, minutes, layers, material: mt ? mt[1].split(/[;,]/)[0].trim() : null };
 }
+/* ---------- statistiche mensili ---------- */
+const mKey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+function statsAll(){
+  let st = null; try { st = JSON.parse(localStorage.getItem('kx_stats') || 'null'); } catch (e) {}
+  if (!st) { // prima volta: riparto dalla cronologia che c'era già
+    st = {};
+    for (const x of hist().filter(x => x.type === 'print').reverse()) statsPut(st, x.t, { g: x.g, min: x.min, cost: x.cost, fil: x.g ? [{ mat: x.mat || 'PLA', color: x.col || '', g: x.g }] : [] });
+    try { localStorage.setItem('kx_stats', JSON.stringify(st)); } catch (e) {}
+  }
+  return st;
+}
+function statsPut(st, t, e){
+  const k = mKey(t), m = st[k] || (st[k] = { n: 0, g: 0, min: 0, cost: 0, fil: {} });
+  m.n++; m.g += +e.g || 0; m.min += +e.min || 0; m.cost += +e.cost || 0;
+  for (const f of e.fil || []) { const fk = (f.mat || 'PLA').toUpperCase() + '|' + (f.color || '').toLowerCase(); m.fil[fk] = +((m.fil[fk] || 0) + (+f.g || 0)).toFixed(1); }
+  m.g = +m.g.toFixed(1); m.cost = +m.cost.toFixed(2);
+}
+function statsAdd(e){ const st = statsAll(); statsPut(st, Date.now(), e); try { localStorage.setItem('kx_stats', JSON.stringify(st)); } catch (er) {} }
+const fmtG = g => g >= 1000 ? (g / 1000).toFixed(2).replace('.', ',') + ' kg' : Math.round(g) + ' g';
+const fmtH = mi => mi >= 60 ? Math.floor(mi / 60) + ' h' + (mi % 60 >= 1 && mi < 600 ? ' ' + Math.round(mi % 60) + "'" : '') : Math.round(mi) + ' min';
 function renderStats(){
   const el = $('statsCard'); if (!el) return;
-  const now = new Date(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-  const pr = hist().filter(x => x.type === 'print' && x.t >= m0);
-  const g = pr.reduce((a, x) => a + (x.g || 0), 0), c = pr.reduce((a, x) => a + (x.cost || 0), 0), mi = pr.reduce((a, x) => a + (x.min || 0), 0);
+  const now = new Date(), m = statsAll()[mKey(now)] || { n: 0, g: 0, min: 0, cost: 0 };
   const mese = now.toLocaleDateString('it-IT', { month: 'long' });
-  el.innerHTML = `<div class="head2" style="margin-bottom:8px"><span>Questo mese · ${mese}</span></div><div class="stgrid">
-    <div><b>${pr.length}</b><span>stampe</span></div><div><b>${g >= 1000 ? (g / 1000).toFixed(2).replace('.', ',') + ' kg' : Math.round(g) + ' g'}</b><span>filamento</span></div>
-    <div><b>${eur(c)}</b><span>spesa</span></div><div><b>${mi >= 60 ? Math.floor(mi / 60) + ' h' : Math.round(mi) + ' min'}</b><span>di stampa</span></div></div>`;
+  el.innerHTML = `<div class="head2" style="margin-bottom:8px"><span>Questo mese · ${mese}</span><button class="link" type="button" id="statsMore">Statistiche ›</button></div><div class="stgrid">
+    <div><b>${m.n}</b><span>stampe</span></div><div><b>${fmtG(m.g)}</b><span>filamento</span></div>
+    <div><b>${eur(m.cost)}</b><span>spesa</span></div><div><b>${fmtH(m.min)}</b><span>di stampa</span></div></div>`;
+  $('statsMore').onclick = openStats;
+}
+function openStats(){
+  const st = statsAll(), now = new Date(), months = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ d, m: st[mKey(d)] || { n: 0, g: 0, min: 0, cost: 0, fil: {} } }); }
+  let sel = months.length - 1, metric = 'g';
+  const MET = { g: ['Filamento', fmtG], min: ['Ore', fmtH], cost: ['Spesa', eur], n: ['Stampe', v => v] };
+  const allFil = {}; for (const k of Object.keys(st)) for (const [fk, g] of Object.entries(st[k].fil || {})) allFil[fk] = (allFil[fk] || 0) + g;
+  const tot = Object.values(st).reduce((a, m) => ({ n: a.n + m.n, g: a.g + m.g, min: a.min + m.min, cost: a.cost + m.cost }), { n: 0, g: 0, min: 0, cost: 0 });
+  const filRows = fil => { const e = Object.entries(fil || {}).sort((a, b) => b[1] - a[1]); if (!e.length) return '<div class="sub">Nessun dato.</div>';
+    const max = e[0][1]; return e.map(([k, g]) => { const [mat, col] = k.split('|'); return `<div class="frow">${reelSw({ color: col })}<span>${esc(mat)}</span><i><u style="width:${Math.max(4, g / max * 100)}%;background:${/^#[0-9a-f]{6}$/.test(col) ? col : '#8e8e93'}"></u></i><b>${fmtG(g)}</b></div>`; }).join(''); };
+  const slots = F.slots || [];
+  const spools = slots.length ? slots.map((sl, i) => { const fk = (sl.type || 'PLA').toUpperCase() + '|' + (sl.color || '').toLowerCase(), used = allFil[fk] || 0, have = slotGrams(sl);
+    return `<div class="frow">${reelSw(sl)}<span>Slot ${i + 1} · ${esc(sl.type || 'Vuoto')}</span><i><u style="width:${sl.left != null ? Math.max(0, Math.min(100, sl.left)) : 0}%;background:${sl.left != null && sl.left < 15 ? 'var(--red)' : 'var(--green, #30D158)'}"></u></i><b>${sl.left != null ? Math.round(sl.left) + '%' : '—'}</b></div>
+      <div class="sub" style="margin:-2px 0 6px 32px">${have != null ? '~' + Math.round(have) + ' g rimasti · ' : ''}${used ? fmtG(used) + ' usati con l\'app' : 'mai usata per stampe dall\'app'}</div>`; }).join('') : '<div class="sub">Collega l\'ACE per vedere le bobine.</div>';
+  const draw = () => {
+    const [lab, fmt] = MET[metric], max = Math.max(1e-9, ...months.map(x => x.m[metric] || 0)), cur = months[sel];
+    $('stBody').innerHTML = `<div class="pre" id="stMet">${Object.entries(MET).map(([k, v]) => `<button type="button" data-k="${k}" class="${k === metric ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
+      <div class="bars">${months.map((x, i) => `<button type="button" data-i="${i}" class="${i === sel ? 'on' : ''}"><em>${(x.m[metric] || 0) ? fmt(x.m[metric]) : ''}</em><i style="height:${Math.max(2, (x.m[metric] || 0) / max * 100)}%"></i><span>${x.d.toLocaleDateString('it-IT', { month: 'short' })}</span></button>`).join('')}</div>
+      <div class="head2" style="margin:14px 0 8px"><span>${cur.d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}</span></div>
+      <div class="stgrid"><div><b>${cur.m.n}</b><span>stampe</span></div><div><b>${fmtG(cur.m.g)}</b><span>filamento</span></div><div><b>${eur(cur.m.cost)}</b><span>spesa</span></div><div><b>${fmtH(cur.m.min)}</b><span>di stampa</span></div></div>
+      <div class="head2" style="margin:14px 0 6px"><span>Filamento usato nel mese</span></div>${filRows(cur.m.fil)}
+      <div class="head2" style="margin:14px 0 6px"><span>Bobine nell'ACE</span></div>${spools}
+      <div class="sub" style="margin-top:12px">Da quando usi l'app: ${tot.n} stampe · ${fmtG(tot.g)} · ${fmtH(tot.min)} · ${eur(tot.cost)}. Contano le stampe avviate da qui.</div>`;
+    $('stBody').querySelectorAll('#stMet button').forEach(b => b.onclick = () => { metric = b.dataset.k; draw(); });
+    $('stBody').querySelectorAll('.bars button').forEach(b => b.onclick = () => { sel = +b.dataset.i; draw(); });
+  };
+  openSheet('<h2>Statistiche</h2><p>Ultimi 6 mesi</p><div id="stBody"></div>');
+  draw();
 }
 function renderPrices(){
   const el = $('priceList'); if (!el) return; const pr = prices();
@@ -2007,8 +2238,9 @@ let camTrack = null, camWaiters = [];
 function camReady(){ camWaiters.splice(0).forEach(f => f()); }
 // opzioni che la stampante esegue prima del primo strato (task_settings del cloud Anycubic)
 const PRE_OPTS = [
-  { k: 'lvl', label: 'Livella piatto', def: true, info: 'La stampante misura il piatto con il sensore prima di partire. Lascialo acceso se hai spostato o pulito il piatto, o se il primo strato non attacca bene. Spento risparmi circa 2–3 minuti.' },
-  { k: 'flow', label: 'Calibra flusso', def: false, info: 'La stampante misura quanto filamento esce davvero e corregge il flusso. Utile con una bobina nuova o di marca diversa. Aggiunge qualche minuto.' },
+  { k: 'lvl', short: 'Livella', label: 'Livella piatto', def: true, info: 'La stampante misura il piatto con il sensore prima di partire. Lascialo acceso se hai spostato o pulito il piatto, o se il primo strato non attacca bene. Spento risparmi circa 2–3 minuti.' },
+  { k: 'flow', short: 'Flusso', label: 'Calibra flusso', def: false, info: 'La stampante misura quanto filamento esce davvero e corregge il flusso. Utile con una bobina nuova o di marca diversa. Aggiunge qualche minuto.' },
+  { k: 'ai', short: 'Controllo AI', label: 'Controllo AI', def: true, info: 'La telecamera della stampante guarda la stampa: se vede “spaghetti” di filo, il pezzo staccato dal piatto o un oggetto sul piano, mette in pausa e qui ti arriva l\'avviso per riprendere o annullare.' },
   { k: 'tl', label: 'Timelapse', def: false, info: 'La telecamera registra il video della stampa. Il video resta sulla stampante e lo vedi nell\'app Anycubic.' }
 ];
 const preVal = k => { const P = prefs(); if (k === 'tl') return !!P.tl; const o = P.pre || {}; return o[k] != null ? !!o[k] : PRE_OPTS.find(x => x.k === k).def; };
@@ -2017,8 +2249,8 @@ function preToggle(k){
   else savePrefs({ pre: Object.assign({}, prefs().pre, { [k]: !preVal(k) }) });
 }
 // mando livellamento/flusso alla stampante solo se l'utente li ha toccati almeno una volta: altrimenti decide il firmware
-function preSettings(){ const o = prefs().pre; if (!o) return null; return { auto_leveling: preVal('lvl') ? 1 : 0, flow_calibration: preVal('flow') ? 1 : 0 }; }
-function preChipsHtml(){ return PRE_OPTS.map(o => `<button class="pchip${preVal(o.k) ? ' on' : ''}" data-k="${o.k}" type="button">${o.label}</button>`).join(''); }
+function preSettings(){ const o = prefs().pre, r = { ai_detect: preVal('ai') ? 1 : 0 }; if (o && (o.lvl != null || o.flow != null)) Object.assign(r, { auto_leveling: preVal('lvl') ? 1 : 0, flow_calibration: preVal('flow') ? 1 : 0 }); return r; }
+function preChipsHtml(){ return PRE_OPTS.map(o => `<button class="pchip${preVal(o.k) ? ' on' : ''}" data-k="${o.k}" type="button">${o.short || o.label}</button>`).join(''); }
 function bindPreChips(box){
   box.innerHTML = preChipsHtml();
   box.querySelectorAll('.pchip').forEach(b => b.onclick = () => { preToggle(b.dataset.k); b.classList.toggle('on', preVal(b.dataset.k)); });

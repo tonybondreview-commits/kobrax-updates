@@ -1,6 +1,6 @@
 {
-  "versionCode": 29,
-  "versionName": "2.5.0",
+  "versionCode": 30,
+  "versionName": "2.6.0",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Non chiede più il token quando scade la sessione: rifà l'accesso da sola"
+  "notes": "Anteprima strato per strato, avviso se il filamento non basta, controllo AI spaghetti, statistiche mensili"
 }
