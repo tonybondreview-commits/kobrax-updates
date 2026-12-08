@@ -14,6 +14,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Certificato client Anycubic (dal segreto del repository)
         env:
@@ -52,7 +54,15 @@ jobs:
           VER=$(grep MARKETING_VERSION ios/project.yml | head -1 | sed 's/.*"\(.*\)"/\1/')
           gh release delete ios-latest --yes --cleanup-tag || true
           gh release create ios-latest ios/KobraX.ipa --title "Kobra X per iPhone $VER" \
-            --notes "Installa KobraX.ipa con Sideloadly dal PC. Build ${GITHUB_SHA::7}."
+            --notes "Installa KobraX.ipa con SideStore (sorgente: https://raw.githubusercontent.com/${{ github.repository }}/main/sidestore.json) o con Sideloadly dal PC. Build ${GITHUB_SHA::7}."
+
+      - name: Aggiorna la sorgente SideStore
+        run: |
+          python3 ios/make-source.py
+          git config user.name "ios-ci"; git config user.email "ios-ci@users.noreply.github.com"
+          git add sidestore.json
+          git commit -qm "sidestore.json: build ${GITHUB_SHA::7}" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
 
       - name: Salva il registro dell'errore (per la diagnosi)
         if: failure()

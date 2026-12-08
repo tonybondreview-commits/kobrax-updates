@@ -146,6 +146,57 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         else { emit(["kind": "status", "error": e.localizedDescription]) }
     }
 
+    // ---- aggiornamenti: sorgente SideStore pubblicata dalla build su GitHub ----
+    static let sourceURL = "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/sidestore.json"
+    static let releasePage = "https://github.com/tonybondreview-commits/kobrax-updates/releases/tag/ios-latest"
+    private var buildNumber: Int { Int(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") ?? 0 }
+
+    /// true se a è una versione più nuova di b ("2.6.1" > "2.6.0")
+    static func newer(_ a: String, _ b: String) -> Bool {
+        let x = a.split(separator: ".").map { Int($0) ?? 0 }, y = b.split(separator: ".").map { Int($0) ?? 0 }
+        for i in 0..<max(x.count, y.count) { let p = i < x.count ? x[i] : 0, q = i < y.count ? y[i] : 0; if p != q { return p > q } }
+        return false
+    }
+
+    private func checkUpdate(silent: Bool) {
+        var req = URLRequest(url: URL(string: Self.sourceURL)!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        URLSession.shared.dataTask(with: req) { [weak self] data, resp, err in
+            guard let self = self else { return }
+            guard let data = data, (resp as? HTTPURLResponse)?.statusCode == 200,
+                  let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let app = (j["apps"] as? [[String: Any]])?.first,
+                  let v = (app["versions"] as? [[String: Any]])?.first,
+                  let ver = v["version"] as? String else {
+                if !silent { self.emit(["kind": "update", "error": "Controllo non riuscito: riprova più tardi"]) }
+                return
+            }
+            let build = Int(v["buildVersion"] as? String ?? "") ?? 0
+            let avail = Self.newer(ver, self.versionName) || (ver == self.versionName && build > self.buildNumber)
+            if avail {
+                let ipa = v["downloadURL"] as? String ?? ""
+                self.emit(["kind": "update", "available": true, "version": ver, "notes": v["localizedDescription"] as? String ?? "", "url": ipa])
+            } else {
+                self.emit(["kind": "update", "available": false, "silent": silent])
+            }
+        }.resume()
+    }
+
+    /// Apre SideStore sull'IPA nuova; se SideStore non c'è, apre la pagina di GitHub.
+    private func startUpdate(_ ipa: String) {
+        let enc = ipa.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        let fallback = URL(string: Self.releasePage)!
+        DispatchQueue.main.async {
+            guard !ipa.isEmpty, let side = URL(string: "sidestore://install?url=" + enc) else { UIApplication.shared.open(fallback); return }
+            UIApplication.shared.open(side, options: [:]) { ok in
+                if !ok {
+                    self.emit(["kind": "toast", "text": "SideStore non è installato: apro la pagina di download"])
+                    UIApplication.shared.open(fallback)
+                }
+            }
+        }
+    }
+
     private var versionName: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "" }
 
     // MARK: cloud
@@ -162,6 +213,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             UserDefaults.standard.set(Int(printerId), forKey: "printer_id")
             emit(["kind": "printerList", "data": p])
             emit(["kind": "config", "notify": false, "version": versionName + " iOS", "updateUrl": ""])
+            checkUpdate(silent: true)
             started = true
             refresh()
             for o in [AnycubicCloud.ORDER_QUERY_PERIPHERALS, AnycubicCloud.ORDER_GET_LIGHT] { try? cloud.queryOrder(printerId, o) }
@@ -241,8 +293,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             if (cloud.accessToken ?? "").isEmpty { emit(["kind": "needToken"]) } else { io.async { self.start() } }
         case "openMakerWorld": openMakerWorld(nil)
         case "openMakerWorldUrl": if s(0).hasPrefix("https://makerworld.com/") { openMakerWorld(s(0)) }
-        case "checkUpdate", "startUpdate", "setUpdateUrl":
-            emit(["kind": "update", "error": "Su iPhone gli aggiornamenti si installano dal PC con Sideloadly: scarica il nuovo KobraX.ipa da GitHub."])
+        case "checkUpdate": checkUpdate(silent: false)
+        case "startUpdate": startUpdate(s(0))
+        case "setUpdateUrl": break
         case "savePhoto": savePhoto(dataUrl: s(1))
         case "setNotify":
             if J.bool(a.first) { emit(["kind": "toast", "text": "Su iPhone le notifiche con l'app chiusa non sono ancora disponibili"]) }

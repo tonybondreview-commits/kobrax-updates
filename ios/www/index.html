@@ -1530,7 +1530,7 @@ if (IS_IOS) {
   // niente zoom della pagina col pizzico o il doppio tocco: si zooma solo il modello 3D
   ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
   $('certCard').hidden = false; $('notifyCard').hidden = true; $('avvLbl').hidden = true;
-  $('updBtn').closest('.card').hidden = true;
+  $('updSrc').hidden = true; // su iPhone la sorgente è quella di SideStore
   $('certIn').onchange = async e => {
     const f = e.target.files && e.target.files[0]; e.target.value = '';
     if (!f) return;
@@ -1899,7 +1899,8 @@ function onUpdate(e){
   U.busy=false; b.disabled=false;
   if (e.error){ b.textContent='Riprova'; toast(e.error); return; }
   if (e.available){ U.apk=e.url||''; b.textContent='Aggiorna a '+(e.version||''); b.classList.add('red');
-    if (e.notes) $('verSub').textContent='Novità: '+e.notes; }
+    if (e.notes) $('verSub').textContent='Novità: '+e.notes;
+    if (U.told !== e.version) { U.told = e.version; toast('Nuova versione ' + (e.version || '') + ': aggiornala da Impostazioni'); } }
   else { b.textContent='Aggiornata'; b.classList.remove('red'); if(!e.silent) toast('Hai già l'+String.fromCharCode(39)+'ultima versione'); setTimeout(()=>{b.textContent='Controlla';},1800); }
 }
 $('updBtn').onclick = () => {
