@@ -13,7 +13,7 @@ export class Viewer {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
     this.scene = new THREE.Scene();
-    const dark = true;
+    const dark = document.documentElement.dataset.theme !== 'vetrina';
     this.scene.fog = null;
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 1, 4000);
@@ -49,6 +49,12 @@ export class Viewer {
     this._bind();
     this.resize();
     this.apply();
+  }
+
+  /** Cambio tema: rifaccio il piatto con i colori chiari o scuri. */
+  setDark(dark) {
+    if (this.plate) { this.scene.remove(this.plate); this.plate.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.plate = null; }
+    this.buildPlate(dark); this.render();
   }
 
   buildPlate(dark) {
