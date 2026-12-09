@@ -1,6 +1,6 @@
 {
-  "versionCode": 35,
-  "versionName": "2.9.0",
+  "versionCode": 36,
+  "versionName": "2.9.1",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Temi Officina e Vetrina con disposizione propria, stampante animata mentre stampa, luce e camera a schermo intero sistemate, anteprima strati a tutto schermo"
+  "notes": "Officina: stampante intera nella home. iPhone: il tempo reale riprova da solo se l'accesso viene rifiutato"
 }

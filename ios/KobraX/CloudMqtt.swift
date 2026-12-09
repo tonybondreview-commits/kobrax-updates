@@ -125,6 +125,8 @@ final class CloudMqtt {
     }
 
     // MARK: connessione
+    private var refused = 0
+
     func connect(machineType: String, printerKey: String) {
         queue.async {
             self.machineType = machineType; self.printerKey = printerKey
@@ -142,7 +144,7 @@ final class CloudMqtt {
             self.closeConn()
             self.running = true
             self.machineType = machineType; self.printerKey = printerKey
-            self.retryDelay = 3
+            self.retryDelay = 3; self.refused = 0
             self.session()
         }
     }
@@ -241,12 +243,21 @@ final class CloudMqtt {
         switch header & 0xF0 {
         case 0x20:
             if body.count < 2 || body[1] != 0 {
-                running = false
-                onStatus(false, "Accesso MQTT rifiutato (codice \(body.count > 1 ? Int(body[1]) : -1))")
-                closeConn()
+                // rifiutato (di solito la sessione del cloud è cambiata): ricontrollo il login e riprovo, al massimo qualche volta
+                let code = body.count > 1 ? Int(body[1]) : -1
+                refused += 1
+                if refused > 5 {
+                    running = false
+                    onStatus(false, "Tempo reale non disponibile (accesso rifiutato, codice \(code)): i dati arrivano comunque ogni pochi secondi")
+                    closeConn()
+                    return
+                }
+                try? cloud.ensureAuth()
+                retryDelay = max(retryDelay, 15)
+                scheduleRetry(refused > 1 ? "Riconnessione al tempo reale…" : nil)
                 return
             }
-            retryDelay = 3
+            retryDelay = 3; refused = 0
             let topics = ["\(Self.prefix)/printer/app/\(machineType)/\(printerKey)/#",
                           "\(Self.prefix)/+/public/\(machineType)/\(printerKey)/#"]
             var sub = Data([0, 1])
