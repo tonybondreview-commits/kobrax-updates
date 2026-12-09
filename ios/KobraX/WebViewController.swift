@@ -255,7 +255,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         case "fan": try cloud.printerOrder(printerId, AnycubicCloud.ORDER_SET_FAN, ["fan_speed_pct": v])
         case "light":
             let on = J.bool(c["on"])
-            try cloud.printerOrder(printerId, AnycubicCloud.ORDER_SET_LIGHT, ["type": J.int(c["type"]) ?? 1, "status": on ? 1 : 0, "brightness": on ? (J.int(c["brightness"]) ?? 100) : 0])
+            // tipo della luce: quello che la stampante ha comunicato, altrimenti provo 3 (luce camera) e 1
+            var types = (c["types"] as? [Any] ?? []).compactMap { J.int($0) }
+            if types.isEmpty { types = [J.int(c["type"]) ?? 3] }
+            var last: Error? = nil; var okAny = false
+            for t in types {
+                do { try cloud.lightOrder(printerId, projectId, ["type": t, "status": on ? 1 : 0, "brightness": on ? (J.int(c["brightness"]) ?? 100) : 0]); okAny = true }
+                catch { last = error }
+            }
+            if !okAny, let e = last { throw e }
         case "camera": return try cloud.openCamera(printerId)
         case "dryStart": try cloud.drying(printerId, on: true, temp: J.int(c["temp"]) ?? 45, minutes: J.int(c["minutes"]) ?? 360)
         case "dryStop": try cloud.drying(printerId, on: false, temp: 0, minutes: 0)
@@ -551,7 +559,7 @@ final class AssetSchemeHandler: NSObject, WKURLSchemeHandler {
         let ext = file.pathExtension.lowercased()
         let mime = ["html": "text/html; charset=utf-8", "js": "application/javascript; charset=utf-8", "mjs": "application/javascript; charset=utf-8",
                     "css": "text/css; charset=utf-8", "wasm": "application/wasm", "png": "image/png", "jpg": "image/jpeg",
-                    "svg": "image/svg+xml", "json": "application/json"][ext] ?? "application/octet-stream"
+                    "svg": "image/svg+xml", "json": "application/json", "woff2": "font/woff2"][ext] ?? "application/octet-stream"
         let r = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
                                 headerFields: ["Content-Type": mime, "Content-Length": String(data.count), "Access-Control-Allow-Origin": "*", "Cache-Control": "no-cache"])!
         task.didReceive(r)

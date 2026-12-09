@@ -187,6 +187,10 @@ final class AnycubicCloud {
     func dataOrder(_ printerId: Int64, _ orderId: Int, _ data: [String: Any]?) throws {
         try sendOrder(["order_id": orderId, "printer_id": printerId, "project_id": 0, "data": data ?? NSNull()])
     }
+    /// Luce: come Slicer Next, con il numero dell'ordine e l'ultimo progetto (0 se non ce n'è).
+    func lightOrder(_ printerId: Int64, _ projectId: Int64, _ data: [String: Any]) throws {
+        try sendOrder(["order_id": Self.ORDER_SET_LIGHT, "printer_id": printerId, "project_id": projectId, "data": data, "ams_info": NSNull(), "settings": NSNull()])
+    }
     func boxInfoOrder(_ printerId: Int64) throws {
         try sendOrder(["order_id": Self.ORDER_BOX_INFO, "printer_id": printerId, "project_id": 0])
     }
