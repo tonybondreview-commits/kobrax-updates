@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "2.7.0",
-          "buildVersion": "37",
-          "date": "2026-12-08T23:20:03Z",
-          "localizedDescription": "Orienta da sola e appoggia su faccia, copie e più modelli sul piatto, strati variabili, ristampa dalla cronologia, avviso filo aggrovigliato",
+          "version": "2.7.1",
+          "buildVersion": "38",
+          "date": "2026-12-09T13:46:31Z",
+          "localizedDescription": "Anteprima 3D non più schiacciata quando cambi scheda",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 1931293,
+          "size": 1931386,
           "minOSVersion": "15.0"
         }
       ],
