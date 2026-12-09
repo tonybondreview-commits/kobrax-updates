@@ -249,11 +249,14 @@ export class Viewer {
     el.addEventListener('pointercancel', up);
     this._onResize = () => this.resize();
     window.addEventListener('resize', this._onResize);
+    // il riquadro cambia altezza quando cambio scheda sotto: senza questo il modello si schiaccia
+    if (window.ResizeObserver) { this._ro = new ResizeObserver(() => this.resize()); this._ro.observe(el); }
   }
 
   resetView() { this.theta = Math.PI * 0.25; this.phi = Math.PI * 0.34; this.apply(); }
 
   dispose() {
+    if (this._ro) this._ro.disconnect();
     window.removeEventListener('resize', this._onResize);
     if (this.model) this.model.geometry.dispose();
     this.material.dispose();

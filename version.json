@@ -1,6 +1,6 @@
 {
-  "versionCode": 32,
-  "versionName": "2.7.0",
+  "versionCode": 33,
+  "versionName": "2.7.1",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Orienta da sola e appoggia su faccia, copie e più modelli sul piatto, strati variabili, ristampa dalla cronologia, avviso filo aggrovigliato"
+  "notes": "Anteprima 3D non più schiacciata quando cambi scheda"
 }
