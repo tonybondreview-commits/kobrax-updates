@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "2.8.0",
-          "buildVersion": "39",
-          "date": "2026-12-09T14:04:12Z",
-          "localizedDescription": "Nuovi temi in Impostazioni › Aspetto: Attuale, Officina e Vetrina",
+          "version": "2.9.0",
+          "buildVersion": "43",
+          "date": "2026-12-09T15:16:35Z",
+          "localizedDescription": "Temi Officina e Vetrina con disposizione propria, stampante animata mentre stampa, luce e camera a schermo intero sistemate, anteprima strati a tutto schermo",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 1933580,
+          "size": 2530146,
           "minOSVersion": "15.0"
         }
       ],
