@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "2.7.1",
-          "buildVersion": "38",
-          "date": "2026-12-09T13:46:31Z",
-          "localizedDescription": "Anteprima 3D non più schiacciata quando cambi scheda",
+          "version": "2.8.0",
+          "buildVersion": "39",
+          "date": "2026-12-09T14:04:12Z",
+          "localizedDescription": "Nuovi temi in Impostazioni › Aspetto: Attuale, Officina e Vetrina",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 1931386,
+          "size": 1933580,
           "minOSVersion": "15.0"
         }
       ],
