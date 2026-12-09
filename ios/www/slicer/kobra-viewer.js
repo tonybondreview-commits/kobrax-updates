@@ -148,9 +148,6 @@ export class Viewer {
     const showModel = !tp;
     if (this.model) this.model.visible = showModel;
     if (this.edges) this.edges.visible = showModel;
-    // con la barra degli strati sotto, alzo un po' il modello nell'inquadratura
-    if (tp && !this.tp) { this._tgtY = this.target.y; this.target.y -= this.radius * 0.14; }
-    if (!tp && this.tp && this._tgtY != null) this.target.y = this._tgtY;
     this.tp = tp || null;
     if (!tp) { this.apply(); return; }
     const geo = new THREE.BufferGeometry();
