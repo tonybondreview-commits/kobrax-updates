@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "2.9.0",
-          "buildVersion": "43",
-          "date": "2026-12-09T15:16:35Z",
-          "localizedDescription": "Temi Officina e Vetrina con disposizione propria, stampante animata mentre stampa, luce e camera a schermo intero sistemate, anteprima strati a tutto schermo",
+          "version": "2.9.1",
+          "buildVersion": "45",
+          "date": "2026-12-09T15:56:03Z",
+          "localizedDescription": "Officina: stampante intera nella home. iPhone: il tempo reale riprova da solo se l'accesso viene rifiutato",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 2530146,
+          "size": 2530380,
           "minOSVersion": "15.0"
         }
       ],
