@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "2.9.1",
-          "buildVersion": "45",
-          "date": "2026-12-09T15:56:03Z",
-          "localizedDescription": "Officina: stampante intera nella home. iPhone: il tempo reale riprova da solo se l'accesso viene rifiutato",
+          "version": "2.9.2",
+          "buildVersion": "46",
+          "date": "2026-12-14T11:28:30Z",
+          "localizedDescription": "Token: tolti da soli a capo e spazi copiati dall'email, avviso chiaro se è scaduto",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 2530380,
+          "size": 2530837,
           "minOSVersion": "15.0"
         }
       ],
