@@ -1246,11 +1246,21 @@ window.kobraEvent = json => {
   }
 };
 function showMsg(t){ $('msg').textContent = t; $('msg').classList.toggle('show', !!t); }
-function showGate(err){ $('gate').classList.add('show'); $('gateErr').textContent = err || ''; $('tokenBtn').disabled = false; $('tokenBtn').textContent = 'Collega'; }
+function showGate(err){ $('gate').classList.add('show');
+  if (err && /user info|token|login/i.test(err) && !/[àèìòù]|token dello slicer/i.test(err)) err = 'Anycubic non accetta questo token (' + err + '). Di solito è vecchio: apri Anycubic Slicer Next sul PC, esci e rientra nell\'account, poi rifai il comando e copia il token nuovo.';
+  $('gateErr').textContent = err || ''; $('tokenBtn').disabled = false; $('tokenBtn').textContent = 'Collega'; }
 function hideGate(){ $('gate').classList.remove('show'); }
 $('tokenBtn').onclick = () => {
-  const t = $('tokenIn').value.trim().replace(/^"|"$/g, '');
+  // le email spezzano le stringhe lunghe: tolgo a capo, spazi, virgolette e caratteri invisibili
+  const t = $('tokenIn').value.replace(/[\s\u200B-\u200D\uFEFF"'`]/g, '').replace(/^Bearer/i, '');
   if (!/^eyJ/.test(t)) { $('gateErr').textContent = 'Il token dello slicer inizia con eyJ: controlla di averlo copiato tutto.'; return; }
+  if (t.split('.').length !== 3) { $('gateErr').textContent = 'Il token sembra incompleto: deve avere due punti in mezzo. Ricopialo tutto.'; return; }
+  $('tokenIn').value = t;
+  // il token contiene la data di scadenza: se è già passata lo dico subito
+  try {
+    const pl = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(t.split('.')[1].length / 4) * 4, '=')));
+    if (pl.exp && pl.exp * 1000 < Date.now()) { $('gateErr').textContent = 'Questo token è scaduto il ' + new Date(pl.exp * 1000).toLocaleDateString('it-IT') + '. Apri Anycubic Slicer Next sul PC (se serve esci e rientra nell\'account), poi rifai il comando e copia quello nuovo.'; return; }
+  } catch (e) {}
   $('gateErr').textContent = ''; $('tokenBtn').disabled = true; $('tokenBtn').textContent = 'Collegamento…';
   KobraAndroid.setToken(t);
 };
