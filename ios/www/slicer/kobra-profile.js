@@ -147,7 +147,15 @@ export function buildDefinition(opts) {
     // supporti
     support_enable: opts.supports && opts.supports !== 'none',
     support_type: opts.supports === 'everywhere' ? 'everywhere' : 'buildplate',
-    ...(opts.supportTree ? { support_structure: 'tree', support_tree_enable: true } : {}),
+    // supporti ad albero: quelli di questo motore di serie sono esili (rami da 2 mm, molto inclinati) e possono
+    // cadere durante la stampa. Li rendo più robusti: rami più grossi, più verticali, più punti d'appoggio,
+    // e liberi di poggiare anche sul pezzo dove dal piano non arrivano.
+    ...(opts.supportTree ? {
+      support_structure: 'tree', support_tree_enable: true, support_type: 'everywhere',
+      support_tree_branch_diameter: 4, support_tree_branch_diameter_angle: 8, support_tree_angle: 35,
+      support_tree_branch_distance: 2, support_tree_collision_resolution: 0.4,
+      support_infill_rate: 20, support_wall_count: 1,
+    } : {}),
     // superficie liscia: stiratura delle facce superiori + ultimo strato lento con linee tutte nello stesso verso
     ...(opts.ironing ? {
       ironing_enabled: true, ironing_only_highest_layer: false, ironing_pattern: 'zigzag', ironing_monotonic: true,
@@ -155,7 +163,7 @@ export function buildDefinition(opts) {
       roofing_layer_count: 1, roofing_monotonic: true, roofing_pattern: 'lines', speed_roofing: 60,
       top_layers: Math.max(5, Math.ceil(1.0 / lh)),
     } : {}),
-    support_angle: 50, support_pattern: 'zigzag', support_infill_rate: 15,
+    support_angle: 50, support_pattern: 'zigzag', support_infill_rate: opts.supportTree ? 20 : 15,
     support_line_distance: +(lw * 100 / 15).toFixed(3),
     support_z_distance: lh, support_top_distance: lh, support_bottom_distance: lh,
     support_xy_distance: 0.6,

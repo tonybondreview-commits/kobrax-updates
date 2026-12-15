@@ -1,6 +1,6 @@
 {
-  "versionCode": 38,
-  "versionName": "2.9.3",
+  "versionCode": 39,
+  "versionName": "2.9.4",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Riprendi: controlla prima la stampa e spiega cosa fare dopo un'interruzione di corrente"
+  "notes": "Supporti ad albero più robusti, avviso se i supporti chiesti non ci sono nel file"
 }

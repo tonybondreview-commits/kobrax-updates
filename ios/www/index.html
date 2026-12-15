@@ -1897,7 +1897,7 @@ $('sliceBtn').onclick = async () => {
     $('rTime').textContent = fmtMin(r.seconds / 60); $('rGr').textContent = r.grams.toFixed(1) + ' g'; $('rLay').textContent = layers || '—'; $('rCost').textContent = eur(costOf(r.grams, P.material));
     $('sliceRes').hidden = false; $('sliceBtn').hidden = true; $('printBtn').hidden = false; $('printBtn').disabled = false; layBtn(true);
     ppStatus(multi ? `Pronto: ${P.mc.n} colori, ${(r.gcode.match(/^; FLUSH_START/mg) || []).length} cambi colore. Controlla che sul piano non ci sia niente e avvia.` : 'Pronto. Controlla che sul piano non ci sia niente e avvia.');
-    filNote();
+    filNote(); supNote();
     if (W.on) wizGo('ready');
   } catch (e) { P.spec = null; ppStatus('Preparazione non riuscita: ' + (e.message || e), true); $('sliceBtn').disabled = false; if (W.on) wizGo('det'); }
   $('sliceBtn').dataset.busy = ''; $('pbarBox').hidden = true;
@@ -1953,6 +1953,17 @@ async function applyJobSettings(st){
   await rebuildPlaced();
   updTabs(); setTab('set');
   if (P.placed.fits) ppStatus('Impostazioni dell\'ultima stampa ripristinate: premi "Prepara la stampa".');
+}
+
+/* ---------- controllo supporti dopo la preparazione ---------- */
+// conto gli strati con supporti nel file vero: se li hai chiesti e non ci sono, lo dico prima di stampare
+function supCount(g){ let n = 0, i = -1; while ((i = g.indexOf(';TYPE:SUPPORT', i + 1)) !== -1) n++; return n; }
+function supNote(){
+  if (!P.gcode || P.readyGcode) return;
+  const want = P.supports && P.supports !== 'none', n = supCount(P.gcode);
+  P.supInfo = { want, n };
+  if (want && !n) ppStatus('Attenzione: hai chiesto i supporti ma il motore non ne ha creati (non ha trovato sbalzi da sostenere). Guarda gli strati prima di stampare.', true);
+  else if (!want && P.rec && P.rec.supports && P.rec.supports !== 'none') ppStatus('Attenzione: questo modello ha sbalzi e hai tolto i supporti. Se non sei sicuro, rimettili.', true);
 }
 
 /* ---------- controllo filamento prima di stampare ---------- */
@@ -2077,6 +2088,10 @@ $('printBtn').onclick = async () => {
   if (ACTIVE.includes(F.state)) { ppStatus('La stampante sta già lavorando: aspetta che finisca.', true); return; }
   const iss = filCheck();
   if (iss.length && !(await filAsk(iss))) { ppStatus('Stampa non avviata: cambia bobina o slot e riprova.'); return; }
+  if (P.supInfo && P.supInfo.want && !P.supInfo.n && !(await new Promise(res => {
+    openSheet('<h2>Nessun supporto nel file</h2><p>Hai chiesto i supporti, ma il motore non ne ha creati. Controlla gli strati prima di stampare.</p><div style="display:flex;gap:8px;margin-top:14px"><button class="act" type="button" id="snNo" style="flex:1">Annulla</button><button class="act blue" type="button" id="snGo" style="flex:1">Stampa lo stesso</button></div>');
+    $('snNo').onclick = () => { closeSheet(); res(false); }; $('snGo').onclick = () => { closeSheet(); res(true); };
+  }))) return;
   const slots = F.slots || [];
   let ams = null;
   if (P.multicolor) {
