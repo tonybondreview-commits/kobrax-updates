@@ -39,7 +39,7 @@ jobs:
           path: /opt/wd
           key: wasm-deps-${{ hashFiles('orca-wasm/deps.sh') }}-${{ github.run_id }}
       - name: Cache compilazione
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: /root/.ccache
           key: ccache-${{ github.sha }}
@@ -51,6 +51,12 @@ jobs:
           CCACHE_MAXSIZE: 3G
           CCACHE_COMPILERCHECK: content
         run: bash orca-wasm/build.sh 2>&1 | tee /tmp/orca.log | grep -E "error|Error|^\[[0-9]+/[0-9]+\].*(Linking|Building CXX object src/OrcaSlicer)" | tail -200 ; test ${PIPESTATUS[0]} -eq 0
+      - name: Salva cache compilazione
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /root/.ccache
+          key: ccache-${{ github.sha }}-${{ github.run_attempt }}
       - name: Prova sul modello
         run: bash orca-wasm/test.sh 2>&1 | tee /tmp/test.log
       - name: Motore compilato
