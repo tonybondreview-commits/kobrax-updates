@@ -102,8 +102,9 @@ if ! is_done mpfr; then
   done_mark mpfr
 fi
 
-get cgal https://github.com/CGAL/cgal/releases/download/v6.2/CGAL-6.2.tar.xz
-cm_build cgal -DCGAL_HEADER_ONLY=ON -DWITH_CGAL_Qt6=OFF -DWITH_examples=OFF -DWITH_demos=OFF
+get cgal621 https://github.com/CGAL/cgal/releases/download/v6.2.1/CGAL-6.2.1.tar.xz
+cm_build cgal621 -DCGAL_HEADER_ONLY=ON -DWITH_CGAL_Qt6=OFF -DWITH_examples=OFF -DWITH_demos=OFF
+python3 "$(dirname "$0")/fix_cgal.py" "$PREFIX/include/CGAL/GMP/Gmpzf_type.h"
 
 # --- OpenSSL (solo crypto, per gli hash) ---
 if ! is_done openssl; then
