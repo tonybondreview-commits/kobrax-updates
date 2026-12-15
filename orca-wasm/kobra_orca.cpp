@@ -17,6 +17,10 @@
 #include <cstdio>
 #include <iostream>
 
+#include <pthread.h>
+// In WebAssembly i thread non hanno un nome: Orca lo imposta solo per il debug.
+extern "C" int pthread_setname_np(pthread_t, const char *) { return 0; }
+
 using namespace Slic3r;
 
 int main(int argc, char **argv)

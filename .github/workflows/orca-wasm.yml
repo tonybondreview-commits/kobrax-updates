@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Strumenti
-        run: apt-get update -qq && apt-get install -y -qq ninja-build m4 xz-utils bzip2 unzip zstd python3-pip time > /dev/null && pip3 install -q 'cmake>=3.31,<4' && hash -r && cmake --version | head -1
+        run: apt-get update -qq && apt-get install -y -qq ninja-build m4 xz-utils bzip2 unzip zstd python3-pip time ccache > /dev/null && pip3 install -q 'cmake>=3.31,<4' && hash -r && cmake --version | head -1
       - name: Dipendenze dalla cache
         id: dcache
         uses: actions/cache/restore@v4
@@ -38,7 +38,18 @@ jobs:
         with:
           path: /opt/wd
           key: wasm-deps-${{ hashFiles('orca-wasm/deps.sh') }}-${{ github.run_id }}
+      - name: Cache compilazione
+        uses: actions/cache@v4
+        with:
+          path: /root/.ccache
+          key: ccache-${{ github.sha }}
+          restore-keys: ccache-
       - name: OrcaSlicer
+        env:
+          EM_COMPILER_WRAPPER: ccache
+          CCACHE_DIR: /root/.ccache
+          CCACHE_MAXSIZE: 3G
+          CCACHE_COMPILERCHECK: content
         run: bash orca-wasm/build.sh 2>&1 | tee /tmp/orca.log | grep -E "error|Error|^\[[0-9]+/[0-9]+\].*(Linking|Building CXX object src/OrcaSlicer)" | tail -200 ; test ${PIPESTATUS[0]} -eq 0
       - name: Prova sul modello
         run: bash orca-wasm/test.sh 2>&1 | tee /tmp/test.log
