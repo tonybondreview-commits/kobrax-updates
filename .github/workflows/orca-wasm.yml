@@ -75,6 +75,7 @@ jobs:
           for f in deps orca; do [ -f /tmp/$f.log ] && { grep -n -E "error|Error|FAILED|CMake Error" -A3 /tmp/$f.log | head -400 > /tmp/out/$f-errors.txt; tail -300 /tmp/$f.log > /tmp/out/$f-tail.txt; } || true; done
           ls -la /tmp/orca/_b/src 2>/dev/null | grep -i orca > /tmp/out/files.txt || true
           cp /tmp/test.log /tmp/out/ 2>/dev/null || true
+          mkdir -p /tmp/out/engine && cp /tmp/orca/_b/src/web/* /tmp/kx.json /tmp/kx_sup.json /tmp/out/engine/ 2>/dev/null || true
           for g in /tmp/out/*.gcode; do [ -f "$g" ] && { head -c 300000 "$g" > "$g.head"; rm "$g"; }; done
           cd /tmp/out && git init -q && git config user.email ci@x && git config user.name ci && git checkout -q -b orca-logs && git add -A && git commit -qm "log ${GITHUB_SHA::7} ${{ job.status }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" orca-logs

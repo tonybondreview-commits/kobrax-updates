@@ -23,3 +23,17 @@ emcmake cmake -S "$ORCA" -B "$ORCA/_b" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_EXE_LINKER_FLAGS="$LINK"
 cmake --build "$ORCA/_b" --target OrcaSlicer -j"$JOBS" -- -k 0
 ls -la "$ORCA/_b/src/" | grep -i "orca" || true
+
+# Variante per il browser / WebView (senza accesso diretto ai file: si usa il file system in memoria)
+cd "$ORCA/_b"
+LINKCMD=$(ninja -t commands src/orca-slicer.js | tail -1)
+WEB="-pthread -fexceptions -O3 -sMODULARIZE=1 -sEXPORT_NAME=OrcaEngine -sENVIRONMENT=web,worker -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 \
+ -sEXPORTED_RUNTIME_METHODS=FS,callMain -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=2GB -sINITIAL_MEMORY=64MB \
+ -sPTHREAD_POOL_SIZE=4 -sSTACK_SIZE=8MB -sDEFAULT_PTHREAD_STACK_SIZE=4MB --profiling-funcs"
+CMD=$(echo "$LINKCMD" | sed -e 's/-sNODERAWFS=1//' -e 's/-sEXIT_RUNTIME=1//' -e 's/-sASSERTIONS=1//' -e 's/-sINITIAL_MEMORY=256MB//' \
+  -e 's/-sMAXIMUM_MEMORY=4GB//' -e 's/-sPTHREAD_POOL_SIZE=4//' -e 's/-sSTACK_SIZE=8MB//' -e 's/-sDEFAULT_PTHREAD_STACK_SIZE=4MB//' \
+  -e 's/--profiling-funcs//' -e 's/-sALLOW_MEMORY_GROWTH=1//' -e "s#-o src/orca-slicer.js#$WEB -o src/web/orca-engine.js#")
+mkdir -p src/web
+echo "$CMD"
+eval "$CMD"
+ls -la src/web
