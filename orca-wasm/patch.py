@@ -27,7 +27,7 @@ edit('CMakeLists.txt', [
     ('if (CMAKE_SYSTEM_NAME STREQUAL "Linux")\n    find_package(PkgConfig REQUIRED)',
      'if (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT EMSCRIPTEN)\n    find_package(PkgConfig REQUIRED)'),
     ('find_package(CURL REQUIRED)',
-     'if (EMSCRIPTEN)\n  add_library(libcurl INTERFACE IMPORTED GLOBAL)\n  add_library(CURL::libcurl INTERFACE IMPORTED GLOBAL)\nelse()\nfind_package(CURL REQUIRED)\nendif()'),
+     'if (EMSCRIPTEN)\n  add_library(CURL::libcurl INTERFACE IMPORTED GLOBAL)\nelse()\nfind_package(CURL REQUIRED)\nendif()'),
     ('set(OpenGL_GL_PREFERENCE "LEGACY")\nfind_package(OpenGL REQUIRED)',
      'if (NOT EMSCRIPTEN)\nset(OpenGL_GL_PREFERENCE "LEGACY")\nfind_package(OpenGL REQUIRED)\nendif()'),
     ('find_package(Python3 ${_bundled_python_version} EXACT REQUIRED\n    COMPONENTS Interpreter Development.Embed\n)',
@@ -52,5 +52,6 @@ open(p, 'w').write(s)
 edit('src/CMakeLists.txt', [
     ('target_link_libraries(OrcaSlicer ${CMAKE_DL_LIBS} -lstdc++ Threads::Threads pangoft2-1.0)',
      'if (EMSCRIPTEN)\n    target_link_libraries(OrcaSlicer ${CMAKE_DL_LIBS})\nelse()\n    target_link_libraries(OrcaSlicer ${CMAKE_DL_LIBS} -lstdc++ Threads::Threads pangoft2-1.0)\nendif()'),
+    ('    if (NOT APPLE)\n        set(output_sos_Release "")', '    if (NOT APPLE AND NOT EMSCRIPTEN)\n        set(output_sos_Release "")'),
 ])
 print('patch applicate')
