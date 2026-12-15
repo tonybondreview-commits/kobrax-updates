@@ -38,8 +38,11 @@ cm_build() { # cm_build <nome> [opzioni cmake...]
 
 # --- piccole librerie ---
 get zlib https://github.com/madler/zlib/archive/refs/tags/v1.3.1.tar.gz
-cm_build zlib -DZLIB_BUILD_EXAMPLES=OFF
-rm -f "$PREFIX"/lib/libz.so* 2>/dev/null || true
+if ! is_done zlib; then
+  echo "== zlib"
+  (cd "$SRC/zlib" && emconfigure ./configure --static --prefix="$PREFIX" && emmake make -j"$JOBS" libz.a && mkdir -p "$PREFIX/lib" "$PREFIX/include" && cp libz.a "$PREFIX/lib/" && cp zlib.h zconf.h "$PREFIX/include/")
+  done_mark zlib
+fi
 
 get png https://github.com/glennrp/libpng/archive/refs/tags/v1.6.43.tar.gz
 cm_build png -DPNG_SHARED=OFF -DPNG_TESTS=OFF -DPNG_TOOLS=OFF -DPNG_HARDWARE_OPTIMIZATIONS=OFF
