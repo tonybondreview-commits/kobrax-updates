@@ -20,5 +20,5 @@ emcmake cmake -S "$ORCA" -B "$ORCA/_b" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DSLIC3R_GUI=0 -DSLIC3R_CAD=0 -DSLIC3R_STATIC=1 -DSLIC3R_PCH=0 -DSLIC3R_OPENVDB=0 -DSLIC3R_WARNINGS=0 -DSLIC3R_ENC_CHECK=OFF \
   -DORCA_BUILD_PYTHON_STUBGEN_MODULE=OFF -DBUILD_TESTS=OFF -DORCA_TOOLS=OFF \
   -DCMAKE_EXE_LINKER_FLAGS="$LINK"
-cmake --build "$ORCA/_b" --target OrcaSlicer -j"$JOBS"
+cmake --build "$ORCA/_b" --target OrcaSlicer -j"$JOBS" -- -k 0
 ls -la "$ORCA/_b/src/" | grep -i "orca" || true
