@@ -44,6 +44,7 @@ p = os.path.join(ORCA, 'src/libslic3r/CMakeLists.txt')
 s = open(p).read()
 # la lista dei toolkit OCCT diventa vuota
 s = re.sub(r'set\(OCCT_LIBS\n(?:\s+TK\w+\n)+\s*\)', 'set(OCCT_LIBS "")', s, count=1)
+s = s.replace('        opencv_world\n', '        opencv_imgcodecs opencv_imgproc opencv_core\n')
 s = s.replace('get_target_property(_occt_configs TKernel IMPORTED_CONFIGURATIONS)', 'return()  # mai su Windows qui')
 open(p, 'w').write(s)
 
