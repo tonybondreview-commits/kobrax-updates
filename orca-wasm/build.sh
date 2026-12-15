@@ -11,6 +11,7 @@ if [ ! -d "$ORCA/.git" ]; then
   git -C "$ORCA" fetch -q --depth 1 origin "$ORCA_REF" && git -C "$ORCA" checkout -q FETCH_HEAD
 fi
 python3 "$HERE/patch.py" "$ORCA"
+mkdir -p "$PREFIX/libpython"  # Orca copia la cartella di Python dopo il collegamento: qui è vuota
 export CFLAGS="-O2 -pthread -fexceptions"
 export CXXFLAGS="-O2 -pthread -fexceptions"
 LINK="-pthread -fexceptions -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=4GB -sINITIAL_MEMORY=256MB -sPTHREAD_POOL_SIZE=4 -sSTACK_SIZE=8MB -sNODERAWFS=1 -sEXIT_RUNTIME=1"
