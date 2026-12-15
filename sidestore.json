@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "2.9.3",
-          "buildVersion": "47",
-          "date": "2026-12-15T12:52:38Z",
-          "localizedDescription": "Riprendi: controlla prima la stampa e spiega cosa fare dopo un'interruzione di corrente",
+          "version": "2.9.4",
+          "buildVersion": "48",
+          "date": "2026-12-15T13:26:44Z",
+          "localizedDescription": "Supporti ad albero più robusti, avviso se i supporti chiesti non ci sono nel file",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 2531081,
+          "size": 2531729,
           "minOSVersion": "15.0"
         }
       ],
