@@ -89,9 +89,7 @@ cm_build boost -DBOOST_EXCLUDE_LIBRARIES="context;coroutine;coroutine2;fiber;sta
   -DBOOST_IOSTREAMS_ENABLE_ZLIB=ON -DBOOST_RUNTIME_LINK=static
 
 # Boost.Interval non conosce WebAssembly: usa il controllo di arrotondamento C99 (in WASM c'è solo l'arrotondamento al più vicino)
-HW="$PREFIX/include/boost/numeric/interval/hw_rounding.hpp"
-grep -q __EMSCRIPTEN__ "$HW" || sed -i 's|^#if defined(__x86_64__) \&\& !defined(BOOST_NO_FENV_H)|#if defined(__EMSCRIPTEN__)\n#  include <boost/numeric/interval/detail/c99_rounding_control.hpp>\n#elif defined(__x86_64__) \&\& !defined(BOOST_NO_FENV_H)|' "$HW"
-grep -q __EMSCRIPTEN__ "$HW"
+python3 "$(dirname "$0")/fix_interval.py" "$PREFIX/include"
 
 # --- GMP / MPFR (servono a CGAL) ---
 if ! is_done gmp; then
