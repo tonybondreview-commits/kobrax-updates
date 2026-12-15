@@ -25,3 +25,4 @@ run() { # run <nome> <config> <modello>
 run cubo /tmp/kx.json /tmp/cubo.stl
 run mensola /tmp/kx_sup.json /tmp/mensola.stl
 run sfera /tmp/kx.json /tmp/sfera.stl
+run nodo /tmp/kx_sup.json /tmp/nodo.stl

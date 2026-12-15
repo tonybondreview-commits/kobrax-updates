@@ -24,3 +24,24 @@ for i in range(N):
         a,b,c,e=P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)
         t+=[(a,b,c),(a,c,e)]
 write('sfera', t)
+# nodo torico (~115k triangoli, 70 mm): modello pesante e pieno di sbalzi
+def knot(u):
+    p, q = 2, 3
+    r = 20 + 8*math.cos(q*u)
+    return (r*math.cos(p*u), r*math.sin(p*u), 8*math.sin(q*u))
+NU, NV, rt = 1200, 48, 5.0
+ring = []
+for i in range(NU):
+    u = 2*math.pi*i/NU
+    c = knot(u); n = knot(u + 1e-3)
+    t = [n[k]-c[k] for k in range(3)]; L = math.sqrt(sum(x*x for x in t)); t = [x/L for x in t]
+    a = [0, 0, 1] if abs(t[2]) < 0.9 else [1, 0, 0]
+    b1 = [t[1]*a[2]-t[2]*a[1], t[2]*a[0]-t[0]*a[2], t[0]*a[1]-t[1]*a[0]]; L = math.sqrt(sum(x*x for x in b1)); b1 = [x/L for x in b1]
+    b2 = [t[1]*b1[2]-t[2]*b1[1], t[2]*b1[0]-t[0]*b1[2], t[0]*b1[1]-t[1]*b1[0]]
+    ring.append([tuple(c[k] + rt*(math.cos(2*math.pi*j/NV)*b1[k] + math.sin(2*math.pi*j/NV)*b2[k]) + (40 if k == 2 else 35) for k in range(3)) for j in range(NV)])
+t = []
+for i in range(NU):
+    for j in range(NV):
+        a, b, c, e = ring[i][j], ring[(i+1) % NU][j], ring[(i+1) % NU][(j+1) % NV], ring[i][(j+1) % NV]
+        t += [(a, b, c), (a, c, e)]
+write('nodo', t)
