@@ -88,6 +88,11 @@ cm_build boost -DBOOST_EXCLUDE_LIBRARIES="context;coroutine;coroutine2;fiber;sta
   -DBOOST_IOSTREAMS_ENABLE_BZIP2=OFF -DBOOST_IOSTREAMS_ENABLE_LZMA=OFF -DBOOST_IOSTREAMS_ENABLE_ZSTD=OFF \
   -DBOOST_IOSTREAMS_ENABLE_ZLIB=ON -DBOOST_RUNTIME_LINK=static
 
+# Boost.Interval non conosce WebAssembly: usa il controllo di arrotondamento C99 (in WASM c'è solo l'arrotondamento al più vicino)
+HW="$PREFIX/include/boost/numeric/interval/hw_rounding.hpp"
+grep -q __EMSCRIPTEN__ "$HW" || sed -i 's|^#if defined(__x86_64__) \&\& !defined(BOOST_NO_FENV_H)|#if defined(__EMSCRIPTEN__)\n#  include <boost/numeric/interval/detail/c99_rounding_control.hpp>\n#elif defined(__x86_64__) \&\& !defined(BOOST_NO_FENV_H)|' "$HW"
+grep -q __EMSCRIPTEN__ "$HW"
+
 # --- GMP / MPFR (servono a CGAL) ---
 if ! is_done gmp; then
   get gmp https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz

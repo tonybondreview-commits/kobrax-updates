@@ -54,6 +54,8 @@ edit('src/CMakeLists.txt', [
      'if (EMSCRIPTEN)\n    target_link_libraries(OrcaSlicer ${CMAKE_DL_LIBS})\nelse()\n    target_link_libraries(OrcaSlicer ${CMAKE_DL_LIBS} -lstdc++ Threads::Threads pangoft2-1.0)\nendif()'),
     ('    if (NOT APPLE)\n        set(output_sos_Release "")', '    if (NOT APPLE AND NOT EMSCRIPTEN)\n        set(output_sos_Release "")'),
 ])
+edit('src/libslic3r/Platform.cpp', [('static_assert(false, "Unknown platform detected");', '// WebAssembly: piattaforma sconosciuta')])
+
 # il programma a riga di comando ufficiale dipende dall'interfaccia: usiamo il nostro
 shutil.copy(os.path.join(HERE, 'kobra_orca.cpp'), os.path.join(ORCA, 'src', 'kobra_orca.cpp'))
 edit('src/CMakeLists.txt', [

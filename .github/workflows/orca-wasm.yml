@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Strumenti
-        run: apt-get update -qq && apt-get install -y -qq ninja-build m4 xz-utils bzip2 unzip zstd python3-pip > /dev/null && pip3 install -q 'cmake>=3.31,<4' && hash -r && cmake --version | head -1
+        run: apt-get update -qq && apt-get install -y -qq ninja-build m4 xz-utils bzip2 unzip zstd python3-pip time > /dev/null && pip3 install -q 'cmake>=3.31,<4' && hash -r && cmake --version | head -1
       - name: Dipendenze dalla cache
         id: dcache
         uses: actions/cache/restore@v4
@@ -40,11 +40,24 @@ jobs:
           key: wasm-deps-${{ hashFiles('orca-wasm/deps.sh') }}-${{ github.run_id }}
       - name: OrcaSlicer
         run: bash orca-wasm/build.sh 2>&1 | tee /tmp/orca.log | grep -E "error|Error|^\[[0-9]+/[0-9]+\].*(Linking|Building CXX object src/OrcaSlicer)" | tail -200 ; test ${PIPESTATUS[0]} -eq 0
+      - name: Prova sul modello
+        run: bash orca-wasm/test.sh 2>&1 | tee /tmp/test.log
+      - name: Motore compilato
+        uses: actions/upload-artifact@v4
+        with:
+          name: orca-wasm
+          path: |
+            /tmp/orca/_b/src/*.js
+            /tmp/orca/_b/src/*.wasm
+            /tmp/kx.json
+          if-no-files-found: ignore
       - name: Registro
         if: always()
         run: |
           mkdir -p /tmp/out
           for f in deps orca; do [ -f /tmp/$f.log ] && { grep -n -E "error|Error|FAILED|CMake Error" -A3 /tmp/$f.log | head -400 > /tmp/out/$f-errors.txt; tail -300 /tmp/$f.log > /tmp/out/$f-tail.txt; } || true; done
           ls -la /tmp/orca/_b/src 2>/dev/null | grep -i orca > /tmp/out/files.txt || true
+          cp /tmp/test.log /tmp/out/ 2>/dev/null || true
+          for g in /tmp/out/*.gcode; do [ -f "$g" ] && { head -c 300000 "$g" > "$g.head"; rm "$g"; }; done
           cd /tmp/out && git init -q && git config user.email ci@x && git config user.name ci && git checkout -q -b orca-logs && git add -A && git commit -qm "log ${GITHUB_SHA::7} ${{ job.status }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" orca-logs
