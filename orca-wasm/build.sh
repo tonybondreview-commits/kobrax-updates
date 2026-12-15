@@ -36,4 +36,4 @@ CMD=$(echo "$LINKCMD" | sed -e 's/-sNODERAWFS=1//' -e 's/-sEXIT_RUNTIME=1//' -e 
 mkdir -p src/web
 echo "$CMD"
 eval "$CMD"
-ls -la src/web
+ls -la "$ORCA/_b/src/web"
