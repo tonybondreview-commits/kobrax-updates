@@ -10,11 +10,26 @@ permissions:
 
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: mt       # con thread (WebView con memoria condivisa: Android)
+            threads: 1
+            prefix: /opt/wd
+            dkey: wasm-deps-
+            ckey: ccache-
+          - variant: st       # senza thread (iPhone e riserva)
+            threads: 0
+            prefix: /opt/wd-st
+            dkey: wasmst-deps-
+            ckey: ccachest-
     runs-on: ubuntu-latest
     timeout-minutes: 340
     container: emscripten/emsdk:3.1.74
     env:
-      PREFIX: /opt/wd
+      PREFIX: ${{ matrix.prefix }}
+      THREADS: ${{ matrix.threads }}
     defaults:
       run:
         shell: bash
@@ -26,9 +41,9 @@ jobs:
         id: dcache
         uses: actions/cache/restore@v4
         with:
-          path: /opt/wd
-          key: wasm-deps-${{ hashFiles('orca-wasm/deps.sh') }}
-          restore-keys: wasm-deps-
+          path: ${{ matrix.prefix }}
+          key: ${{ matrix.dkey }}${{ hashFiles('orca-wasm/deps.sh') }}
+          restore-keys: ${{ matrix.dkey }}
       - name: Dipendenze
         id: deps
         run: bash orca-wasm/deps.sh 2>&1 | tee /tmp/deps.log | grep -E "^== |error|Error" ; test ${PIPESTATUS[0]} -eq 0
@@ -36,14 +51,14 @@ jobs:
         if: always() && steps.dcache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: /opt/wd
-          key: wasm-deps-${{ hashFiles('orca-wasm/deps.sh') }}-${{ github.run_id }}
+          path: ${{ matrix.prefix }}
+          key: ${{ matrix.dkey }}${{ hashFiles('orca-wasm/deps.sh') }}-${{ github.run_id }}
       - name: Cache compilazione
         uses: actions/cache/restore@v4
         with:
           path: /root/.ccache
-          key: ccache-${{ github.sha }}
-          restore-keys: ccache-
+          key: ${{ matrix.ckey }}${{ github.sha }}
+          restore-keys: ${{ matrix.ckey }}
       - name: OrcaSlicer
         env:
           EM_COMPILER_WRAPPER: ccache
@@ -56,13 +71,13 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: /root/.ccache
-          key: ccache-${{ github.sha }}-${{ github.run_attempt }}
+          key: ${{ matrix.ckey }}${{ github.sha }}-${{ github.run_attempt }}
       - name: Prova sul modello
         run: bash orca-wasm/test.sh 2>&1 | tee /tmp/test.log
       - name: Motore compilato
         uses: actions/upload-artifact@v4
         with:
-          name: orca-wasm
+          name: orca-wasm-${{ matrix.variant }}
           path: |
             /tmp/orca/_b/src/*.js
             /tmp/orca/_b/src/*.wasm
@@ -77,5 +92,5 @@ jobs:
           cp /tmp/test.log /tmp/out/ 2>/dev/null || true
           mkdir -p /tmp/out/engine && cp /tmp/orca/_b/src/web/* /tmp/kx.json /tmp/kx_sup.json /tmp/out/engine/ 2>/dev/null || true
           for g in /tmp/out/*.gcode; do [ -f "$g" ] && { head -c 300000 "$g" > "$g.head"; rm "$g"; }; done
-          cd /tmp/out && git init -q && git config user.email ci@x && git config user.name ci && git checkout -q -b orca-logs && git add -A && git commit -qm "log ${GITHUB_SHA::7} ${{ job.status }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" orca-logs
+          cd /tmp/out && git init -q && git config user.email ci@x && git config user.name ci && git checkout -q -b orca-logs-${{ matrix.variant }} && git add -A && git commit -qm "log ${GITHUB_SHA::7} ${{ job.status }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" orca-logs-${{ matrix.variant }}

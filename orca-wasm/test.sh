@@ -22,6 +22,16 @@ run() { # run <nome> <config> <modello>
   echo "uscita: $?"; tail -3 "$OUT/$1.log"; grep -E "Maximum resident|Elapsed" "$OUT/$1.err"; grep -v "^\s*\(Command\|Elapsed\|Maximum\|User\|System\|Percent\|Average\|Exit\|Page\|Swaps\|File\|Socket\|Signals\|Voluntary\|Involuntary\|Minor\|Major\)" "$OUT/$1.err" | head -60
   [ -f "$OUT/$1.gcode" ] && { echo "gcode: $(wc -l < "$OUT/$1.gcode") righe"; grep -m3 -E "estimated printing time|; total layers|support" "$OUT/$1.gcode"; }
 }
+# prova "job" come la usa l'app: 2 colori, con zona dipinta (modificatore) e strati variabili
+cat > /tmp/job.json <<'J'
+{"config":"/tmp/kx.json","out":"/tmp/out/duo.gcode","filaments":2,"colors":["#E53935","#FFFFFF"],"adaptive":0.5,
+ "objects":[{"name":"duo","volumes":[{"file":"/tmp/duoA.stl","extruder":1},{"file":"/tmp/duoB.stl","extruder":2},
+ {"file":"/tmp/duoC.stl","extruder":2,"modifier":true}]}]}
+J
+echo "=== duo (job)"
+/usr/bin/time -v node --stack-size=8000 "$JS" --job /tmp/job.json > "$OUT/duo.log" 2> "$OUT/duo.err"; echo "uscita: $?"
+grep -E "DONE|ERROR|WARNING|NOTE" "$OUT/duo.log"; grep -E "Maximum resident" "$OUT/duo.err"; grep -v "^\s" "$OUT/duo.err" | grep -v get_hrc | head -20
+[ -f "$OUT/duo.gcode" ] && { echo "cambi colore: $(grep -c '^; FLUSH_START' "$OUT/duo.gcode")"; grep -m3 -E "^; (filament used \[g\]|estimated printing time|total layer number)" "$OUT/duo.gcode"; grep -c "^;TYPE:Prime tower\|^;TYPE:Wipe tower" "$OUT/duo.gcode"; grep -m2 "^T[0-9]" "$OUT/duo.gcode"; }
 run cubo /tmp/kx.json /tmp/cubo.stl
 run mensola /tmp/kx_sup.json /tmp/mensola.stl
 run sfera /tmp/kx.json /tmp/sfera.stl

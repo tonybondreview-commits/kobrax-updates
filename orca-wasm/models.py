@@ -45,3 +45,7 @@ for i in range(NU):
         a, b, c, e = ring[i][j], ring[(i+1) % NU][j], ring[(i+1) % NU][(j+1) % NV], ring[i][(j+1) % NV]
         t += [(a, b, c), (a, c, e)]
 write('nodo', t)
+# due blocchi affiancati per la prova multicolore (già posizionati sul piano)
+write('duoA', box(100, 110, 0, 120, 130, 15))
+write('duoB', box(140, 110, 0, 160, 130, 15))
+write('duoC', box(98, 108, 8, 122, 132, 16))   # zona "dipinta" (modificatore) sulla parte alta di A

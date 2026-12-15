@@ -7,9 +7,11 @@ SRC=${SRC:-/tmp/depsrc}
 JOBS=${JOBS:-$(nproc)}
 mkdir -p "$PREFIX" "$SRC"
 export EMSCRIPTEN=${EMSCRIPTEN:-$(dirname "$(readlink -f "$(command -v emcc)")")}
-export CFLAGS="-O2 -pthread -fexceptions"
-export CXXFLAGS="-O2 -pthread -fexceptions"
-export LDFLAGS="-pthread -fexceptions"
+# THREADS=0: versione senza thread (per le WebView che non permettono la memoria condivisa)
+PT=$([ "${THREADS:-1}" = 0 ] && echo "" || echo "-pthread")
+export CFLAGS="-O2 $PT -fexceptions"
+export CXXFLAGS="-O2 $PT -fexceptions"
+export LDFLAGS="$PT -fexceptions"
 CM="emcmake cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_PREFIX_PATH=$PREFIX \
  -DCMAKE_FIND_ROOT_PATH=$PREFIX -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON"
 
