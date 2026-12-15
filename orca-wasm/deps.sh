@@ -6,6 +6,7 @@ PREFIX=${PREFIX:-/opt/wd}
 SRC=${SRC:-/tmp/depsrc}
 JOBS=${JOBS:-$(nproc)}
 mkdir -p "$PREFIX" "$SRC"
+export EMSCRIPTEN=${EMSCRIPTEN:-$(dirname "$(readlink -f "$(command -v emcc)")")}
 export CFLAGS="-O2 -pthread -fexceptions"
 export CXXFLAGS="-O2 -pthread -fexceptions"
 export LDFLAGS="-pthread -fexceptions"
