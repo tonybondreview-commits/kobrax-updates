@@ -1,0 +1,65 @@
+== png già pronto
+== jpeg già pronto
+== expat già pronto
+== cereal già pronto
+== eigen già pronto
+== nlopt già pronto
+== draco già pronto
+== assimp già pronto
+== libnoise già pronto
+== tbb già pronto
+== boost già pronto
+interval ok
+== cgal621 già pronto
+Gmpzf ok
+== opencv già pronto
+== dipendenze pronte
+cmake
+libassimp.a
+libboost_atomic.a
+libboost_chrono.a
+libboost_container.a
+libboost_contract.a
+libboost_date_time.a
+libboost_exception.a
+libboost_filesystem.a
+libboost_graph.a
+libboost_iostreams.a
+libboost_json.a
+libboost_locale.a
+libboost_log.a
+libboost_log_setup.a
+libboost_nowide.a
+libboost_program_options.a
+libboost_random.a
+libboost_serialization.a
+libboost_thread.a
+libboost_timer.a
+libboost_type_erasure.a
+libboost_url.a
+libboost_wserialization.a
+libcrypto.a
+libdraco.a
+libeigen_blas_static.a
+libeigen_lapack_static.a
+libexpat.a
+libgmp.a
+libgmp.la
+libgmpxx.a
+libgmpxx.la
+libjpeg.a
+liblibnoise_static.a
+libmpfr.a
+libmpfr.la
+libnlopt.a
+libopencv_core.a
+libopencv_imgcodecs.a
+libopencv_imgproc.a
+libpng
+libpng.a
+libpng16.a
+libssl.a
+libtbb.a
+libtbbmalloc.a
+libz.a
+pkgconfig

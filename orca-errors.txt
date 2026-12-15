@@ -1,0 +1,4 @@
+153:[71/342] Building CXX object deps_src/qhull/CMakeFiles/qhullstatic.dir/src/libqhullcpp/RoadError.cpp.o
+154-[72/342] Building C object deps_src/qoi/CMakeFiles/qoi.dir/qoilib.c.o
+155-[73/342] Building C object deps_src/semver/CMakeFiles/semver.dir/semver.c.o
+156-[74/342] Building CXX object deps_src/qhull/CMakeFiles/qhullstatic.dir/src/libqhullcpp/RoadLogEvent.cpp.o

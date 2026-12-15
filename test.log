@@ -1,0 +1,48 @@
+motore: /tmp/orca/_b/src/orca-slicer.js
+-rw-r--r-- 1 root root   204485 Dec 15 20:23 orca-slicer.js
+-rwxr-xr-x 1 root root 21628968 Dec 15 20:23 orca-slicer.wasm
+516 impostazioni -> /tmp/kx.json
+=== cubo
+uscita: 1
+PROGRESS 80 Generating G-code: layer 100
+[2026-12-15 20:25:48.144000] [0x0013af6c] [error]   get_hrc_by_nozzle_type: parse info/nozzle_info.json got a nlohmann::detail::parse_error, reason = [json.exception.parse_error.101] parse error at line 1, column 1: syntax error while parsing value - unexpected end of input; expected '[', '{', or a literal
+DONE tempo_slicing=1.56s tempo_stampa=844s layer=100
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.95
+	Maximum resident set size (kbytes): 415536
+gcode: 8729 righe
+; belt_support_floor_offset = 0
+; bridge_no_support = 0
+; enable_support = 0
+=== mensola
+uscita: 1
+PROGRESS 80 Generating G-code: layer 175
+[2026-12-15 20:25:54.999000] [0x0013af6c] [error]   get_hrc_by_nozzle_type: parse info/nozzle_info.json got a nlohmann::detail::parse_error, reason = [json.exception.parse_error.101] parse error at line 1, column 1: syntax error while parsing value - unexpected end of input; expected '[', '{', or a literal
+DONE tempo_slicing=6.46s tempo_stampa=2870s layer=175
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.83
+	Maximum resident set size (kbytes): 578088
+gcode: 262186 righe
+; support material extrusion width = 0.42mm
+; belt_support_floor_offset = 0
+; bridge_no_support = 0
+=== sfera
+uscita: 1
+PROGRESS 80 Generating G-code: layer 250
+[2026-12-15 20:26:00.037000] [0x0013af6c] [error]   get_hrc_by_nozzle_type: parse info/nozzle_info.json got a nlohmann::detail::parse_error, reason = [json.exception.parse_error.101] parse error at line 1, column 1: syntax error while parsing value - unexpected end of input; expected '[', '{', or a literal
+DONE tempo_slicing=4.64s tempo_stampa=2037s layer=250
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.01
+	Maximum resident set size (kbytes): 436908
+gcode: 65665 righe
+; belt_support_floor_offset = 0
+; bridge_no_support = 0
+; enable_support = 0
+=== nodo
+uscita: 1
+PROGRESS 80 Generating G-code: layer 130
+[2026-12-15 20:26:15.515000] [0x0013af6c] [error]   get_hrc_by_nozzle_type: parse info/nozzle_info.json got a nlohmann::detail::parse_error, reason = [json.exception.parse_error.101] parse error at line 1, column 1: syntax error while parsing value - unexpected end of input; expected '[', '{', or a literal
+DONE tempo_slicing=15.09s tempo_stampa=3217s layer=130
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:15.49
+	Maximum resident set size (kbytes): 633904
+gcode: 430564 righe
+; support material extrusion width = 0.42mm
+; belt_support_floor_offset = 0
+; bridge_no_support = 0
