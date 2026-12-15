@@ -96,7 +96,7 @@ if ! is_done mpfr; then
   done_mark mpfr
 fi
 
-get cgal https://github.com/CGAL/cgal/releases/download/v6.0.1/CGAL-6.0.1.tar.xz
+get cgal https://github.com/CGAL/cgal/releases/download/v6.2/CGAL-6.2.tar.xz
 cm_build cgal -DCGAL_HEADER_ONLY=ON -DWITH_CGAL_Qt6=OFF -DWITH_examples=OFF -DWITH_demos=OFF
 
 # --- OpenSSL (solo crypto, per gli hash) ---
