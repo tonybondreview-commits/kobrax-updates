@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "2.9.2",
-          "buildVersion": "46",
-          "date": "2026-12-14T11:28:30Z",
-          "localizedDescription": "Token: tolti da soli a capo e spazi copiati dall'email, avviso chiaro se è scaduto",
+          "version": "2.9.3",
+          "buildVersion": "47",
+          "date": "2026-12-15T12:52:38Z",
+          "localizedDescription": "Riprendi: controlla prima la stampa e spiega cosa fare dopo un'interruzione di corrente",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 2530837,
+          "size": 2531081,
           "minOSVersion": "15.0"
         }
       ],
