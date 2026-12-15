@@ -56,6 +56,10 @@ edit('src/CMakeLists.txt', [
 ])
 edit('src/libslic3r/Platform.cpp', [('static_assert(false, "Unknown platform detected");', '// WebAssembly: piattaforma sconosciuta')])
 
+# Bug che si vede solo a 32 bit (WebAssembly): size()-1 con vettore vuoto diventa 4294967295 invece di -1
+edit('src/libslic3r/Arachne/SkeletalTrapezoidation.cpp', [
+    ('for (next_inset_idx = left.toolpath_locations.size() - 1;', 'for (next_inset_idx = coord_t(left.toolpath_locations.size()) - 1;')])
+
 # il programma a riga di comando ufficiale dipende dall'interfaccia: usiamo il nostro
 shutil.copy(os.path.join(HERE, 'kobra_orca.cpp'), os.path.join(ORCA, 'src', 'kobra_orca.cpp'))
 edit('src/CMakeLists.txt', [
