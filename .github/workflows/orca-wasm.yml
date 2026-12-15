@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Strumenti
-        run: apt-get update -qq && apt-get install -y -qq ninja-build m4 xz-utils bzip2 unzip zstd > /dev/null
+        run: apt-get update -qq && apt-get install -y -qq ninja-build m4 xz-utils bzip2 unzip zstd python3-pip > /dev/null && pip3 install -q 'cmake>=3.31,<4' && hash -r && cmake --version | head -1
       - name: Dipendenze dalla cache
         id: dcache
         uses: actions/cache/restore@v4
