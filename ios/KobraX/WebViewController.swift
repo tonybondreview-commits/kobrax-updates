@@ -248,7 +248,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         if name == "nozzle" { v = min(max(v, 0), 260) } else if name == "bed" { v = min(max(v, 0), 100) }
         switch name {
         case "pause": try cloud.projectOrder(printerId, projectId, AnycubicCloud.ORDER_PAUSE)
-        case "resume": try cloud.projectOrder(printerId, projectId, AnycubicCloud.ORDER_RESUME)
+        case "resume":
+            // rileggo la stampa: il cloud accetta "riprendi" solo se la stampa risulta in pausa
+            let pr = try cloud.latestProject(printerId)
+            if let id = J.int64(pr?["id"]) { projectId = id }
+            if pr == nil || (J.int(pr?["pause"]) ?? 0) == 0 || (J.int(pr?["print_status"]) ?? 0) != 1 {
+                throw AnycubicCloud.CloudError(message: "Per il cloud la stampa non è in pausa, quindi Riprendi non può partire. Succede dopo un'interruzione di corrente: la ripresa va confermata sullo schermo della stampante (o dall'app Anycubic).")
+            }
+            try cloud.projectOrder(printerId, projectId, AnycubicCloud.ORDER_RESUME)
         case "stop": try cloud.projectOrder(printerId, projectId, AnycubicCloud.ORDER_STOP)
         case "nozzle": try cloud.printerOrder(printerId, AnycubicCloud.ORDER_SET_TEMPERATURE, ["type": 0, "target_nozzle_temp": v, "target_hotbed_temp": 0])
         case "bed": try cloud.printerOrder(printerId, AnycubicCloud.ORDER_SET_TEMPERATURE, ["type": 1, "target_nozzle_temp": 0, "target_hotbed_temp": v])

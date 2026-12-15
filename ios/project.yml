@@ -6,8 +6,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "2.9.2"
-    CURRENT_PROJECT_VERSION: "46"
+    MARKETING_VERSION: "2.9.3"
+    CURRENT_PROJECT_VERSION: "47"
 targets:
   KobraX:
     type: application
