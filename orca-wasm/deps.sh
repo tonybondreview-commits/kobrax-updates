@@ -8,10 +8,11 @@ JOBS=${JOBS:-$(nproc)}
 mkdir -p "$PREFIX" "$SRC"
 export EMSCRIPTEN=${EMSCRIPTEN:-$(dirname "$(readlink -f "$(command -v emcc)")")}
 # THREADS=0: versione senza thread (per le WebView che non permettono la memoria condivisa)
-PT=$([ "${THREADS:-1}" = 0 ] && echo "" || echo "-pthread")
+# (senza -pthread Emscripten fornisce comunque le funzioni pthread "finte": dico a Boost di usarle)
+PT=$([ "${THREADS:-1}" = 0 ] && echo "-D_REENTRANT -DBOOST_HAS_PTHREADS" || echo "-pthread")
 export CFLAGS="-O2 $PT -fexceptions"
 export CXXFLAGS="-O2 $PT -fexceptions"
-export LDFLAGS="$PT -fexceptions"
+export LDFLAGS="$([ "${THREADS:-1}" = 0 ] || echo -pthread) -fexceptions"
 CM="emcmake cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_PREFIX_PATH=$PREFIX \
  -DCMAKE_FIND_ROOT_PATH=$PREFIX -DBUILD_SHARED_LIBS=OFF -DCMAKE_POSITION_INDEPENDENT_CODE=ON"
 

@@ -14,7 +14,7 @@ python3 "$HERE/patch.py" "$ORCA"
 mkdir -p "$PREFIX/libpython"  # Orca copia la cartella di Python dopo il collegamento: qui è vuota
 THREADS=${THREADS:-1}
 if [ "$THREADS" = 0 ]; then
-  PT=""; EXTRA="-DKOBRA_SINGLE_THREAD"; TLINK=""; TWEB=""; WEBNAME=orca-engine-st
+  PT=""; EXTRA="-DKOBRA_SINGLE_THREAD -D_REENTRANT -DBOOST_HAS_PTHREADS"; TLINK=""; TWEB=""; WEBNAME=orca-engine-st
 else
   PT="-pthread"; EXTRA=""; TLINK="-sPTHREAD_POOL_SIZE=4 -sDEFAULT_PTHREAD_STACK_SIZE=4MB"
   TWEB="-sPTHREAD_POOL_SIZE='Math.max(1,Math.min(6,navigator.hardwareConcurrency||4))' -sDEFAULT_PTHREAD_STACK_SIZE=4MB"; WEBNAME=orca-engine
