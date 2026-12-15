@@ -81,6 +81,8 @@ cm_build tbb -DTBB_TEST=OFF -DTBB_EXAMPLES=OFF -DTBB_STRICT=OFF -DTBB_DISABLE_HW
 
 # --- Boost ---
 get boost https://github.com/boostorg/boost/releases/download/boost-1.84.0/boost-1.84.0.tar.xz
+# asio (solo header) dichiara context/coroutine, che in WebAssembly non si compilano: Orca non li usa
+sed -i "/Boost::context/d;/Boost::coroutine/d" "$SRC/boost/libs/asio/CMakeLists.txt"
 cm_build boost -DBOOST_EXCLUDE_LIBRARIES="context;coroutine;coroutine2;fiber;stacktrace;python;mpi;graph_parallel;cobalt;process;test;wave" \
   -DBOOST_LOCALE_ENABLE_ICU=OFF -DBOOST_LOCALE_ENABLE_ICONV=OFF -DBOOST_LOCALE_ENABLE_POSIX=ON \
   -DBOOST_IOSTREAMS_ENABLE_BZIP2=OFF -DBOOST_IOSTREAMS_ENABLE_LZMA=OFF -DBOOST_IOSTREAMS_ENABLE_ZSTD=OFF \
