@@ -19,7 +19,7 @@ PY
 run() { # run <nome> <config> <modello>
   echo "=== $1"
   /usr/bin/time -v node --stack-size=8000 "$JS" "$2" "$3" "$OUT/$1.gcode" > "$OUT/$1.log" 2> "$OUT/$1.err"
-  echo "uscita: $?"; tail -3 "$OUT/$1.log"; grep -E "Maximum resident|Elapsed" "$OUT/$1.err"; grep -v "^\s" "$OUT/$1.err" | head -20
+  echo "uscita: $?"; tail -3 "$OUT/$1.log"; grep -E "Maximum resident|Elapsed" "$OUT/$1.err"; grep -v "^\s*\(Command\|Elapsed\|Maximum\|User\|System\|Percent\|Average\|Exit\|Page\|Swaps\|File\|Socket\|Signals\|Voluntary\|Involuntary\|Minor\|Major\)" "$OUT/$1.err" | head -60
   [ -f "$OUT/$1.gcode" ] && { echo "gcode: $(wc -l < "$OUT/$1.gcode") righe"; grep -m3 -E "estimated printing time|; total layers|support" "$OUT/$1.gcode"; }
 }
 run cubo /tmp/kx.json /tmp/cubo.stl
