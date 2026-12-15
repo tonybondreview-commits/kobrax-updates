@@ -30,6 +30,8 @@ edit('CMakeLists.txt', [
      'if (EMSCRIPTEN)\n  add_library(libcurl INTERFACE IMPORTED GLOBAL)\n  add_library(CURL::libcurl INTERFACE IMPORTED GLOBAL)\nelse()\nfind_package(CURL REQUIRED)\nendif()'),
     ('set(OpenGL_GL_PREFERENCE "LEGACY")\nfind_package(OpenGL REQUIRED)',
      'if (NOT EMSCRIPTEN)\nset(OpenGL_GL_PREFERENCE "LEGACY")\nfind_package(OpenGL REQUIRED)\nendif()'),
+    ('find_package(Python3 ${_bundled_python_version} EXACT REQUIRED\n    COMPONENTS Interpreter Development.Embed\n)',
+     'if (EMSCRIPTEN)\n  add_library(Python3::Python INTERFACE IMPORTED GLOBAL)\nelse()\nfind_package(Python3 ${_bundled_python_version} EXACT REQUIRED\n    COMPONENTS Interpreter Development.Embed\n)\nendif()'),
     ('find_package(glfw3 REQUIRED)', 'if (NOT EMSCRIPTEN)\nfind_package(glfw3 REQUIRED)\nendif()'),
 ])
 
