@@ -13,7 +13,7 @@ fi
 python3 "$HERE/patch.py" "$ORCA"
 mkdir -p "$PREFIX/libpython"  # Orca copia la cartella di Python dopo il collegamento: qui è vuota
 export CFLAGS="-O2 -pthread -fexceptions"
-export CXXFLAGS="-O2 -pthread -fexceptions"
+export CXXFLAGS="-O2 -pthread -fexceptions -DCGAL_ALWAYS_ROUND_TO_NEAREST"
 LINK="-pthread -fexceptions -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=4GB -sINITIAL_MEMORY=256MB -sPTHREAD_POOL_SIZE=4 -sSTACK_SIZE=8MB -sDEFAULT_PTHREAD_STACK_SIZE=4MB --profiling-funcs -sASSERTIONS=1 -sNODERAWFS=1 -sEXIT_RUNTIME=1"
 emcmake cmake -S "$ORCA" -B "$ORCA/_b" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="$PREFIX" -DCMAKE_FIND_ROOT_PATH="$PREFIX" \
