@@ -1,0 +1,23 @@
+#!/bin/bash
+# Compila il motore di OrcaSlicer (a riga di comando) in WebAssembly e lo prova con Node.
+set -euo pipefail
+PREFIX=${PREFIX:-/opt/wd}
+ORCA=${ORCA:-/tmp/orca}
+ORCA_REF=${ORCA_REF:-23ae328e75c5bb2f7d98d85741b9023bd0e6fe1b}
+JOBS=${JOBS:-$(nproc)}
+HERE=$(cd "$(dirname "$0")" && pwd)
+if [ ! -d "$ORCA/.git" ]; then
+  git init -q "$ORCA" && git -C "$ORCA" remote add origin https://github.com/SoftFever/OrcaSlicer
+  git -C "$ORCA" fetch -q --depth 1 origin "$ORCA_REF" && git -C "$ORCA" checkout -q FETCH_HEAD
+fi
+python3 "$HERE/patch.py" "$ORCA"
+export CFLAGS="-O2 -pthread -fexceptions"
+export CXXFLAGS="-O2 -pthread -fexceptions"
+LINK="-pthread -fexceptions -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=4GB -sINITIAL_MEMORY=256MB -sPTHREAD_POOL_SIZE=4 -sSTACK_SIZE=8MB -sNODERAWFS=1 -sEXIT_RUNTIME=1"
+emcmake cmake -S "$ORCA" -B "$ORCA/_b" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_PREFIX_PATH="$PREFIX" -DCMAKE_FIND_ROOT_PATH="$PREFIX" \
+  -DSLIC3R_GUI=0 -DSLIC3R_CAD=0 -DSLIC3R_STATIC=1 -DSLIC3R_PCH=0 -DSLIC3R_OPENVDB=0 -DSLIC3R_WARNINGS=0 \
+  -DORCA_BUILD_PYTHON_STUBGEN_MODULE=OFF -DBUILD_TESTS=OFF -DORCA_TOOLS=OFF \
+  -DCMAKE_EXE_LINKER_FLAGS="$LINK"
+cmake --build "$ORCA/_b" --target OrcaSlicer -j"$JOBS"
+ls -la "$ORCA/_b/src/" | grep -i "orca" || true

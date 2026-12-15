@@ -1,0 +1,47 @@
+name: OrcaSlicer WebAssembly
+
+on:
+  push:
+    branches: [orca-wasm]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    container: emscripten/emsdk:3.1.74
+    env:
+      PREFIX: /opt/wd
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: apt-get update -qq && apt-get install -y -qq ninja-build m4 xz-utils bzip2 unzip zstd > /dev/null
+      - name: Dipendenze dalla cache
+        id: dcache
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/wd
+          key: wasm-deps-${{ hashFiles('orca-wasm/deps.sh') }}
+          restore-keys: wasm-deps-
+      - name: Dipendenze
+        id: deps
+        run: bash orca-wasm/deps.sh 2>&1 | tee /tmp/deps.log | grep -E "^== |error|Error" ; test ${PIPESTATUS[0]} -eq 0
+      - name: Salva le dipendenze
+        if: always() && steps.dcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /opt/wd
+          key: wasm-deps-${{ hashFiles('orca-wasm/deps.sh') }}-${{ github.run_id }}
+      - name: OrcaSlicer
+        run: bash orca-wasm/build.sh 2>&1 | tee /tmp/orca.log | grep -E "error|Error|^\[[0-9]+/[0-9]+\].*(Linking|Building CXX object src/OrcaSlicer)" | tail -200 ; test ${PIPESTATUS[0]} -eq 0
+      - name: Registro
+        if: always()
+        run: |
+          mkdir -p /tmp/out
+          for f in deps orca; do [ -f /tmp/$f.log ] && { grep -n -E "error|Error|FAILED|CMake Error" -A3 /tmp/$f.log | head -400 > /tmp/out/$f-errors.txt; tail -300 /tmp/$f.log > /tmp/out/$f-tail.txt; } || true; done
+          ls -la /tmp/orca/_b/src 2>/dev/null | grep -i orca > /tmp/out/files.txt || true
+          cd /tmp/out && git init -q && git config user.email ci@x && git config user.name ci && git checkout -q -b orca-logs && git add -A && git commit -qm "log ${GITHUB_SHA::7} ${{ job.status }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" orca-logs
