@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "2.9.4",
-          "buildVersion": "48",
-          "date": "2026-12-15T13:26:44Z",
-          "localizedDescription": "Supporti ad albero più robusti, avviso se i supporti chiesti non ci sono nel file",
+          "version": "3.0.0",
+          "buildVersion": "49",
+          "date": "2026-12-16T00:54:37Z",
+          "localizedDescription": "Nuovo motore di slicing: OrcaSlicer con i profili ufficiali della Kobra X (supporti ad albero veri, multicolore come Slicer Next). Il motore classico resta in Impostazioni › Motore di slicing.",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 2531729,
+          "size": 7377737,
           "minOSVersion": "15.0"
         }
       ],
