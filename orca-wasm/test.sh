@@ -31,7 +31,8 @@ J
 echo "=== duo (job)"
 /usr/bin/time -v node --stack-size=8000 "$JS" --job /tmp/job.json > "$OUT/duo.log" 2> "$OUT/duo.err"; echo "uscita: $?"
 grep -E "DONE|ERROR|WARNING|NOTE" "$OUT/duo.log"; grep -E "Maximum resident" "$OUT/duo.err"; grep -v "^\s" "$OUT/duo.err" | grep -v get_hrc | head -20
-[ -f "$OUT/duo.gcode" ] && { echo "cambi colore: $(grep -c '^; FLUSH_START' "$OUT/duo.gcode")"; grep -m3 -E "^; (filament used \[g\]|estimated printing time|total layer number)" "$OUT/duo.gcode"; grep -c "^;TYPE:Prime tower\|^;TYPE:Wipe tower" "$OUT/duo.gcode"; grep -m2 "^T[0-9]" "$OUT/duo.gcode"; }
+[ -f "$OUT/duo.gcode" ] && { echo "cambi colore: $(grep -c '^; FLUSH_START' "$OUT/duo.gcode")"; grep -m3 -E "^; (filament used \[g\]|estimated printing time|total layer number)" "$OUT/duo.gcode"; grep -c "^;TYPE:Prime tower\|^;TYPE:Wipe tower" "$OUT/duo.gcode"; grep -m2 "^T[0-9]" "$OUT/duo.gcode";
+  echo "X/Y degli oggetti (attesi 100-160 / 110-130):"; sed -n '/^;TYPE:Outer wall/,/^;TYPE/p' "$OUT/duo.gcode" | grep -oE "X[0-9.-]+ Y[0-9.-]+" | awk '{x=substr($1,2)+0;y=substr($2,2)+0; if(NR==1||x<a)a=x; if(NR==1||x>b)b=x; if(NR==1||y<c)c=y; if(NR==1||y>d)d=y} END{print "X",a,b,"Y",c,d}'; }
 run cubo /tmp/kx.json /tmp/cubo.stl
 run mensola /tmp/kx_sup.json /tmp/mensola.stl
 run sfera /tmp/kx.json /tmp/sfera.stl

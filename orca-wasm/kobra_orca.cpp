@@ -179,7 +179,14 @@ static int run_job(const std::string &job_path, const std::chrono::steady_clock:
             has_part |= !modifier;
         }
         if (!has_part) { model.delete_object(obj); continue; }
-        obj->add_instance();
+        // Orca stampa ogni oggetto nella posizione della sua "istanza", non dove stanno i triangoli:
+        // porto i triangoli attorno all'origine e metto la posizione sul piano nell'istanza.
+        const BoundingBoxf3 bb = obj->raw_mesh_bounding_box();
+        const Vec3d c(bb.center().x(), bb.center().y(), 0.);
+        for (ModelVolume *v : obj->volumes) v->translate(-c);
+        obj->invalidate_bounding_box();
+        ModelInstance *inst = obj->add_instance();
+        inst->set_offset(c);
         obj->invalidate_bounding_box();
     }
     if (model.objects.empty()) { std::printf("ERROR modello vuoto\n"); return 4; }
