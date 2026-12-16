@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "3.0.0",
-          "buildVersion": "49",
-          "date": "2026-12-16T00:54:37Z",
-          "localizedDescription": "Nuovo motore di slicing: OrcaSlicer con i profili ufficiali della Kobra X (supporti ad albero veri, multicolore come Slicer Next). Il motore classico resta in Impostazioni › Motore di slicing.",
+          "version": "3.0.1",
+          "buildVersion": "52",
+          "date": "2026-12-16T15:11:43Z",
+          "localizedDescription": "I file 3MF usano le impostazioni salvate dentro (supporti, pareti, riempimento, altezza strato) invece delle scelte automatiche dell'app.",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 7377737,
+          "size": 7378566,
           "minOSVersion": "15.0"
         }
       ],
