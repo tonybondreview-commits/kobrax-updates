@@ -1,0 +1,62 @@
+motore: /tmp/orca/_b/src/orca-slicer.js
+-rw-r--r-- 1 root root   159676 Dec 16 00:54 orca-slicer.js
+-rwxr-xr-x 1 root root 16343566 Dec 16 00:54 orca-slicer.wasm
+516 impostazioni -> /tmp/kx.json
+=== duo (job)
+uscita: 0
+WARNING The acceleration setting exceeds the printer's maximum acceleration (machine_max_acceleration_extruding).
+DONE tempo_slicing=1.14s tempo_stampa=866s layer=59
+	Maximum resident set size (kbytes): 334516
+cambi colore: 34
+; total layer number: 59
+; filament used [g] = 1.87, 4.88
+; estimated printing time (normal mode) = 14m 26s
+67
+T0
+T1
+X/Y degli oggetti (attesi 100-160 / 110-130):
+X 100.21 159.79 Y 110.21 129.79
+=== cubo
+uscita: 0
+PROGRESS 80 Generating G-code: layer 100
+[2026-12-16 00:56:17.417000] [0x0013ae30] [error]   get_hrc_by_nozzle_type: parse info/nozzle_info.json got a nlohmann::detail::parse_error, reason = [json.exception.parse_error.101] parse error at line 1, column 1: syntax error while parsing value - unexpected end of input; expected '[', '{', or a literal
+DONE tempo_slicing=0.83s tempo_stampa=844s layer=100
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:01.02
+	Maximum resident set size (kbytes): 327792
+gcode: 8729 righe
+; belt_support_floor_offset = 0
+; bridge_no_support = 0
+; enable_support = 0
+=== mensola
+uscita: 0
+PROGRESS 80 Generating G-code: layer 175
+[2026-12-16 00:56:21.178000] [0x0013ae30] [error]   get_hrc_by_nozzle_type: parse info/nozzle_info.json got a nlohmann::detail::parse_error, reason = [json.exception.parse_error.101] parse error at line 1, column 1: syntax error while parsing value - unexpected end of input; expected '[', '{', or a literal
+DONE tempo_slicing=3.55s tempo_stampa=2870s layer=175
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.72
+	Maximum resident set size (kbytes): 491704
+gcode: 262186 righe
+; support material extrusion width = 0.42mm
+; belt_support_floor_offset = 0
+; bridge_no_support = 0
+=== sfera
+uscita: 0
+PROGRESS 80 Generating G-code: layer 250
+[2026-12-16 00:56:24.588000] [0x0013ae30] [error]   get_hrc_by_nozzle_type: parse info/nozzle_info.json got a nlohmann::detail::parse_error, reason = [json.exception.parse_error.101] parse error at line 1, column 1: syntax error while parsing value - unexpected end of input; expected '[', '{', or a literal
+DONE tempo_slicing=3.24s tempo_stampa=2037s layer=250
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:03.40
+	Maximum resident set size (kbytes): 357080
+gcode: 65665 righe
+; belt_support_floor_offset = 0
+; bridge_no_support = 0
+; enable_support = 0
+=== nodo
+uscita: 0
+PROGRESS 80 Generating G-code: layer 130
+[2026-12-16 00:56:36.790000] [0x0013ae30] [error]   get_hrc_by_nozzle_type: parse info/nozzle_info.json got a nlohmann::detail::parse_error, reason = [json.exception.parse_error.101] parse error at line 1, column 1: syntax error while parsing value - unexpected end of input; expected '[', '{', or a literal
+DONE tempo_slicing=12.02s tempo_stampa=3217s layer=130
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:12.19
+	Maximum resident set size (kbytes): 525516
+gcode: 430564 righe
+; support material extrusion width = 0.42mm
+; belt_support_floor_offset = 0
+; bridge_no_support = 0
