@@ -1,4 +1,5 @@
-// Slicing nel telefono: CuraEngine compilato in WebAssembly (progetto cura-wasm).
+// Slicing nel telefono. Motore principale: OrcaSlicer in WebAssembly (kobra-orca.js).
+// Motore classico (riserva e calibrazioni): CuraEngine compilato in WebAssembly (progetto cura-wasm).
 import { CuraWASM } from './cura-engine.js';
 import { buildDefinition, slicerFooter, MATERIALS, QUALITIES } from './kobra-profile.js';
 import { toBinarySTL } from './kobra-model.js';
@@ -14,8 +15,33 @@ function spawn() {
   return p;
 }
 
+function warmUpCura() { if (!ready) ready = spawn(); return ready.then(() => true, () => false); }
+
 /** Prepara il motore in anticipo (mentre l'utente sceglie le impostazioni). */
-export function warmUp() { if (!ready) ready = spawn(); return ready.then(() => true, () => false); }
+export function warmUp(engine) {
+  if (engine === 'classic') return warmUpCura();
+  return import('./kobra-orca.js').then(o => o.warmUp()).then(ok => ok || warmUpCura(), () => warmUpCura());
+}
+
+/**
+ * Sceglie il motore: Orca (predefinito) oppure il classico. Le calibrazioni usano il classico
+ * (le loro modifiche al G-code sono fatte su quel formato). Se Orca non riesce, riprovo col classico
+ * e lo segnalo nel risultato (fallback).
+ */
+export async function sliceModel(tris, opts, onProgress) {
+  if (opts.engine !== 'classic' && !opts.calib) {
+    try {
+      const o = await import('./kobra-orca.js');
+      return await o.sliceOrca(tris, opts, onProgress);
+    } catch (e) {
+      if ((opts.signal && opts.signal.aborted) || /annullato/.test(e && e.message)) throw e;
+      const r = await sliceCura(tris, opts, onProgress);
+      r.fallback = String(e && e.message || e);
+      return r;
+    }
+  }
+  return sliceCura(tris, opts, onProgress);
+}
 
 async function takeEngine() {
   const p = ready || spawn();
@@ -69,7 +95,7 @@ const lighten = (t, total) => total > 200000 ? simplify(t, total > 600000 ? 0.2 
  * opts.parts (multicolore): [{ tris, tool }] con tool 0..n-1 = colore n.
  * Restituisce { gcode (stringa), seconds, filamentMm, grams, toolGrams }
  */
-export async function sliceModel(tris, opts, onProgress) {
+async function sliceCura(tris, opts, onProgress) {
   const parts = opts.parts && opts.parts.length > 1 ? opts.parts : null;
   const n = parts ? Math.max(...parts.map(p => p.tool)) + 1 : 1;
   const def = buildDefinition(opts);
@@ -144,7 +170,8 @@ export async function sliceModel(tris, opts, onProgress) {
     nozzle: Math.round(opts.nozzle ?? m.nozzle) + (opts.wet ? 5 : 0), bed: Math.round(opts.bed ?? m.bed) };
   gcode += slicerFooter({ material: opts.material, colorRgb: opts.colorRgb || [255, 255, 255], filamentMm, seconds, settings,
     colors: n > 1 ? (opts.colors || []).slice(0, n) : null, toolMm: n > 1 ? toolMm : null });
-  return { gcode, seconds, filamentMm, grams: g(filamentMm), toolGrams: toolMm.map(g) };
+  const layers = +((/;LAYER_COUNT:(\d+)/.exec(gcode) || [])[1] || 0);
+  return { gcode, seconds, filamentMm, grams: g(filamentMm), toolGrams: toolMm.map(g), layers, engine: 'classic' };
 }
 
 /**

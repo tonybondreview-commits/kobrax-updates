@@ -770,6 +770,7 @@ html[data-theme=vetrina] .opt .rec{color:#14935A}html[data-theme=vetrina] .wdots
     <div class="setlbl">App</div>
     <div class="card glist">
       <button class="notifyrow grow" id="themeToggle" type="button" style="width:100%;text-align:left;color:var(--ink)"><div><b>Aspetto</b><div class="sub" id="themeSub">Attuale</div></div><span class="chev" style="font-size:22px">›</span></button>
+      <button class="notifyrow grow" id="engToggle" type="button" style="width:100%;text-align:left;color:var(--ink)"><div><b>Motore di slicing</b><div class="sub" id="engSub">OrcaSlicer</div></div><span class="chev" style="font-size:22px">›</span></button>
       <button class="notifyrow grow" id="defToggle" type="button" style="width:100%;text-align:left;color:var(--ink)"><div><b>Preparazione predefinita</b><div class="sub" id="defSub">Usata quando apri un nuovo modello</div></div><span class="chev" style="font-size:22px">›</span></button>
       <button class="notifyrow grow" id="profToggle" type="button" style="width:100%;text-align:left;color:var(--ink)"><div><b>I miei filamenti</b><div class="sub" id="profSub">Salva i tuoi filamenti con temperature e prezzo</div></div><span class="chev" style="font-size:22px">›</span></button>
       <button class="notifyrow grow" id="calibToggle" type="button" style="width:100%;text-align:left;color:var(--ink)"><div><b>Calibrazioni</b><div class="sub" id="calibSub">Temperatura, flusso e retrazione per ogni filamento</div></div><span class="chev" style="font-size:22px">›</span></button>
@@ -1426,7 +1427,7 @@ function showViewer(on, msg){
 async function loadLibs(){
   if (!libs) libs = await Promise.all([import('./slicer/kobra-model.js'), import('./slicer/kobra-profile.js')]).then(([m, p]) => ({m, p}));
   // il motore di slicing si carica in sottofondo mentre scegli le impostazioni
-  import('./slicer/kobra-slice.js').then(x => x.warmUp()).catch(() => {});
+  import('./slicer/kobra-slice.js').then(x => x.warmUp(engineName())).catch(() => {});
   return libs;
 }
 const hexRgb = h => { const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(h || ''); return m ? [parseInt(m[1],16), parseInt(m[2],16), parseInt(m[3],16)] : [255,255,255]; };
@@ -1840,6 +1841,7 @@ function sliceJob(){
   const multi = mcOn();
   const o = {material: P.material, quality: P.quality, infill: P.infill, pattern: P.pattern, walls: P.walls, speed: P.speed, nozzle: P.nozzle, bed: P.bed, supports: P.supports, supportTree: P.supportTree, ironing: P.ironing, adhesion: P.adhesion, wet: P.wet, flow: curProf() ? curProf().flow : 100, retract: curProf() && curProf().retract != null ? curProf().retract : undefined, calib: P.calib ? P.calib.type : undefined};
   o.adaptive = !!P.adaptive;
+  o.engine = engineName(); o.name = P.name || 'modello';
   const key = JSON.stringify([o, multi, P.scale, P.plate, P.name, P.placed && P.placed.tris.length, P.xfKey]);
   o.colorRgb = hexRgb(sl && sl.color);
   if (multi) {
@@ -1892,11 +1894,14 @@ $('sliceBtn').onclick = async () => {
     let r;
     try { r = await sp.promise; } finally { clearInterval(tick); sp.onPct = null; }
     P.gcode = P.calib ? postCalib(r.gcode, P.calib) : r.gcode; P.grams = r.grams; P.toolGrams = multi ? r.toolGrams : null; if (demo) window.__kxGcode = P.gcode;
-    const layers = (/;LAYER_COUNT:(\d+)/.exec(r.gcode) || [])[1];
+    const layers = r.layers || (/;LAYER_COUNT:(\d+)/.exec(r.gcode) || [])[1];
+    P.engineUsed = r.engine; P.engineNote = r.fallback || '';
     P.minutes = r.seconds / 60;
     $('rTime').textContent = fmtMin(r.seconds / 60); $('rGr').textContent = r.grams.toFixed(1) + ' g'; $('rLay').textContent = layers || '—'; $('rCost').textContent = eur(costOf(r.grams, P.material));
     $('sliceRes').hidden = false; $('sliceBtn').hidden = true; $('printBtn').hidden = false; $('printBtn').disabled = false; layBtn(true);
-    ppStatus(multi ? `Pronto: ${P.mc.n} colori, ${(r.gcode.match(/^; FLUSH_START/mg) || []).length} cambi colore. Controlla che sul piano non ci sia niente e avvia.` : 'Pronto. Controlla che sul piano non ci sia niente e avvia.');
+    const eng = r.engine === 'orca' ? 'Preparata con OrcaSlicer. ' : r.fallback ? 'OrcaSlicer non è riuscito, preparata col motore classico. ' : 'Preparata col motore classico. ';
+    ppStatus(eng + (multi ? `${P.mc.n} colori, ${(r.gcode.match(/^; FLUSH_START/mg) || []).length} cambi colore. Controlla che sul piano non ci sia niente e avvia.` : 'Controlla che sul piano non ci sia niente e avvia.'));
+    if (r.fallback) console.warn('Orca:', r.fallback);
     filNote(); supNote();
     if (W.on) wizGo('ready');
   } catch (e) { P.spec = null; ppStatus('Preparazione non riuscita: ' + (e.message || e), true); $('sliceBtn').disabled = false; if (W.on) wizGo('det'); }
@@ -1957,7 +1962,8 @@ async function applyJobSettings(st){
 
 /* ---------- controllo supporti dopo la preparazione ---------- */
 // conto gli strati con supporti nel file vero: se li hai chiesti e non ci sono, lo dico prima di stampare
-function supCount(g){ let n = 0, i = -1; while ((i = g.indexOf(';TYPE:SUPPORT', i + 1)) !== -1) n++; return n; }
+// CuraEngine scrive ;TYPE:SUPPORT, Orca ;TYPE:Support / ;TYPE:Support interface
+function supCount(g){ return (g.match(/^;TYPE:SUPPORT/img) || []).length; }
 function supNote(){
   if (!P.gcode || P.readyGcode) return;
   const want = P.supports && P.supports !== 'none', n = supCount(P.gcode);
@@ -2313,6 +2319,18 @@ if ($('scaleMinus')) $('scaleMinus').onclick = () => setScale((P.scale || 100) -
 if ($('scalePlus')) $('scalePlus').onclick = () => setScale((P.scale || 100) + 5);
 
 // ---- preferenze predefinite ----
+/* ---------- motore di slicing ---------- */
+const ENGINES = { orca: ['OrcaSlicer', 'Il motore di OrcaSlicer 2.6 con i profili ufficiali Anycubic della Kobra X: supporti ad albero veri, multicolore come Slicer Next'],
+  classic: ['Classico', 'Il motore usato fino alla versione 2.9 (CuraEngine 4): più leggero, meno preciso'] };
+function engineName(){ return prefs().engine === 'classic' ? 'classic' : 'orca'; }
+function paintEngine(){ if ($('engSub')) $('engSub').textContent = ENGINES[engineName()][0]; }
+$('engToggle').onclick = () => {
+  openSheet('<h2>Motore di slicing</h2><p>Il programma che trasforma il modello nelle istruzioni per la stampante. Le calibrazioni usano sempre il classico.</p><div id="engOpts" style="margin-top:12px">'
+    + optList(Object.entries(ENGINES).map(([k, [n, d]]) => [k, n, d, k === 'orca']), engineName()) + '</div>');
+  bindOpts('#engOpts', v => { savePrefs({ engine: v }); paintEngine(); P.spec = null; if (P.gcode && !P.readyGcode && typeof invalidate === 'function') invalidate();
+    import('./slicer/kobra-slice.js').then(x => x.warmUp(v)).catch(() => {}); });
+};
+paintEngine();
 /* ---------- aspetto: temi ---------- */
 const THEMES = { attuale: 'Attuale', officina: 'Officina', vetrina: 'Vetrina' };
 function paintTheme(){ const t = document.documentElement.dataset.theme || 'attuale'; if ($('themeSub')) $('themeSub').textContent = THEMES[t] || 'Attuale';
