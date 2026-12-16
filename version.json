@@ -1,6 +1,6 @@
 {
-  "versionCode": 40,
-  "versionName": "3.0.0",
+  "versionCode": 41,
+  "versionName": "3.0.1",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Nuovo motore di slicing: OrcaSlicer con i profili ufficiali della Kobra X (supporti ad albero veri, multicolore come Slicer Next). Il motore classico resta in Impostazioni › Motore di slicing."
+  "notes": "I file 3MF usano le impostazioni salvate dentro (supporti, pareti, riempimento, altezza strato) invece delle scelte automatiche dell'app."
 }

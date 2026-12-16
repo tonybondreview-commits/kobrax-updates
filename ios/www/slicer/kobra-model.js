@@ -276,7 +276,8 @@ export function parse3MF(buf) {
   // per quale stampante è stato preparato?
   let printerModel = '', filamentColors = [];
   const ps = files['Metadata/project_settings.config'];
-  if (ps) { try { const j = JSON.parse(strFromU8(ps)); printerModel = j.printer_model || ''; filamentColors = (j.filament_colour || j.filament_color || []).map(c => c && (c[0] === '#' ? c : '#' + c)); } catch (e) { } }
+  let fileSettings = null;
+  if (ps) { try { const j = JSON.parse(strFromU8(ps)); printerModel = j.printer_model || ''; filamentColors = (j.filament_colour || j.filament_color || []).map(c => c && (c[0] === '#' ? c : '#' + c)); fileSettings = readFileSettings(j); } catch (e) { } }
 
   const result = [];
   for (const pl of plates) {
@@ -309,7 +310,7 @@ export function parse3MF(buf) {
     });
   }
   if (!result.length) throw new Error('Nel 3MF non ci sono oggetti stampabili');
-  return { plates: result, printerModel, filamentColors, painted, files: names.length };
+  return { plates: result, printerModel, filamentColors, painted, files: names.length, fileSettings };
 }
 
 // ---------------------------------------------------------------- posizionamento
@@ -320,6 +321,31 @@ export function bounds(t) {
   }
   b.size = [0, 1, 2].map(k => b.max[k] - b.min[k]);
   return b;
+}
+
+/**
+ * Impostazioni di stampa salvate nel 3MF da Orca / Bambu Studio / Anycubic Slicer Next
+ * (chi ha preparato il file ha già deciso supporti, pareti, riempimento…): le riuso al posto delle mie scelte automatiche.
+ */
+function readFileSettings(j) {
+  const v = k => { const x = j[k]; return Array.isArray(x) ? x[0] : x; };
+  if (v('layer_height') == null && v('enable_support') == null) return null;
+  const r = {};
+  const lh = +v('layer_height');
+  if (lh > 0) r.quality = lh <= 0.13 ? 'fine' : lh <= 0.18 ? 'quality' : lh <= 0.23 ? 'standard' : 'draft';
+  const w = parseInt(v('wall_loops')); if (w > 0) r.walls = Math.min(6, w);
+  const inf = parseFloat(v('sparse_infill_density')); if (isFinite(inf)) r.infill = Math.max(0, Math.min(100, Math.round(inf)));
+  const pat = { grid: 'grid', gyroid: 'gyroid', cubic: 'cubic', triangles: 'triangles', line: 'lines', lightning: 'lightning', rectilinear: 'lines', alignedrectilinear: 'lines' }[v('sparse_infill_pattern')];
+  if (pat) r.pattern = pat;
+  if (v('enable_support') != null) {
+    const on = String(v('enable_support')) === '1';
+    r.supports = !on ? 'none' : String(v('support_on_build_plate_only')) === '1' ? 'buildplate' : 'everywhere';
+    r.supportTree = on && /tree/.test(String(v('support_type') || ''));
+  }
+  const bt = v('brim_type'), sk = +v('skirt_loops');
+  if (bt != null) r.adhesion = bt && bt !== 'no_brim' ? 'brim' : sk > 0 ? 'skirt' : 'none';
+  if (v('ironing_type') != null) r.ironing = v('ironing_type') !== 'no ironing';
+  return r;
 }
 
 /** Centra in X/Y sull'origine (CuraEngine poi lo sposta al centro del piano) e appoggia a Z=0. */

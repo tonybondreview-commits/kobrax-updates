@@ -1669,9 +1669,16 @@ function recommend(p){
   else why.push('nessuno sbalzo importante: niente supporti');
   if (adh === 'brim') why.push(warp ? 'tesa contro il distacco degli angoli' : 'base piccola o pezzo alto: tesa per tenerlo fermo');
   else why.push('base larga: basta la gonna');
-  return { quality: pr.q || 'standard', speed: 'standard', infill: pr.inf != null ? pr.inf : (tpu ? 10 : 15), pattern: tpu ? 'gyroid' : 'grid',
+  const rec = { quality: pr.q || 'standard', speed: 'standard', infill: pr.inf != null ? pr.inf : (tpu ? 10 : 15), pattern: tpu ? 'gyroid' : 'grid',
     walls: 2, supports: sup ? 'buildplate' : 'none', supportTree: sup && !(oh.area > 400 && oh.flat > 0.6), adhesion: adh,
     nozzle: m.nozzle, bed: m.bed, why };
+  // il 3MF ha già le impostazioni decise da chi l'ha preparato: valgono più delle mie stime
+  const fs = P.model && P.model.fileSettings;
+  if (fs && !P.calib) {
+    Object.assign(rec, fs);
+    rec.why = [`uso le impostazioni salvate nel file: supporti ${fs.supports === 'none' ? 'no' : fs.supportTree ? 'ad albero' : 'sì'}, ${fs.walls || rec.walls} pareti, riempimento ${fs.infill ?? rec.infill}%`];
+  }
+  return rec;
 }
 // stiratura: l'ugello ripassa l'ultimo strato e lo rende liscio
 const IRON_OPTS = [
@@ -1689,7 +1696,8 @@ async function applyAuto(){
   const {p} = await loadLibs();
   P.rec = recommend(p);
   if (P.auto) Object.assign(P, { quality: P.rec.quality, speed: P.rec.speed, infill: P.rec.infill, pattern: P.rec.pattern, walls: P.rec.walls,
-    supports: P.rec.supports, supportTree: P.rec.supportTree, adhesion: P.rec.adhesion, nozzle: P.rec.nozzle, bed: P.rec.bed });
+    supports: P.rec.supports, supportTree: P.rec.supportTree, adhesion: P.rec.adhesion, nozzle: P.rec.nozzle, bed: P.rec.bed,
+    ...(P.rec.ironing != null ? { ironing: P.rec.ironing } : {}) });
   if (P.nozzle == null) { P.nozzle = P.rec.nozzle; P.bed = P.rec.bed; }
   if (P.calib) Object.assign(P, P.calib.force || {});
   renderTiles(p);
