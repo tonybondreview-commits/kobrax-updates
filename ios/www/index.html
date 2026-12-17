@@ -652,52 +652,106 @@ html[data-theme=vetrina] .t3l[style]{color:var(--ink2)!important}html[data-theme
 html[data-theme=vetrina] :is(.modesw button.on,.ptabs button.on,.laybar button,.exrow button){background:#E3E6EB;color:var(--ink)}html[data-theme=vetrina] .modesw{box-shadow:inset 0 0 0 1px #DADDE2}
 html[data-theme=officina] :is(.modesw button.on,.ptabs button.on,.laybar button,.exrow button){background:#3A332B}
 html[data-theme=vetrina] .opt .rec{color:#14935A}html[data-theme=vetrina] .wdots i.done{background:#14935A}
-/* ================= Liquid Glass (stile iOS 26) =================
-   Vetro solo per i comandi che galleggiano sopra i contenuti: barra delle schede, interruttori in alto,
-   pulsanti sopra la camera e sopra il modello 3D, fogli dal basso, avvisi. Le schede (card) restano piene,
-   così i testi si leggono bene. Con "Riduci trasparenza" torna tutto pieno. */
-:root{--g-tint:rgba(36,37,42,.46);--g-hi:rgba(255,255,255,.17);--g-edge:rgba(255,255,255,.22);--g-rim:rgba(255,255,255,.07);
-  --g-shadow:0 10px 28px rgba(0,0,0,.34);--g-blur:blur(18px) saturate(185%);--g-lens:rgba(255,255,255,.14)}
-html[data-theme=officina]{--g-tint:rgba(40,33,24,.48);--g-hi:rgba(255,226,180,.14);--g-edge:rgba(255,230,190,.22)}
-html[data-theme=vetrina]{--g-tint:rgba(255,255,255,.56);--g-hi:rgba(255,255,255,.75);--g-edge:rgba(255,255,255,.9);--g-rim:rgba(20,24,30,.07);
-  --g-shadow:0 10px 28px rgba(30,34,40,.16);--g-lens:rgba(20,24,30,.07)}
-:is(.dock,.pill,.xbtn,.modesw,.stage .vreset,.stage .vlay:not(.on),.laybar,.note-chip,.stage .dims,.vhint,.toast:not(.err),.ib:not(.on),.chip,.bub,.slab){
-  background:linear-gradient(180deg,var(--g-hi),rgba(255,255,255,0) 58%),var(--g-tint)!important;
+/* ================= Liquid Glass =================
+   Sfondo a sfumature (mesh) + vetro a più strati: base traslucida sfocata, bordo luminoso a 45°
+   leggermente "rifratto" (filtro SVG #lgRefract), riflesso lucido, luce che segue il dito (--mx/--my, JS in fondo).
+   Con "Riduci trasparenza" torna tutto pieno, con "Riduci movimento" niente animazioni. */
+:root{
+  --mesh:radial-gradient(42% 34% at 12% 8%,rgba(92,72,255,.55),transparent 70%),
+         radial-gradient(38% 30% at 92% 18%,rgba(0,170,190,.42),transparent 70%),
+         radial-gradient(46% 36% at 80% 82%,rgba(196,40,140,.40),transparent 72%),
+         radial-gradient(44% 34% at 6% 78%,rgba(30,90,255,.42),transparent 72%),
+         radial-gradient(30% 22% at 52% 48%,rgba(255,150,60,.16),transparent 70%),
+         linear-gradient(160deg,#07070F 0%,#0B0C18 50%,#08060E 100%);
+  --g-base:rgba(255,255,255,.075);--g-tint:rgba(12,13,22,.42);--g-ink-shadow:0 1px 2px rgba(0,0,0,.45);
+  --g-rim:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.18) 22%,rgba(255,255,255,0) 48%,rgba(255,255,255,.04) 70%,rgba(255,255,255,.22) 100%);
+  --g-sheen:linear-gradient(125deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 30%,rgba(255,255,255,0) 52%,rgba(255,255,255,.10) 100%);
+  --g-spot:rgba(255,255,255,.26);--g-lens:rgba(255,255,255,.14);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.04),0 1px 1px rgba(0,0,0,.18),0 12px 32px rgba(0,0,0,.34);
+  --g-blur:blur(24px) saturate(180%);--ease:cubic-bezier(0.22,1,0.36,1)}
+html[data-theme=officina]{
+  --mesh:radial-gradient(44% 34% at 10% 10%,rgba(255,140,20,.42),transparent 70%),
+         radial-gradient(40% 30% at 92% 22%,rgba(170,60,20,.42),transparent 70%),
+         radial-gradient(46% 36% at 78% 84%,rgba(120,140,40,.30),transparent 72%),
+         radial-gradient(40% 32% at 8% 80%,rgba(200,90,30,.32),transparent 72%),
+         linear-gradient(160deg,#0C0906 0%,#120D08 55%,#0A0705 100%);
+  --g-tint:rgba(20,14,8,.44);--g-spot:rgba(255,220,170,.26)}
+html[data-theme=vetrina]{
+  --mesh:radial-gradient(44% 34% at 10% 8%,rgba(150,130,255,.55),transparent 70%),
+         radial-gradient(40% 30% at 92% 20%,rgba(110,200,255,.55),transparent 70%),
+         radial-gradient(46% 36% at 80% 84%,rgba(255,170,140,.50),transparent 72%),
+         radial-gradient(40% 32% at 8% 80%,rgba(120,230,190,.45),transparent 72%),
+         linear-gradient(160deg,#EEF0F7 0%,#E8EBF3 100%);
+  --g-base:rgba(255,255,255,.42);--g-tint:rgba(255,255,255,.22);--g-ink-shadow:0 1px 1px rgba(255,255,255,.6);
+  --g-rim:linear-gradient(135deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.5) 25%,rgba(255,255,255,.1) 55%,rgba(20,24,40,.08) 100%);
+  --g-spot:rgba(255,255,255,.55);--g-lens:rgba(20,24,40,.07);
+  --g-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 1px rgba(30,34,60,.06),0 12px 30px rgba(30,34,60,.14)}
+html body,html .pp,html .gate{background:var(--mesh)!important;background-color:#08080F}
+html[data-theme=vetrina] :is(body,.pp,.gate){background-color:#EEF0F7}
+
+/* vetro: base traslucida + sfocatura */
+html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.dock,.sheet,.laybar,.bub,.stage .vreset,.stage .vlay:not(.on),.note-chip,.toast:not(.err),.ib:not(.on),.chip){
+  background:linear-gradient(var(--g-base),var(--g-base)),var(--g-tint);
   -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
-  box-shadow:inset 0 1px 0 var(--g-edge),inset 0 0 0 .5px var(--g-rim),var(--g-shadow)}
-/* camera: vetro "chiaro" sul video, con un velo scuro perché il video è luminoso */
-:is(.ib:not(.on),.chip){--g-tint:rgba(0,0,0,.30);--g-hi:rgba(255,255,255,.20);color:#fff}
-.bub{border-width:2.5px!important}
-/* barra delle schede: capsula che galleggia sopra i contenuti */
-.dock{left:12px;right:12px;bottom:calc(var(--sab,env(safe-area-inset-bottom)) + 6px);max-width:520px;margin:0 auto;
-  padding:6px;border:0!important;border-radius:30px;gap:2px}
-.dock button{border-radius:24px;padding:6px 0;transition:background .25s,color .25s,transform .2s}
-.dock button.on{background:var(--g-lens);box-shadow:inset 0 1px 0 var(--g-edge)}
-/* selettore Guidata / Pro: la parte scelta è una "lente" di vetro */
-.modesw button.on{background:var(--g-lens)!important;box-shadow:inset 0 1px 0 var(--g-edge);color:var(--ink)!important}
-.laybar button,.laybar .jmp{background:var(--g-lens)!important;box-shadow:inset 0 1px 0 var(--g-edge);color:var(--ink)}
-/* fogli dal basso: vetro più coprente, i testi restano su fondo quasi pieno */
-.sheet{background:linear-gradient(180deg,var(--g-hi),rgba(255,255,255,0) 90px),color-mix(in srgb,var(--card) 80%,transparent)!important;
-  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-  box-shadow:inset 0 1px 0 var(--g-edge),0 -12px 40px rgba(0,0,0,.28);left:8px;right:8px;bottom:6px;border-radius:30px!important}
+  box-shadow:var(--g-shadow);isolation:isolate;
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease),background .5s var(--ease)}
+html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red)){position:relative}
+/* sul video della camera: vetro più chiaro con un velo scuro */
+html[data-theme] :is(.ib:not(.on),.chip){--g-tint:rgba(0,0,0,.32);color:#fff}
+/* riflesso lucido + luce che segue il dito */
+html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.dock,.sheet,.laybar)::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(160px circle at var(--mx,30%) var(--my,0%),var(--g-spot),transparent 70%),var(--g-sheen);
+  mix-blend-mode:soft-light;opacity:.9;transition:opacity .6s var(--ease)}
+/* bordo luminoso a 45°, leggermente deformato come una lente liquida */
+html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.dock,.sheet,.laybar)::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.2px;
+  background:radial-gradient(120px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.85),transparent 65%),var(--g-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:url(#lgRefract);opacity:.85}
+html[data-theme] .lit::before{opacity:1}
+/* testi chiari e leggibili sopra lo sfondo */
+html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.sheet,.dock,.modesw) :is(b,h1,h2,h3,.tval,.t3v,.fname,.eta,.big,.tlab,span,small,div){text-shadow:var(--g-ink-shadow)}
+html[data-theme] .card :is(img,svg,canvas,video){text-shadow:none}
+/* la camera a schermo intero non deve restare "chiusa" nella card di vetro */
+html[data-theme] .card:has(.cam.camfs){-webkit-backdrop-filter:none;backdrop-filter:none;isolation:auto}
+
+/* barra delle schede che galleggia */
+.dock{left:12px;right:12px;bottom:calc(var(--sab,env(safe-area-inset-bottom)) + 6px);max-width:520px;margin:0 auto;padding:6px;border:0!important;border-radius:30px;gap:2px}
+.dock button{border-radius:24px;padding:6px 0;transition:background .5s var(--ease),color .3s,transform .45s var(--ease)}
+.dock button.on{background:var(--g-lens);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.modesw button.on{background:var(--g-lens)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22);color:var(--ink)!important}
+.laybar button,.laybar .jmp{background:var(--g-lens)!important;color:var(--ink)}
+/* fogli dal basso */
+.sheet{left:8px;right:8px;bottom:6px;border-radius:30px!important;padding-top:12px}
+html[data-theme] .sheet{--g-tint:rgba(14,15,24,.62)}
+html[data-theme=vetrina] .sheet{--g-tint:rgba(255,255,255,.55)}
 .scrim{background:rgba(0,0,0,.22)}
-/* azione principale: vetro colorato (come .glassProminent) */
-.act.blue,.sheet .act.blue{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 60%),var(--blue)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px color-mix(in srgb,var(--blue) 40%,transparent)}
-/* tocco: il vetro si "gonfia" un attimo e si illumina */
-:is(.dock button,.xbtn,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button,.act){transition:transform .18s cubic-bezier(.3,1.4,.5,1),filter .18s}
-:is(.dock button,.xbtn,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button):active{transform:scale(.93);filter:brightness(1.25)}
+/* le scelte dentro i fogli e le card sono "lenti" (niente vetro sul vetro) */
+html[data-theme] :is(.opt:not(.on),.seg2,.exrow button:not(.on),.slotpick button:not(.on)){background:var(--g-lens)}
+/* azione principale: vetro colorato */
+.act.blue,.sheet .act.blue{background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,0) 55%),var(--blue)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 26px color-mix(in srgb,var(--blue) 45%,transparent)}
+/* tocco: il vetro si comprime e rimbalza */
+:is(.tile,.t3,.act,.pill,.xbtn,.dock button,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button){transition:transform .55s var(--ease),filter .3s var(--ease)}
+:is(.tile,.t3,.act:not(:disabled),.xbtn,.dock button,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button):active{transform:scale(.95);filter:brightness(1.18);transition-duration:.12s}
+.toast.show{transition:transform .6s var(--ease),opacity .3s}
+.sheet{transition:transform .55s var(--ease)!important}
+
 @media (prefers-reduced-transparency: reduce){
-  :is(.dock,.pill,.xbtn,.modesw,.stage .vreset,.stage .vlay:not(.on),.laybar,.note-chip,.stage .dims,.vhint,.toast:not(.err),.ib:not(.on),.chip,.bub,.slab,.sheet){
-    background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.dock,.sheet,.laybar,.bub,.stage .vreset,.stage .vlay:not(.on),.note-chip,.toast:not(.err),.ib:not(.on),.chip){
+    background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act,.dock,.sheet,.laybar)::before{display:none}
 }
-@media (prefers-reduced-motion: reduce){ :is(.dock button,.xbtn,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button,.act):active{transform:none} }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  :is(.dock,.pill,.xbtn,.modesw,.laybar,.sheet,.toast:not(.err)){background:var(--card)!important}
+@media (prefers-reduced-motion: reduce){
+  :is(.tile,.t3,.act,.xbtn,.dock button,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button):active{transform:none}
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lgRefract" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
 <main class="app">
   <header class="head">
     <div class="brand" aria-label="Kobra X"><svg class="bmark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A2C31"/><stop offset="1" stop-color="#17181B"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#bg1)" stroke="#34363C"/><path d="M12 10v20" stroke="#F2F2F7" stroke-width="4.2" stroke-linecap="round"/><path d="M28 10l-9.5 10L28 30" fill="none" stroke="#F2F2F7" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29.5" cy="20" r="3" fill="#FF9F0A"/></svg><div class="bword"><b>KOBRA</b><i>X</i></div><span id="title" hidden>Kobra X</span></div>
@@ -2999,6 +3053,25 @@ renderChips();
 
 connect();
 }
+</script>
+<script>
+/* Liquid Glass: la luce sul vetro segue il dito (o il mouse) */
+(function(){
+  const SEL='.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act,.dock,.sheet,.laybar';
+  let lit=null, raf=0, ev=null;
+  const paint=()=>{ raf=0; if(!ev) return;
+    const el=ev.target && ev.target.closest ? ev.target.closest(SEL) : null;
+    if(lit && lit!==el){ lit.classList.remove('lit'); }
+    if(!el) { lit=null; return; }
+    const r=el.getBoundingClientRect();
+    el.style.setProperty('--mx',((ev.clientX-r.left)/r.width*100).toFixed(1)+'%');
+    el.style.setProperty('--my',((ev.clientY-r.top)/r.height*100).toFixed(1)+'%');
+    el.classList.add('lit'); lit=el; };
+  const move=e=>{ ev=e; if(!raf) raf=requestAnimationFrame(paint); };
+  addEventListener('pointerdown',move,{passive:true});
+  addEventListener('pointermove',move,{passive:true});
+  addEventListener('pointerup',()=>{ if(lit){ const l=lit; setTimeout(()=>l.classList.remove('lit'),400);} },{passive:true});
+})();
 </script>
 </body>
 </html>
