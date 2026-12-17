@@ -1,6 +1,6 @@
 {
-  "versionCode": 41,
-  "versionName": "3.0.1",
+  "versionCode": 42,
+  "versionName": "3.1.0",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "I file 3MF usano le impostazioni salvate dentro (supporti, pareti, riempimento, altezza strato) invece delle scelte automatiche dell'app."
+  "notes": "Nuovo aspetto Liquid Glass: barra delle schede che galleggia, comandi in vetro sopra camera e modello 3D, fogli in vetro. Con 'Riduci trasparenza' torna tutto pieno."
 }

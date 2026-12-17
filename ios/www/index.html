@@ -652,6 +652,49 @@ html[data-theme=vetrina] .t3l[style]{color:var(--ink2)!important}html[data-theme
 html[data-theme=vetrina] :is(.modesw button.on,.ptabs button.on,.laybar button,.exrow button){background:#E3E6EB;color:var(--ink)}html[data-theme=vetrina] .modesw{box-shadow:inset 0 0 0 1px #DADDE2}
 html[data-theme=officina] :is(.modesw button.on,.ptabs button.on,.laybar button,.exrow button){background:#3A332B}
 html[data-theme=vetrina] .opt .rec{color:#14935A}html[data-theme=vetrina] .wdots i.done{background:#14935A}
+/* ================= Liquid Glass (stile iOS 26) =================
+   Vetro solo per i comandi che galleggiano sopra i contenuti: barra delle schede, interruttori in alto,
+   pulsanti sopra la camera e sopra il modello 3D, fogli dal basso, avvisi. Le schede (card) restano piene,
+   così i testi si leggono bene. Con "Riduci trasparenza" torna tutto pieno. */
+:root{--g-tint:rgba(36,37,42,.46);--g-hi:rgba(255,255,255,.17);--g-edge:rgba(255,255,255,.22);--g-rim:rgba(255,255,255,.07);
+  --g-shadow:0 10px 28px rgba(0,0,0,.34);--g-blur:blur(18px) saturate(185%);--g-lens:rgba(255,255,255,.14)}
+html[data-theme=officina]{--g-tint:rgba(40,33,24,.48);--g-hi:rgba(255,226,180,.14);--g-edge:rgba(255,230,190,.22)}
+html[data-theme=vetrina]{--g-tint:rgba(255,255,255,.56);--g-hi:rgba(255,255,255,.75);--g-edge:rgba(255,255,255,.9);--g-rim:rgba(20,24,30,.07);
+  --g-shadow:0 10px 28px rgba(30,34,40,.16);--g-lens:rgba(20,24,30,.07)}
+:is(.dock,.pill,.xbtn,.modesw,.stage .vreset,.stage .vlay:not(.on),.laybar,.note-chip,.stage .dims,.vhint,.toast:not(.err),.ib:not(.on),.chip,.bub,.slab){
+  background:linear-gradient(180deg,var(--g-hi),rgba(255,255,255,0) 58%),var(--g-tint)!important;
+  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  box-shadow:inset 0 1px 0 var(--g-edge),inset 0 0 0 .5px var(--g-rim),var(--g-shadow)}
+/* camera: vetro "chiaro" sul video, con un velo scuro perché il video è luminoso */
+:is(.ib:not(.on),.chip){--g-tint:rgba(0,0,0,.30);--g-hi:rgba(255,255,255,.20);color:#fff}
+.bub{border-width:2.5px!important}
+/* barra delle schede: capsula che galleggia sopra i contenuti */
+.dock{left:12px;right:12px;bottom:calc(var(--sab,env(safe-area-inset-bottom)) + 6px);max-width:520px;margin:0 auto;
+  padding:6px;border:0!important;border-radius:30px;gap:2px}
+.dock button{border-radius:24px;padding:6px 0;transition:background .25s,color .25s,transform .2s}
+.dock button.on{background:var(--g-lens);box-shadow:inset 0 1px 0 var(--g-edge)}
+/* selettore Guidata / Pro: la parte scelta è una "lente" di vetro */
+.modesw button.on{background:var(--g-lens)!important;box-shadow:inset 0 1px 0 var(--g-edge);color:var(--ink)!important}
+.laybar button,.laybar .jmp{background:var(--g-lens)!important;box-shadow:inset 0 1px 0 var(--g-edge);color:var(--ink)}
+/* fogli dal basso: vetro più coprente, i testi restano su fondo quasi pieno */
+.sheet{background:linear-gradient(180deg,var(--g-hi),rgba(255,255,255,0) 90px),color-mix(in srgb,var(--card) 80%,transparent)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  box-shadow:inset 0 1px 0 var(--g-edge),0 -12px 40px rgba(0,0,0,.28);left:8px;right:8px;bottom:6px;border-radius:30px!important}
+.scrim{background:rgba(0,0,0,.22)}
+/* azione principale: vetro colorato (come .glassProminent) */
+.act.blue,.sheet .act.blue{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 60%),var(--blue)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px color-mix(in srgb,var(--blue) 40%,transparent)}
+/* tocco: il vetro si "gonfia" un attimo e si illumina */
+:is(.dock button,.xbtn,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button,.act){transition:transform .18s cubic-bezier(.3,1.4,.5,1),filter .18s}
+:is(.dock button,.xbtn,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button):active{transform:scale(.93);filter:brightness(1.25)}
+@media (prefers-reduced-transparency: reduce){
+  :is(.dock,.pill,.xbtn,.modesw,.stage .vreset,.stage .vlay:not(.on),.laybar,.note-chip,.stage .dims,.vhint,.toast:not(.err),.ib:not(.on),.chip,.bub,.slab,.sheet){
+    background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-reduced-motion: reduce){ :is(.dock button,.xbtn,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button,.act):active{transform:none} }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :is(.dock,.pill,.xbtn,.modesw,.laybar,.sheet,.toast:not(.err)){background:var(--card)!important}
+}
 </style>
 </head>
 <body>
