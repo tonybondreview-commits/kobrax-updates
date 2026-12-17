@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "3.1.0",
-          "buildVersion": "53",
-          "date": "2026-12-17T13:00:50Z",
-          "localizedDescription": "Nuovo aspetto Liquid Glass: barra delle schede che galleggia, comandi in vetro sopra camera e modello 3D, fogli in vetro. Con 'Riduci trasparenza' torna tutto pieno.",
+          "version": "3.2.0",
+          "buildVersion": "54",
+          "date": "2026-12-17T13:25:17Z",
+          "localizedDescription": "Liquid Glass completo: sfondo a sfumature, vetro su tutte le schede con bordi luminosi, riflessi che seguono il dito e animazioni elastiche.",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 7379694,
+          "size": 7381206,
           "minOSVersion": "15.0"
         }
       ],
