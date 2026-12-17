@@ -17,12 +17,12 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "3.0.1",
-          "buildVersion": "52",
-          "date": "2026-12-16T15:11:43Z",
-          "localizedDescription": "I file 3MF usano le impostazioni salvate dentro (supporti, pareti, riempimento, altezza strato) invece delle scelte automatiche dell'app.",
+          "version": "3.1.0",
+          "buildVersion": "53",
+          "date": "2026-12-17T13:00:50Z",
+          "localizedDescription": "Nuovo aspetto Liquid Glass: barra delle schede che galleggia, comandi in vetro sopra camera e modello 3D, fogli in vetro. Con 'Riduci trasparenza' torna tutto pieno.",
           "downloadURL": "https://github.com/tonybondreview-commits/kobrax-updates/releases/download/ios-latest/KobraX.ipa",
-          "size": 7378566,
+          "size": 7379694,
           "minOSVersion": "15.0"
         }
       ],
