@@ -1,6 +1,6 @@
 {
-  "versionCode": 43,
-  "versionName": "3.2.0",
+  "versionCode": 44,
+  "versionName": "3.2.1",
   "url": "https://raw.githubusercontent.com/tonybondreview-commits/kobrax-updates/main/KobraX.apk",
-  "notes": "Liquid Glass completo: sfondo a sfumature, vetro su tutte le schede con bordi luminosi, riflessi che seguono il dito e animazioni elastiche."
+  "notes": "App più fluida (vetro sfocato solo dove serve) e barra in basso con lente di vetro liquida che scivola tra le schede e si può trascinare."
 }

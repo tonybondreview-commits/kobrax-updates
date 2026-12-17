@@ -689,63 +689,72 @@ html[data-theme=vetrina]{
 html body,html .pp,html .gate{background:var(--mesh)!important;background-color:#08080F}
 html[data-theme=vetrina] :is(body,.pp,.gate){background-color:#EEF0F7}
 
-/* vetro: base traslucida + sfocatura */
-html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.dock,.sheet,.laybar,.bub,.stage .vreset,.stage .vlay:not(.on),.note-chip,.toast:not(.err),.ib:not(.on),.chip){
-  background:linear-gradient(var(--g-base),var(--g-base)),var(--g-tint);
-  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
-  box-shadow:var(--g-shadow);isolation:isolate;
-  transition:transform .5s var(--ease),box-shadow .5s var(--ease),background .5s var(--ease)}
-html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red)){position:relative}
-/* sul video della camera: vetro più chiaro con un velo scuro */
-html[data-theme] :is(.ib:not(.on),.chip){--g-tint:rgba(0,0,0,.32);color:#fff}
-/* riflesso lucido + luce che segue il dito */
-html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.dock,.sheet,.laybar)::before{
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
-  background:radial-gradient(160px circle at var(--mx,30%) var(--my,0%),var(--g-spot),transparent 70%),var(--g-sheen);
-  mix-blend-mode:soft-light;opacity:.9;transition:opacity .6s var(--ease)}
-/* bordo luminoso a 45°, leggermente deformato come una lente liquida */
-html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.dock,.sheet,.laybar)::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.2px;
-  background:radial-gradient(120px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.85),transparent 65%),var(--g-rim);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
-  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  filter:url(#lgRefract);opacity:.85}
+/* --- vetro "fermo": schede e pulsanti che stanno sopra lo sfondo fisso ---
+   Lo sfondo dietro non si muove, quindi non serve sfocarlo dal vivo (costa molto su iPhone):
+   basta un vetro traslucido + bordo luminoso + riflesso. */
+html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.bub){
+  background:linear-gradient(var(--g-base),var(--g-base)),var(--g-tint);box-shadow:var(--g-shadow);
+  transition:transform .5s var(--ease),filter .3s var(--ease)}
+html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red)){position:relative;isolation:isolate}
+html[data-theme] :is(.card,.tile,.t3,.ctrls)::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(150px circle at var(--mx,25%) var(--my,0%),var(--g-spot),transparent 70%),var(--g-sheen);opacity:.55;transition:opacity .5s var(--ease)}
 html[data-theme] .lit::before{opacity:1}
-/* testi chiari e leggibili sopra lo sfondo */
-html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.sheet,.dock,.modesw) :is(b,h1,h2,h3,.tval,.t3v,.fname,.eta,.big,.tlab,span,small,div){text-shadow:var(--g-ink-shadow)}
-html[data-theme] .card :is(img,svg,canvas,video){text-shadow:none}
-/* la camera a schermo intero non deve restare "chiusa" nella card di vetro */
-html[data-theme] .card:has(.cam.camfs){-webkit-backdrop-filter:none;backdrop-filter:none;isolation:auto}
+html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.dock,.sheet,.laybar)::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.2px;background:var(--g-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.8}
+html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.sheet) :is(b,h1,h2,.tval,.t3v,.fname,.eta,.big){text-shadow:var(--g-ink-shadow)}
 
-/* barra delle schede che galleggia */
-.dock{left:12px;right:12px;bottom:calc(var(--sab,env(safe-area-inset-bottom)) + 6px);max-width:520px;margin:0 auto;padding:6px;border:0!important;border-radius:30px;gap:2px}
-.dock button{border-radius:24px;padding:6px 0;transition:background .5s var(--ease),color .3s,transform .45s var(--ease)}
-.dock button.on{background:var(--g-lens);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
-.modesw button.on{background:var(--g-lens)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22);color:var(--ink)!important}
+/* --- vetro "vivo": solo dove i contenuti ci passano sotto (barra in basso, fogli, avvisi, comandi sopra camera e 3D) --- */
+html[data-theme] :is(.dock,.sheet,.toast:not(.err),.laybar,.stage .vreset,.stage .vlay:not(.on),.note-chip,.ib:not(.on),.chip){
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02)),rgba(18,19,28,.22);
+  -webkit-backdrop-filter:blur(14px) saturate(190%) brightness(1.08);backdrop-filter:blur(14px) saturate(190%) brightness(1.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.35)}
+html[data-theme=vetrina] :is(.dock,.sheet,.toast:not(.err),.laybar){background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.25)),rgba(255,255,255,.18)}
+html[data-theme] .sheet{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 120px),rgba(16,17,26,.66)}
+html[data-theme=vetrina] .sheet{background:rgba(255,255,255,.72)}
+html[data-theme] :is(.ib:not(.on),.chip){background:rgba(0,0,0,.30);color:#fff}
+html[data-theme] :is(.dock,.sheet,.laybar){position:fixed}
+html[data-theme] .laybar{position:absolute}
+
+/* --- barra delle schede: capsula che galleggia con la "lente" liquida --- */
+.dock{left:12px;right:12px;bottom:calc(var(--sab,env(safe-area-inset-bottom)) + 6px);max-width:520px;margin:0 auto;padding:6px;border:0!important;border-radius:32px;gap:0;isolation:isolate;touch-action:none;-webkit-user-select:none;user-select:none}
+.dock button{position:relative;z-index:1;border-radius:26px;padding:6px 0;background:none!important;transition:color .35s var(--ease),transform .5s var(--ease)}
+.dock button.on{color:var(--ink)!important}
+html[data-theme=attuale] .dock button.on,html[data-theme=vetrina] .dock button.on{color:var(--blue)!important}
+html[data-theme=officina] .dock button.on{color:#FF9F2E!important}
+.dock button svg{transition:transform .5s var(--ease)}
+.dock button.on svg{transform:scale(1.08)}
+.dlens{position:absolute;z-index:0;top:6px;bottom:6px;left:0;border-radius:26px;pointer-events:none;will-change:transform;
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.06) 55%,rgba(255,255,255,.12));
+  -webkit-backdrop-filter:blur(2px) saturate(220%) brightness(1.25);backdrop-filter:blur(2px) saturate(220%) brightness(1.25);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.18),inset 0 0 0 .5px rgba(255,255,255,.25),0 4px 14px rgba(0,0,0,.25)}
+.dlens::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
+  background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.15) 35%,rgba(255,255,255,0) 60%,rgba(255,255,255,.45));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:url(#lgRefract)}
+html[data-theme=vetrina] .dlens{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.55));box-shadow:inset 0 1.5px 0 #fff,0 4px 14px rgba(30,34,60,.14)}
+.dock.drag .dlens{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 0 0 .5px rgba(255,255,255,.35),0 10px 26px rgba(0,0,0,.35)}
+
+.modesw button.on{background:var(--g-lens)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25);color:var(--ink)!important}
 .laybar button,.laybar .jmp{background:var(--g-lens)!important;color:var(--ink)}
-/* fogli dal basso */
 .sheet{left:8px;right:8px;bottom:6px;border-radius:30px!important;padding-top:12px}
-html[data-theme] .sheet{--g-tint:rgba(14,15,24,.62)}
-html[data-theme=vetrina] .sheet{--g-tint:rgba(255,255,255,.55)}
-.scrim{background:rgba(0,0,0,.22)}
-/* le scelte dentro i fogli e le card sono "lenti" (niente vetro sul vetro) */
+.scrim{background:rgba(0,0,0,.25)}
 html[data-theme] :is(.opt:not(.on),.seg2,.exrow button:not(.on),.slotpick button:not(.on)){background:var(--g-lens)}
-/* azione principale: vetro colorato */
 .act.blue,.sheet .act.blue{background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,0) 55%),var(--blue)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 26px color-mix(in srgb,var(--blue) 45%,transparent)}
-/* tocco: il vetro si comprime e rimbalza */
-:is(.tile,.t3,.act,.pill,.xbtn,.dock button,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button){transition:transform .55s var(--ease),filter .3s var(--ease)}
-:is(.tile,.t3,.act:not(:disabled),.xbtn,.dock button,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button):active{transform:scale(.95);filter:brightness(1.18);transition-duration:.12s}
+:is(.tile,.t3,.act:not(:disabled),.xbtn,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button):active{transform:scale(.95);filter:brightness(1.15);transition-duration:.12s}
 .toast.show{transition:transform .6s var(--ease),opacity .3s}
 .sheet{transition:transform .55s var(--ease)!important}
+html[data-theme] .card:has(.cam.camfs){isolation:auto}
 
 @media (prefers-reduced-transparency: reduce){
-  html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.dock,.sheet,.laybar,.bub,.stage .vreset,.stage .vlay:not(.on),.note-chip,.toast:not(.err),.ib:not(.on),.chip){
+  html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act:not(.blue):not(.red),.dock,.sheet,.laybar,.bub,.stage .vreset,.stage .vlay:not(.on),.note-chip,.toast:not(.err),.ib:not(.on),.chip,.dlens){
     background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
-  html[data-theme] :is(.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act,.dock,.sheet,.laybar)::before{display:none}
+  html[data-theme] :is(.card,.tile,.t3,.ctrls)::before{display:none}
 }
 @media (prefers-reduced-motion: reduce){
-  :is(.tile,.t3,.act,.xbtn,.dock button,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button):active{transform:none}
+  :is(.tile,.t3,.act,.xbtn,.ib,.stage .vreset,.stage .vlay,.modesw button,.laybar button):active{transform:none}
 }
 </style>
 </head>
@@ -3055,22 +3064,81 @@ connect();
 }
 </script>
 <script>
-/* Liquid Glass: la luce sul vetro segue il dito (o il mouse) */
+/* Liquid Glass: luce sulle schede dove tocchi + "lente" liquida nella barra in basso */
 (function(){
-  const SEL='.card,.tile,.t3,.ctrls,.pill,.xbtn,.modesw,.act,.dock,.sheet,.laybar';
-  let lit=null, raf=0, ev=null;
-  const paint=()=>{ raf=0; if(!ev) return;
-    const el=ev.target && ev.target.closest ? ev.target.closest(SEL) : null;
-    if(lit && lit!==el){ lit.classList.remove('lit'); }
-    if(!el) { lit=null; return; }
-    const r=el.getBoundingClientRect();
-    el.style.setProperty('--mx',((ev.clientX-r.left)/r.width*100).toFixed(1)+'%');
-    el.style.setProperty('--my',((ev.clientY-r.top)/r.height*100).toFixed(1)+'%');
-    el.classList.add('lit'); lit=el; };
-  const move=e=>{ ev=e; if(!raf) raf=requestAnimationFrame(paint); };
-  addEventListener('pointerdown',move,{passive:true});
-  addEventListener('pointermove',move,{passive:true});
-  addEventListener('pointerup',()=>{ if(lit){ const l=lit; setTimeout(()=>l.classList.remove('lit'),400);} },{passive:true});
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // luce: solo sulle schede, aggiornata solo al tocco
+  let lit = null;
+  addEventListener('pointerdown', e => {
+    const el = e.target.closest && e.target.closest('.card,.tile,.t3,.ctrls');
+    if (lit && lit !== el) lit.classList.remove('lit');
+    if (!el) { lit = null; return; }
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(0) + '%');
+    el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(0) + '%');
+    el.classList.add('lit'); lit = el;
+  }, { passive: true });
+  addEventListener('pointerup', () => { const l = lit; if (l) setTimeout(() => l.classList.remove('lit'), 450); }, { passive: true });
+
+  // lente della barra: scivola sulla scheda scelta, si allunga mentre si muove e segue il dito se lo trascini
+  const dock = document.querySelector('.dock'); if (!dock) return;
+  const lens = document.createElement('span'); lens.className = 'dlens'; dock.prepend(lens);
+  const btns = () => [...dock.querySelectorAll('button')];
+  let x = 0, w = 0, anim = null, drag = null, skipClick = false;
+  const geo = b => ({ x: b.offsetLeft, w: b.offsetWidth });
+  const place = (nx, nw, sx = 1, sy = 1) => { x = nx; w = nw; lens.style.width = nw + 'px'; lens.style.transform = `translateX(${nx}px) scale(${sx},${sy})`; };
+  function moveTo(b, instant){
+    if (!b) return; const g = geo(b);
+    if (instant || reduce || !w) { place(g.x, g.w); return; }
+    const from = x, dist = Math.abs(g.x - from);
+    if (anim) anim.cancel();
+    lens.style.width = g.w + 'px';
+    const st = Math.min(1.45, 1 + dist / 260);           // più lontano = più si allunga
+    anim = lens.animate([
+      { transform: `translateX(${from}px) scale(1,1)` },
+      { transform: `translateX(${from + (g.x - from) * .55}px) scale(${st},${2 - st * .85 > .78 ? 2 - st * .85 : .78})`, offset: .4 },
+      { transform: `translateX(${g.x + (g.x > from ? 4 : -4)}px) scale(.96,1.04)`, offset: .75 },
+      { transform: `translateX(${g.x}px) scale(1,1)` }
+    ], { duration: 560, easing: 'cubic-bezier(0.22,1,0.36,1)' });
+    place(g.x, g.w);
+  }
+  const current = () => dock.querySelector('button.on');
+  new MutationObserver(() => moveTo(current())).observe(dock, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', () => moveTo(current(), true));
+  requestAnimationFrame(() => moveTo(current(), true));
+
+  // trascinamento: la lente si "solleva" e segue il dito; al rilascio va sulla scheda più vicina
+  dock.addEventListener('pointerdown', e => {
+    drag = { sx: e.clientX, x0: x, moved: false };
+    dock.classList.add('drag');
+    if (!reduce) lens.animate([{ transform: lens.style.transform }, { transform: `translateX(${x}px) scale(1.12,1.12)` }], { duration: 220, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'forwards' });
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx;
+    if (Math.abs(dx) > 8) drag.moved = true;
+    if (!drag.moved) return;
+    const max = dock.clientWidth - w - 6;
+    const nx = Math.max(6, Math.min(max, drag.x0 + dx));
+    if (anim) anim.cancel();
+    lens.getAnimations().forEach(a => a.cancel());
+    place(nx, w, 1.12 + Math.min(.12, Math.abs(e.movementX || 0) / 60), 1.08);
+  });
+  const end = e => {
+    if (!drag) return;
+    dock.classList.remove('drag');
+    lens.getAnimations().forEach(a => a.cancel());
+    const d = drag; drag = null;
+    if (d.moved) {
+      skipClick = true; setTimeout(() => { skipClick = false; }, 400);
+      const mid = x + w / 2;
+      const b = btns().reduce((best, b) => { const g = geo(b), c = g.x + g.w / 2; return Math.abs(c - mid) < best.d ? { b, d: Math.abs(c - mid) } : best; }, { b: null, d: 1e9 }).b;
+      if (b && !b.classList.contains('on')) { skipClick = false; b.click(); skipClick = true; setTimeout(() => { skipClick = false; }, 400); } else moveTo(current());
+    } else place(x, w);
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  // dopo un trascinamento il "click" finale lo gestisco io (niente doppio cambio scheda)
+  dock.addEventListener('click', e => { if (skipClick) { skipClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 </script>
 </body>
